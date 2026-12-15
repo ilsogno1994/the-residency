@@ -337,7 +337,7 @@ input#reelUrl, input#reelWho{ background:var(--surface2); color:var(--ink); bord
 .diffbar{ grid-column:1/-1; display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:6px }
 .diffbar button{ flex:1; min-width:180px; text-align:left; background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:8px 12px; display:flex; flex-direction:column }
 .diffbar button[aria-pressed="true"]{ border-color:var(--acc); box-shadow:inset 0 0 0 1px var(--acc) } .diffbar span{ font-size:12px; color:var(--mute) }
-.menu{ grid-template-columns:1fr 1fr; } .menu button b{ font-size:22px }
+.menu{ grid-template-columns:1fr 1fr; } .menu button.mini{ grid-column:1/-1; padding:10px 14px !important } .menu button.mini b{ font-size:15px !important } .menu button b{ font-size:22px }
 .prohome{ display:grid; grid-template-columns:1.2fr 1fr; gap:14px; margin:0 0 18px; } @media (max-width:760px){ .prohome{ grid-template-columns:1fr } }
 .rony{ display:flex; gap:12px; align-items:flex-start; background:var(--surface); border:1px solid var(--rule); border-radius:16px; padding:14px; }
 .rony p{ margin:4px 0 0; font-size:15px; line-height:1.5 } .rony-n{ font-size:14px }
@@ -424,6 +424,7 @@ h1,h2,h3,.sec-h h2,.panel h2,.modebar b,.res-head h2,.tc-title,.menu button b{ f
         <button data-nav="score"><b>DJ Score</b><span>Your 1–100 card and what it unlocks.</span></button>
         <button data-nav="jobs"><b>Jobs</b><span>Live openings at labels, clubs and parties.</span></button>
         <button data-nav="shop"><b>Gear and crew</b><span>Upgrade your setup and hire your team.</span></button>
+        <button data-nav="transfer" class="mini"><b>Move your career</b><span>Copy your save to another device or the website version.</span></button>
       </nav>
     </div>
     <div id="proHome" class="prohome"></div>
@@ -7947,6 +7948,7 @@ document.addEventListener("click", e=>{
     else if(n==="practice"){ C.mode="practice"; saveCareer(); renderHome(); $("bookingsH").scrollIntoView({behavior:"smooth"}); }
     else if(n==="shop"){ show("shop"); }
     else if(n==="reel"){ openReelEditor(); }
+    else if(n==="transfer"){ openTransfer(); }
     else if(n==="story"){ openStory(); } else if(n==="b2b"){ openB2BPicker(); } else if(n==="score"){ openScore(); } else if(n==="jobs"){ openJobs(); } }
 });
 
@@ -8413,6 +8415,29 @@ function poseRealDancers(dt){
   for(const d of R3.real){ const vis=d.p.rank<shown; d.o.visible=vis; if(vis) d.mx.update(dt*speed*d.rate); }
 }
 
+const SITE_URL="https://ilsogno1994.github.io/the-residency/";
+function saveCode(){ return "RES1:"+btoa(unescape(encodeURIComponent(JSON.stringify(C)))); }
+function openTransfer(){
+  const onSite=!/claude/i.test(location.hostname) && location.protocol==="https:";
+  $("sheetCard").innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="mute" style="font-size:14px">Your save</div><h2>Move your career</h2></div><button class="btn ghost small" id="closeSheet">Close</button></div>
+    <p class="mute" style="font-size:14px">Each version of the game keeps its own save in the browser you play in. To continue somewhere else, copy your career code here and paste it there.</p>
+    <div class="panel" style="margin-top:10px"><b>1. Copy your career from this version</b><div class="mute" style="font-size:13px;margin:4px 0 8px">Week ${C.week||0} · ${Math.round(C.rep||0)} rep · ${(C.history||[]).length} sets</div>
+      <textarea id="trOut" readonly rows="3" style="width:100%;font-size:12px;background:var(--surface2);color:var(--ink);border:1px solid var(--rule);border-radius:10px;padding:8px">${saveCode()}</textarea>
+      <button class="btn small" id="trCopy" style="margin-top:8px">Copy career code</button></div>
+    <div class="panel" style="margin-top:10px"><b>2. Paste a career code to continue it here</b>
+      <textarea id="trIn" rows="3" placeholder="Paste the code that starts with RES1:" style="width:100%;font-size:12px;margin-top:8px;background:var(--surface2);color:var(--ink);border:1px solid var(--rule);border-radius:10px;padding:8px"></textarea>
+      <button class="btn small" id="trLoad" style="margin-top:8px">Load this career</button><div class="err hidden" id="trErr"></div></div>
+    ${onSite?"":`<p style="margin-top:12px">Full version with the video reel: <a href="${SITE_URL}" target="_blank" rel="noopener">${SITE_URL}</a></p>`}`;
+  $("sheet").classList.remove("hidden"); $("closeSheet").onclick=()=>$("sheet").classList.add("hidden");
+  $("trCopy").onclick=async()=>{ const t=$("trOut"); try{ await navigator.clipboard.writeText(t.value); $("trCopy").textContent="Copied"; }catch(e){ t.focus(); t.select(); $("trCopy").textContent="Selected: press Cmd+C"; } };
+  $("trLoad").onclick=()=>{ const v=$("trIn").value.trim(), er=$("trErr");
+    try{ if(!v.startsWith("RES1:")) throw 0; const d=JSON.parse(decodeURIComponent(escape(atob(v.slice(5)))));
+      if(!d || typeof d!=="object" || !("xp" in d)) throw 0;
+      const cur=`week ${C.week||0}, ${Math.round(C.rep||0)} rep`;
+      if((C.history||[]).length && !$("trLoad").dataset.sure){ $("trLoad").dataset.sure=1; $("trLoad").textContent=`Replace this save (${cur})? Tap again`; return; }
+      C=Object.assign(DEFAULT(), d); ensureLife(); saveCareer(); $("sheet").classList.add("hidden"); renderHome(); toast2(`Career loaded: week ${C.week||0}, ${Math.round(C.rep||0)} rep.`);
+    }catch(e){ er.textContent="That code didn't work. Copy the whole thing, starting with RES1:"; er.classList.remove("hidden"); } };
+}
 function updReelSnd(){ const b=$("reelSnd"); if(b){ b.textContent=C.reelSound? "🔊 Video sound on" : "🔇 Video sound"; b.setAttribute("aria-pressed",!!C.reelSound); } }
 $("reelSnd").onclick=e=>{ e.stopPropagation(); C.reelSound=!C.reelSound; saveCareer(); updReelSnd();
   const f=$("reelFrame"), lv=$("reelVid"); if(lv){ lv.muted=!C.reelSound; lv.controls=!!C.reelSound; if(C.reelSound) lv.play().catch(()=>{}); }
