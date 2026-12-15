@@ -337,7 +337,13 @@ input#reelUrl, input#reelWho{ background:var(--surface2); color:var(--ink); bord
 .diffbar{ grid-column:1/-1; display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:6px }
 .diffbar button{ flex:1; min-width:180px; text-align:left; background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:8px 12px; display:flex; flex-direction:column }
 .diffbar button[aria-pressed="true"]{ border-color:var(--acc); box-shadow:inset 0 0 0 1px var(--acc) } .diffbar span{ font-size:12px; color:var(--mute) }
-.menu{ grid-template-columns:1fr 1fr; } .menu button.mini{ grid-column:1/-1; padding:10px 14px !important } .menu button.mini b{ font-size:15px !important } .menu button b{ font-size:22px }
+.menu{ grid-template-columns:1fr 1fr; }
+.avwrap{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); gap:14px; margin-top:10px } @media (max-width:700px){ .avwrap{ grid-template-columns:1fr } }
+.avstage{ position:relative; border-radius:14px; background:radial-gradient(80% 70% at 50% 30%, color-mix(in srgb, var(--acc) 25%, #15161b), #0b0b0d); height:min(600px,66vh); position:sticky; top:0; overflow:hidden }
+.avstage canvas{ width:100%; height:100%; display:block; touch-action:none; cursor:grab } .avhint{ position:absolute; bottom:8px; left:0; right:0; text-align:center; font-size:12px }
+.avopts{ display:grid; gap:12px; max-height:68vh; overflow:auto; padding-right:4px } .avsec{ display:grid; gap:6px } .avsec>b{ font-size:14px }
+.avsw{ display:flex; flex-wrap:wrap; gap:6px } .avsw button{ width:26px; height:26px; border-radius:50%; border:2px solid rgba(255,255,255,.15); padding:0 }
+.avsw button[aria-pressed="true"]{ border-color:#fff; box-shadow:0 0 0 2px var(--acc) } .menu button.mini{ grid-column:1/-1; padding:10px 14px !important } .menu button.mini b{ font-size:15px !important } .menu button b{ font-size:22px }
 .prohome{ display:grid; grid-template-columns:1.2fr 1fr; gap:14px; margin:0 0 18px; } @media (max-width:760px){ .prohome{ grid-template-columns:1fr } }
 .rony{ display:flex; gap:12px; align-items:flex-start; background:var(--surface); border:1px solid var(--rule); border-radius:16px; padding:14px; }
 .rony p{ margin:4px 0 0; font-size:15px; line-height:1.5 } .rony-n{ font-size:14px }
@@ -424,6 +430,7 @@ h1,h2,h3,.sec-h h2,.panel h2,.modebar b,.res-head h2,.tc-title,.menu button b{ f
         <button data-nav="score"><b>DJ Score</b><span>Your 1–100 card and what it unlocks.</span></button>
         <button data-nav="jobs"><b>Jobs</b><span>Live openings at labels, clubs and parties.</span></button>
         <button data-nav="shop"><b>Gear and crew</b><span>Upgrade your setup and hire your team.</span></button>
+        <button data-nav="avatar"><b>Your character</b><span>Build your DJ and pick the fit.</span></button>
         <button data-nav="transfer" class="mini"><b>Move your career</b><span>Copy your save to another device or the website version.</span></button>
       </nav>
     </div>
@@ -5038,7 +5045,7 @@ function build3D(v){
     pg.position.set(-200,34,40); scene.add(pg); R3.plane=pg; }
   // DJs
   const djX = v.cap && S && S.legend ? -.55 : 0; R3.djX=djX;
-  R3.djSkin=pick(SKIN); R3.djYou=makeDJ(scene,djX,"#15151a",R3.djSkin);
+  { const lk=avLook(); R3.djSkin=lk.skin; R3.djTop= lk.top==="tank"? lk.skin : lk.topCol; R3.djYou=makeAvatar(scene,djX,lk); }
   R3.djThem = S && S.legend ? makeDJ(scene,.55,"#2a2a33",pick(SKIN)) : null;
   buildCrowd(v,scene,maxW,D); try{ addRealDancers(scene,D); }catch(e){ console.log('dancers',e); }
   dressRoom(v,scene,roomW,roomH,D);
@@ -5047,7 +5054,7 @@ function build3D(v){
     for(let i=0;i<nF;i++){ const sd=i%2? 1 : -1, k=Math.floor(i/2); const f=npc(scene, djX+sd*(1.55+k*.55), -.55-k*.35, 0, shirts[i%shirts.length], null, {});
       f.y=SH; f.ph=Math.random()*6.28; f.fr=true; R3.friends.push(f); } }
   // first-person hands for the booth camera
-  const hg=new THREE.Group(), skinM=lambert(R3.djSkin), slM=lambert("#15151a");
+  const hg=new THREE.Group(), skinM=lambert(R3.djSkin), slM=lambert(R3.djTop||"#15151a");
   R3.hands=[-1,1].map(sd=>{ const hand=new THREE.Mesh(G.box,skinM); hand.scale.set(.085,.04,.12); const sl=new THREE.Mesh(G.sleeve,slM);
     hg.add(hand); hg.add(sl); return {sd, hand, sl, cur:new THREE.Vector3(sd*.45,-.7,-.6), sh:new THREE.Vector3(sd*.4,-.92,.05)}; });
   hg.visible=false; R3.cam.add(hg); if(!R3.cam.parent) scene.add(R3.cam); R3.handsG=hg;
@@ -5079,7 +5086,7 @@ function poseDJ(d, active){
   Q.sway=Math.sin(Math.PI*bp*.5)*.05; Q.nod=active? -bounce*.25 : -bounce*.08; Q.leg=0; Q.phone=false;
   if(active){ Q.rzL=-.25; Q.rxL=-1.0-.1*Math.sin(t*1.3); Q.rzR=S.burst>.3? 2.6 : .2; Q.rxR=S.burst>.3? -.2 : -1.05+.1*Math.sin(t*2.1); }
   else { Q.rzL=-.1; Q.rxL=-.1; Q.rzR=.1; Q.rxR=-.1; }
-  const o=posePerson(d.x, R3.SH-.03*bounce*(active?1:.3), -.15, 0, 1, Q);
+  const o=posePerson(d.x, R3.SH-.03*bounce*(active?1:.3), -.15, 0, d.h||1, Q);
   for(const k in d.parts){ d.parts[k].matrix.copy(o[k]); d.parts[k].matrixWorldNeedsUpdate=true; }
 }
 function draw3D(dt, camOv, hideYou){
@@ -7953,6 +7960,7 @@ document.addEventListener("click", e=>{
     else if(n==="shop"){ show("shop"); }
     else if(n==="reel"){ openReelEditor(); }
     else if(n==="transfer"){ openTransfer(); }
+    else if(n==="avatar"){ openAvatar(); }
     else if(n==="story"){ openStory(); } else if(n==="b2b"){ openB2BPicker(); } else if(n==="score"){ openScore(); } else if(n==="jobs"){ openJobs(); } }
 });
 
@@ -8445,6 +8453,164 @@ function openTransfer(){
 window.addEventListener("message", e=>{ if(!/youtube/.test(e.origin||"")) return; let d=e.data; try{ if(typeof d==="string") d=JSON.parse(d); }catch(_){ return; }
   if(d && d.event==="onError"){ REEL.i++; renderReel(); } });
 document.addEventListener("load", e=>{ const f=e.target; if(f && f.id==="reelFrame"){ try{ f.contentWindow.postMessage(JSON.stringify({event:"listening",id:1,channel:"widget"}),"*"); }catch(_){} } }, true);
+/* ===================== YOUR CHARACTER: build and dress your DJ ===================== */
+const AV_DEFAULT={body:"m", skin:"#c68642", hair:"short", hairCol:"#1b1b1b", beard:"none", top:"tee", topCol:"#15151a", top2:"#f4f1ea", bottom:"jeans", botCol:"#2b3a55",
+  shoes:"sneaker", shoeCol:"#f4f1ea", hat:"none", hatCol:"#111214", glasses:false, chain:false, phones:false, watch:false, height:1};
+const AV_SKIN=["#f6d5c3","#eac0a0","#d9a47a","#c68642","#a86b3c","#8d5524","#6b3e1f","#4a2a14"];
+const AV_HAIRC=["#0e0e0e","#2b1a10","#4a2e1a","#7a4a24","#b07a3a","#d9b36c","#e8e2d6","#8a8f99","#b3001b","#2f6bff"];
+const AV_CLOTH=["#0f0f11","#2a2a2f","#5b5f66","#c9ccd2","#f4f1ea","#e8d3a8","#b38b59","#6b4a2b","#2b3a55","#1f4fd1","#2f6bff","#22a3ff","#2bd9c9","#1f7a4f","#5fbf86","#b4ff39","#ffd23f","#e8a33d","#ff7a3d","#e2412b","#b3001b","#ff2e63","#c792ea","#8a5cff"];
+const AV_OPTS={
+  body:[["m","Masculine"],["f","Feminine"]],
+  hair:[["bald","Bald"],["buzz","Buzz cut"],["short","Short"],["curly","Curly"],["long","Long"],["bun","Bun"]],
+  beard:[["none","None"],["stubble","Stubble"],["beard","Beard"],["goatee","Goatee"]],
+  top:[["tee","T-shirt"],["tank","Tank top"],["shirt","Open shirt"],["hoodie","Hoodie"],["jacket","Jacket"]],
+  bottom:[["jeans","Jeans"],["cargo","Cargos"],["trackies","Track pants"],["shorts","Shorts"],["skirt","Skirt"]],
+  shoes:[["sneaker","Sneakers"],["boot","Boots"],["loafer","Loafers"]],
+  hat:[["none","No hat"],["cap","Cap"],["bucket","Bucket hat"],["beanie","Beanie"]],
+  height:[[.94,"Shorter"],[1,"Average"],[1.06,"Taller"]],
+};
+function avLook(){ return Object.assign({}, AV_DEFAULT, C.avatar||{}); }
+function latheOpen(pts, gap, zs){ const g=new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])), 20, gap, Math.PI*2-gap*2); g.scale(1,1,zs); g.computeVertexNormals(); return g; }
+function makeAvatar(scene,x,look){
+  const lk=Object.assign({},AV_DEFAULT,look||{}), P=peopleGeos(), F=lk.body==="f";
+  const grp=new THREE.Group(), parts={};
+  const mat=(c,r=.75,m=0,side)=>new THREE.MeshStandardMaterial({color:new THREE.Color(c).convertSRGBToLinear(), roughness:r, metalness:m, side:side||THREE.FrontSide});
+  const part=k=>{ const g=new THREE.Group(); g.matrixAutoUpdate=false; grp.add(g); parts[k]=g; return g; };
+  const add=(g,geo,m,pos,rot,scl)=>{ const me=new THREE.Mesh(geo,m); if(pos) me.position.set(pos[0],pos[1],pos[2]); if(rot) me.rotation.set(rot[0],rot[1],rot[2]); if(scl) me.scale.set(scl[0],scl[1],scl[2]); me.frustumCulled=false; g.add(me); return me; };
+  const skin=mat(lk.skin,.55), top=mat(lk.topCol,.8), top2=mat(lk.top2,.8), bot=mat(lk.botCol,.85), shoe=mat(lk.shoeCol,.5), hair=mat(lk.hairCol,.9), dark=mat("#0a0a0b",.3), white=mat("#f2f2f2",.6), gold=mat("#d4af37",.25,.9);
+  const tPts = F? [[0,-.3],[.17,-.3],[.186,-.22],[.15,-.12],[.112,-.01],[.118,.06],[.156,.14],[.16,.19],[.14,.25],[.085,.3],[0,.3]]
+                : [[0,-.3],[.155,-.3],[.16,-.15],[.168,0],[.195,.13],[.215,.23],[.2,.27],[.12,.3],[0,.3]];
+  const zs = F? .68 : .62, scaleP=(k)=>tPts.map(p=>[p[0]*k,p[1]]);
+  // ---- torso and top
+  const T=part("torso");
+  add(T, F? P.torsoF : P.torsoM, skin);
+  add(T, P.neck, skin, [0,.34,0]);
+  const longSleeve = ["hoodie","jacket","shirt"].includes(lk.top), bareArms = lk.top==="tank";
+  if(lk.top==="tee" || lk.top==="tank") add(T, lathe(scaleP(1.035),20,zs), top);
+  if(lk.top==="tank"){ /* straps read as the tee edge */ }
+  if(lk.top==="hoodie"){ add(T, lathe(scaleP(1.09),20,zs), top);
+    add(T, new THREE.TorusGeometry(.12,.05,8,18), top, [0,.29,-.035], [Math.PI/2,0,0], [1,.85,1]);
+    add(T, new THREE.BoxGeometry(.24,.11,.03), top, [0,-.14,F? .118 : .112]);
+    [-.035,.035].forEach(dx=>add(T, new THREE.CylinderGeometry(.005,.005,.12,5), white, [dx,.2,F?.125:.118])); }
+  if(lk.top==="shirt" || lk.top==="jacket"){ add(T, lathe(scaleP(1.03),20,zs), top2);
+    add(T, latheOpen(scaleP(lk.top==="jacket"? 1.12 : 1.07), lk.top==="jacket"? .42 : .32, zs), lk.top==="jacket"? mat(lk.topCol,.6) : top, null, null, null).material.side=THREE.DoubleSide;
+    add(T, new THREE.TorusGeometry(.085,.022,6,16,Math.PI*1.4), lk.top==="jacket"? mat(lk.topCol,.6) : top, [0,.285,-.01], [Math.PI/2,0,Math.PI*1.2]); }
+  if(lk.bottom==="skirt") add(T, P.skirt, bot, [0,-.24,0]);
+  else add(T, new THREE.CylinderGeometry(.165,.17,.1,16), lk.bottom==="trackies"? bot : mat("#1a1a1c",.6), [0,-.27,0], null, [1,1,zs+.05]);   // waistband / belt
+  if(lk.chain) add(T, new THREE.TorusGeometry(.1,.009,6,32), gold, [0,.24,.055], [1.25,0,0], [1,1.55,1]);
+  if(lk.phones){ add(T, new THREE.TorusGeometry(.105,.013,6,20), dark, [0,.31,0], [Math.PI/2,0,0]);
+    [-1,1].forEach(sd=>add(T, new THREE.CylinderGeometry(.046,.046,.035,14), dark, [sd*.1,.29,.02], [0,0,Math.PI/2])); }
+  // ---- head, face, hair, hats
+  const H=part("head");
+  add(H, P.head, skin);
+  [-1,1].forEach(sd=>{ add(H, new THREE.SphereGeometry(.024,8,6), skin, [sd*.1,0,0], null, [.5,1,.8]);
+    add(H, new THREE.SphereGeometry(.013,8,6), dark, [sd*.036,.018,.092]);
+    add(H, new THREE.BoxGeometry(.035,.007,.01), hair, [sd*.036,.044,.096], [0,0,sd*-.12]); });
+  add(H, new THREE.ConeGeometry(.016,.04,6), skin, [0,-.005,.104], [Math.PI/2.4,0,0]);
+  add(H, new THREE.BoxGeometry(.045,.007,.01), mat("#8a4a3a",.6), [0,-.05,.094]);
+  if(lk.beard!=="none" && !F){ const bm=mat(lk.hairCol, .95);
+    const FR=[Math.PI/2-1.35, 2.7];
+    if(lk.beard==="beard"){ add(H, new THREE.SphereGeometry(.106,16,10,FR[0],FR[1],Math.PI*.56,Math.PI*.36), bm, [0,0,.004], null, [1,1.16,1.06]);
+      add(H, new THREE.BoxGeometry(.06,.012,.012), bm, [0,-.034,.1]); }
+    if(lk.beard==="stubble"){ const sm=mat(lk.hairCol,.95); sm.transparent=true; sm.opacity=.38; add(H, new THREE.SphereGeometry(.104,16,10,FR[0],FR[1],Math.PI*.58,Math.PI*.3), sm, [0,0,.002], null, [1,1.15,1.03]); }
+    if(lk.beard==="goatee"){ add(H, new THREE.BoxGeometry(.04,.045,.02), bm, [0,-.088,.086]); add(H, new THREE.BoxGeometry(.055,.01,.012), bm, [0,-.036,.1]); } }
+  if(lk.hair!=="bald"){ const hatOn=lk.hat!=="none", thick=lk.hair==="buzz"? 1.03 : 1.09;
+    add(H, new THREE.SphereGeometry(.102,18,10,0,Math.PI*2,0,Math.PI*.3), hair, [0,.004,-.004], null, [thick,1.14*thick,1.02*thick]);
+    add(H, new THREE.SphereGeometry(.102,18,10,Math.PI/2+1.15,Math.PI*2-2.3,0,Math.PI*(lk.hair==="buzz"? .55 : .62)), hair, [0,.004,-.004], null, [thick,1.14*thick,1.02*thick]);
+    if(lk.hair==="curly" && !hatOn) for(let i=0;i<16;i++){ const a=i/16*Math.PI*2, r=.06+(i%3)*.014; add(H, new THREE.SphereGeometry(.034,8,6), hair, [Math.cos(a)*r,.1+(i%2)*.016,Math.sin(a)*r*.9-.012]); }
+    if(lk.hair==="long"){ add(H, P.long, hair, null, null, [1.05,1.3,1]); [-1,1].forEach(sd=>add(H, new THREE.BoxGeometry(.03,.2,.08), hair, [sd*.105,-.06,-.02])); }
+    if(lk.hair==="bun" && !hatOn) add(H, P.bun, hair);
+  }
+  if(lk.hat==="cap"){ const hm=mat(lk.hatCol,.7); add(H, new THREE.SphereGeometry(.118,16,8,0,Math.PI*2,0,Math.PI*.5), hm, [0,.045,-.004], null, [1,.85,1.03]);
+    add(H, new THREE.CylinderGeometry(.075,.075,.01,16,1,false,-Math.PI/2,Math.PI), hm, [0,.05,.105], [-.12,0,0], [1,1,1]); }
+  if(lk.hat==="bucket"){ const hm=mat(lk.hatCol,.85,0,THREE.DoubleSide); add(H, new THREE.CylinderGeometry(.1,.123,.1,20,1,true), hm, [0,.1,-.004]);
+    add(H, new THREE.CylinderGeometry(.1,.1,.01,20), hm, [0,.15,-.004]); add(H, new THREE.CylinderGeometry(.123,.175,.04,24,1,true), hm, [0,.035,-.004]); }
+  if(lk.hat==="beanie"){ const hm=mat(lk.hatCol,.95); add(H, new THREE.SphereGeometry(.12,16,10,0,Math.PI*2,0,Math.PI*.5), hm, [0,.05,-.005], null, [1,1.05,1.02]);
+    add(H, new THREE.TorusGeometry(.117,.017,8,22), hm, [0,.055,-.005], [Math.PI/2,0,0], [1,1.02,1]); }
+  if(lk.glasses){ [-1,1].forEach(sd=>add(H, new THREE.BoxGeometry(.052,.03,.008), mat("#050505",.15,.4), [sd*.037,.016,.104])); add(H, new THREE.BoxGeometry(.03,.006,.006), dark, [0,.022,.104]); }
+  // ---- arms
+  ["armL","armR"].forEach((k,i)=>{ const A=part(k), sd=i? 1 : -1;
+    add(A, F? P.armF : P.armM, skin);
+    if(longSleeve) add(A, new THREE.CylinderGeometry(F?.046:.062,F?.04:.052,.6,9), lk.top==="shirt"? top : (lk.top==="jacket"? mat(lk.topCol,.6) : top), [0,-.3,0]);
+    else if(!bareArms) add(A, new THREE.CylinderGeometry(F?.048:.064,F?.044:.058,.24,9), top, [0,-.12,0]);
+    add(A, P.hand, skin, [0,F? -.62 : -.66,0]);
+    if(lk.watch && k==="armL") add(A, new THREE.CylinderGeometry(.05,.05,.03,12), mat("#c9ccd2",.2,.9), [0,-.56,0]);
+  });
+  // ---- legs, bottoms, shoes
+  ["legL","legR"].forEach((k,i)=>{ const Lg=part(k), sd=i? 1 : -1;
+    if(lk.bottom==="shorts"){ add(Lg, new THREE.CylinderGeometry(.09,.08,.42,10), bot, [0,-.2,0]); add(Lg, new THREE.CylinderGeometry(.06,.05,.5,9), skin, [0,-.66,0]); }
+    else if(lk.bottom==="skirt"){ add(Lg, F? P.legF : P.legM, skin); }
+    else { add(Lg, new THREE.CylinderGeometry(lk.bottom==="cargo"? .092 : .085, lk.bottom==="trackies"? .06 : .07, .9, 10), bot, [0,-.45,0]);
+      if(lk.bottom==="cargo") add(Lg, new THREE.BoxGeometry(.03,.12,.1), bot, [sd*.09,-.48,0]);
+      if(lk.bottom==="trackies") add(Lg, new THREE.BoxGeometry(.012,.86,.03), white, [sd*.08,-.45,0], [0,0,sd*.012]); }
+    const sh = lk.shoes==="boot"? [.11,.15,.25,-.86] : lk.shoes==="loafer"? [.095,.05,.24,-.9] : [.105,.075,.26,-.895];
+    add(Lg, new THREE.BoxGeometry(sh[0],sh[1],sh[2]), shoe, [0,sh[3],.045]);
+    if(lk.shoes==="sneaker") add(Lg, new THREE.BoxGeometry(.11,.025,.27), white, [0,-.93,.045]);
+  });
+  scene.add(grp); return {grp, parts, x, h:lk.height||1, look:lk};
+}
+/* ---- the builder ---- */
+const AVB={r:null, sc:null, cam:null, av:null, raf:0, yaw:.5, drag:null, auto:true};
+function openAvatar(){
+  if(typeof THREE==="undefined"){ toast2("The 3D engine is still loading. Try again in a second."); return; }
+  const lk=avLook();
+  const sw=(key,cols)=>`<div class="avsw">${cols.map(c=>`<button data-av="${key}" data-val="${c}" style="background:${c}" aria-label="${key} ${c}" aria-pressed="${lk[key]===c}"></button>`).join("")}</div>`;
+  const ch=(key)=>`<div class="row" style="flex-wrap:wrap;gap:6px">${AV_OPTS[key].map(([v,l])=>`<button class="tab" data-av="${key}" data-val="${v}" aria-pressed="${String(lk[key])===String(v)}">${l}</button>`).join("")}</div>`;
+  const tg=(key,l)=>`<button class="tab" data-avt="${key}" aria-pressed="${!!lk[key]}">${l}</button>`;
+  $("sheetCard").innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="mute" style="font-size:14px">The Residency</div><h2>Your character</h2></div><button class="btn ghost small" id="closeSheet">Done</button></div>
+    <div class="avwrap"><div class="avstage"><canvas id="avCv"></canvas><div class="mute avhint">Drag to spin</div></div>
+    <div class="avopts">
+      <div class="avsec"><b>Body</b>${ch("body")}${ch("height")}</div>
+      <div class="avsec"><b>Skin</b>${sw("skin",AV_SKIN)}</div>
+      <div class="avsec"><b>Hair</b>${ch("hair")}${sw("hairCol",AV_HAIRC)}</div>
+      ${lk.body==="m"? `<div class="avsec"><b>Facial hair</b>${ch("beard")}</div>` : ""}
+      <div class="avsec"><b>Top</b>${ch("top")}${sw("topCol",AV_CLOTH)}${(lk.top==="shirt"||lk.top==="jacket")? `<div class="mute" style="font-size:12px;margin-top:6px">Underneath</div>${sw("top2",AV_CLOTH)}`:""}</div>
+      <div class="avsec"><b>Bottoms</b>${ch("bottom")}${sw("botCol",AV_CLOTH)}</div>
+      <div class="avsec"><b>Shoes</b>${ch("shoes")}${sw("shoeCol",AV_CLOTH)}</div>
+      <div class="avsec"><b>Hat</b>${ch("hat")}${lk.hat!=="none"? sw("hatCol",AV_CLOTH) : ""}</div>
+      <div class="avsec"><b>Extras</b><div class="row" style="flex-wrap:wrap;gap:6px">${tg("glasses","Sunglasses")}${tg("chain","Gold chain")}${tg("phones","Headphones on neck")}${tg("watch","Watch")}</div></div>
+      <div class="row" style="gap:8px;margin-top:4px"><button class="btn ghost small" id="avRand">Randomize</button><button class="btn small" id="avSave">Save my look</button></div>
+    </div></div>`;
+  $("sheet").classList.remove("hidden");
+  $("closeSheet").onclick=()=>{ avStop(); $("sheet").classList.add("hidden"); };
+  $("avSave").onclick=()=>{ saveCareer(); avStop(); $("sheet").classList.add("hidden"); toast2("Look saved. That's you in the booth now."); };
+  $("avRand").onclick=()=>{ const r=a=>a[Math.floor(Math.random()*a.length)]; const body=C.avatar?.body||"m";
+    C.avatar=Object.assign(avLook(),{ skin:avLook().skin, hair:r(AV_OPTS.hair)[0], hairCol:r(AV_HAIRC.slice(0,7)), beard: body==="m"? r(AV_OPTS.beard)[0] : "none", top:r(AV_OPTS.top)[0], topCol:r(AV_CLOTH), top2:r(AV_CLOTH),
+      bottom:r(AV_OPTS.bottom.filter(b=>body==="f"||b[0]!=="skirt"))[0], botCol:r(AV_CLOTH), shoes:r(AV_OPTS.shoes)[0], shoeCol:r(AV_CLOTH), hat:r(AV_OPTS.hat)[0], hatCol:r(AV_CLOTH), glasses:Math.random()<.3, chain:Math.random()<.3, phones:Math.random()<.3, watch:Math.random()<.4 });
+    openAvatar(); };
+  avStart();
+}
+function avStart(){
+  avStop(); const cv=$("avCv"); if(!cv) return;
+  if(!M3.o){ const m4=()=>new THREE.Matrix4(); Object.assign(M3,{p:m4(),a:m4(),r:m4(),x:m4(),s:m4(),zero:new THREE.Matrix4().makeScale(0,0,0),v:new THREE.Vector3(),down:new THREE.Vector3(0,-1,0),
+    o:{legL:m4(),legR:m4(),torso:m4(),head:m4(),armL:m4(),armR:m4(),phone:m4()}}); } const w=cv.clientWidth||320, h=cv.clientHeight||420;
+  try{ AVB.r=new THREE.WebGLRenderer({canvas:cv, antialias:true, alpha:true}); }catch(e){ return; }
+  AVB.r.setPixelRatio(Math.min(2,devicePixelRatio||1)); AVB.r.setSize(w,h,false); AVB.r.toneMapping=THREE.ACESFilmicToneMapping; AVB.r.outputEncoding=THREE.sRGBEncoding;
+  const sc=AVB.sc=new THREE.Scene(); AVB.cam=new THREE.PerspectiveCamera(30,w/h,.05,50); AVB.cam.position.set(0,1.15,4.1); AVB.cam.lookAt(0,1.0,0);
+  sc.add(new THREE.HemisphereLight(0xdde6ff,0x221a14,.7)); const k=new THREE.DirectionalLight(0xffffff,1.6); k.position.set(2,3,3); sc.add(k);
+  const rim=new THREE.DirectionalLight(new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue("--acc").trim()||"#2f6bff"),1.6); rim.position.set(-2.5,2,-2.5); sc.add(rim);
+  const floor=new THREE.Mesh(new THREE.CircleGeometry(.9,40), new THREE.MeshStandardMaterial({color:new THREE.Color("#0e0f12").convertSRGBToLinear(), roughness:.5})); floor.rotation.x=-Math.PI/2; sc.add(floor);
+  AVB.av=makeAvatar(sc,0,avLook());
+  cv.onpointerdown=e=>{ AVB.drag=e.clientX; AVB.auto=false; cv.setPointerCapture(e.pointerId); };
+  cv.onpointermove=e=>{ if(AVB.drag!=null){ AVB.yaw+=(e.clientX-AVB.drag)*.012; AVB.drag=e.clientX; } };
+  cv.onpointerup=()=>{ AVB.drag=null; };
+  const q={sway:0,nod:0,leg:0,rzL:-.12,rxL:-.05,rzR:.12,rxR:-.05,phone:false}; const t0=performance.now();
+  const loop=()=>{ if(!AVB.r) return; const t=(performance.now()-t0)/1000; if(AVB.auto) AVB.yaw+=.006;
+    const b=Math.abs(Math.sin(t*Math.PI*1.05)); q.nod=-b*.08; q.sway=Math.sin(t*Math.PI*.52)*.04; q.rxL=-.08-b*.05; q.rxR=-.08-(1-b)*.05;
+    const o=posePerson(0,-.01*b,0,AVB.yaw,AVB.av.h,q); for(const kk in AVB.av.parts){ AVB.av.parts[kk].matrix.copy(o[kk]); AVB.av.parts[kk].matrixWorldNeedsUpdate=true; }
+    AVB.r.render(sc,AVB.cam); AVB.raf=requestAnimationFrame(loop); };
+  loop();
+}
+function avStop(){ cancelAnimationFrame(AVB.raf); if(AVB.r){ try{ AVB.r.dispose(); AVB.r.forceContextLoss(); }catch(e){} } AVB.r=null; }
+document.addEventListener("click", e=>{
+  const b=e.target.closest("[data-av],[data-avt]"); if(!b) return;
+  const lk=avLook();
+  if(b.dataset.avt){ lk[b.dataset.avt]=!lk[b.dataset.avt]; }
+  else { const key=b.dataset.av; let v=b.dataset.val; if(key==="height") v=+v; lk[key]=v;
+    if(key==="body"){ if(v==="m" && lk.bottom==="skirt") lk.bottom="jeans"; if(v==="f") lk.beard="none"; } }
+  const yaw=AVB.yaw, auto=AVB.auto; C.avatar=lk; openAvatar(); AVB.yaw=yaw; AVB.auto=auto;
+});
+
 function updReelSnd(){ const b=$("reelSnd"); if(b){ b.textContent=C.reelSound? "🔊 Video sound on" : "🔇 Video sound"; b.setAttribute("aria-pressed",!!C.reelSound); } }
 $("reelSnd").onclick=e=>{ e.stopPropagation(); C.reelSound=!C.reelSound; saveCareer(); updReelSnd();
   const f=$("reelFrame"), lv=$("reelVid"); if(lv){ lv.muted=!C.reelSound; lv.controls=!!C.reelSound; if(C.reelSound) lv.play().catch(()=>{}); }
