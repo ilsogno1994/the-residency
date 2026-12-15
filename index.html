@@ -6633,6 +6633,8 @@ const SAFE=()=>!(typeof C!=="undefined" && C && C.flashFx===true);   // flashing
 const $ = id => document.getElementById(id) || (PIP.stage ? PIP.stage.ownerDocument.getElementById(id) : null);
 const pct = v => v==null? "–" : Math.round(v*100)+"%";
 function gearEff(k){ return GEAR.filter(g=>has("gear",g.id)).reduce((a,g)=>a+(g.eff[k]||0),0); }
+function venueStrict(v){ return clamp(Math.sqrt(Math.max(0,v.rep||0)/2500)); }
+function strictLabel(v){ const d=venueStrict(v); return d<.2? "Easygoing. A solid groove gets a good grade" : d<.45? "Fair. The groove carries it, sloppy mixing shows" : d<.7? "Tough. Clean blends and a real journey" : "World class. Only great sets grade well"; }
 function locked(v){
   if(C.mode==="practice") return "";
   if(C.rep < v.rep) return "Needs "+v.rep+" rep";
@@ -6757,6 +6759,7 @@ function openSetup(v, legend){
       <div><b>Crowd wants</b>${topGenres(v)}</div><div><b>Phones</b>${v.phones?"Allowed. Filming boosts reach.":"Stickers on cameras. Immersion is scored instead."}</div>
       <div><b>How they listen</b>${v.crowd.ears>.7?"Heads. Every transition gets noticed.":v.crowd.ears>.45?"Mixed. Big mistakes get noticed.":"Here to party. Energy beats technique."}</div>
       <div><b>Bar</b>${v.drink?money(v.drink)+" a drink":"No alcohol"}</div>
+      <div><b>Grading</b>${(C.diff||"pro")==="beginner"? "Beginner mode: generous" : strictLabel(v)}</div>
     </div>
     <b>Audio source</b>
     <div class="choice" role="group">
@@ -7463,19 +7466,19 @@ async function endSet(){
   const phonesS = v.phones? clamp(su.film/n*1.6) : clamp(su.immersion/n*.8 + su.sneak/n*4);
   const realVotes = S.votes.length; const real = realVotes>=3? S.votes.reduce((a,x)=>a+(x.v-1)/3,0)/realVotes : null;
   let b2bS=null; if(S.legend) b2bS = S.handoffs.length? clamp(.5+S.handoffs.reduce((a,b)=>a+b,0)/(S.handoffs.length*20)) : .5;
-  const parts = [];
-  if(mixing!=null) parts.push(["Mixing", mixing, .26+.12*v.crowd.ears, "meas", "Beatmatching and blend quality on each detected track change"]);
-  parts.push(["Clean signal", signal, .08, "meas", "No dead air, no clipping"]);
-  if(phrase!=null) parts.push(["Phrasing", clamp(.65+phrase*.35), .04+.03*v.crowd.ears, "meas", "Changes landing on the phrase. A nudge, not a dealbreaker"]);
+  const parts = [], dV=venueStrict(v);   // 0 = backyard, 1 = the biggest rooms in the world
+  if(mixing!=null) parts.push(["Mixing", mixing, .08+.14*dV*(.6+v.crowd.ears), "meas", "Beatmatching and blends. Matters more the bigger the room"]);
+  parts.push(["Clean signal", signal, .06, "meas", "No dead air, no clipping"]);
+  if(phrase!=null) parts.push(["Phrasing", clamp(.7+phrase*.3), .02+.03*dV, "meas", "Changes landing on the phrase. A small nudge, never a dealbreaker"]);
   // the set as a whole: did it take people somewhere?
   const wrecks=S.moments.filter(m=>m.kind==="wreck").length;
   const flowS=clamp((su.hype/n)*.35 + (su.peak||0)*.3 + roomS*.25 + dance*.1 - Math.min(.3,wrecks*.06) - deadPen);
-  parts.push(["The set as a whole", flowS, .26, "meas", "The journey: the build, the peaks, how the room felt start to finish"]);
-  parts.push(["Reading the room", roomS, .18, "meas", "Your real energy curve vs what this venue wants at each point"]);
-  parts.push(["Sound for this venue", fitS, .10, "est", "Groove read from tempo and tone; rough"]);
-  parts.push(["Dance floor", dance, .18, "sim", "Share of the room dancing, driven by your mixing and energy"]);
-  parts.push([v.drink? "Bar sales":"Vibe", barS, .08, "sim", "More dancing, more drinks"]);
-  parts.push([v.phones? "Phones up":"Phones out anyway", phonesS, .08, "sim", v.phones? "People filming your moments" : "Immersion, plus the people who couldn’t resist sneaking a video"]);
+  parts.push(["The feel of the set", flowS, .30, "meas", "The groove and the journey: the build, the peaks, how the room felt start to finish"]);
+  parts.push(["Reading the room", roomS, .22, "meas", "Your real energy curve vs what this venue wants at each point"]);
+  parts.push(["Groove for this room", fitS, .14, "est", "Your groove read from tempo and tone, against what this crowd moves to"]);
+  parts.push(["Dance floor", dance, .20, "sim", "Share of the room dancing, driven by your groove and energy"]);
+  parts.push([v.drink? "Bar sales":"Vibe", barS, .05, "sim", "More dancing, more drinks"]);
+  parts.push([v.phones? "Phones up":"Phones out anyway", phonesS, .05, "sim", v.phones? "People filming your moments" : "Immersion, plus the people who couldn’t resist sneaking a video"]);
   if(b2bS!=null) parts.push(["B2B chemistry", b2bS, .12, "meas", "How well you matched energy on each handoff"]);
   if(real!=null) parts.push(["Live listeners", real, .30, "real", `${realVotes} votes from real people`]);
   const wsum=parts.reduce((a,p)=>a+p[2],0); let score=Math.round(parts.reduce((a,p)=>a+p[1]*p[2],0)/wsum*100);
@@ -7487,14 +7490,13 @@ async function endSet(){
     if(!S.sacked && flowS>=.9 && dance>=.82 && wrecks===0) score=Math.max(score,93);
     score=Math.min(100, score+4);
   } else {
-    // club standard: a curve, real penalties, and an A has to be earned
-    score=Math.round(100*Math.pow(Math.max(0,score)/100, 1.7));
-    score-=wrecks*6; score-=Math.round(Math.min(12,(J.deadAir||0)*4));
-    if(syncInBlends!=null && syncInBlends<.8) score-=Math.round((.8-syncInBlends)*40);
-    if(phrase!=null && phrase<.5) score-=Math.round((.5-phrase)*16);
-    const clashes=trs.filter(t=>t.bassClash).length; score-=clashes*3;
-    if(n<600) score=Math.min(score,79);          // under 10 minutes can't be an A
-    if(wrecks>=2) score=Math.min(score,69);       // two train wrecks: no B
+    // club standard: fair in small rooms, tougher as the rooms get bigger. Groove and feel carry it.
+    score=Math.round(100*Math.pow(clamp(score/100), .8+.45*dV));
+    score-=Math.round(wrecks*(2+4*dV)); score-=Math.round(Math.min(4+8*dV,(J.deadAir||0)*(1+3*dV)));
+    if(dV>.3 && syncInBlends!=null && syncInBlends<.7) score-=Math.round((.7-syncInBlends)*30*dV);
+    const clashes=trs.filter(t=>t.bassClash).length; score-=Math.round(clashes*(1+2*dV));
+    if(n<300) score=Math.min(score,81);           // under 5 minutes tops out at a B
+    if(wrecks>=2) score=Math.min(score, dV>.4? 69 : 78);
     score=Math.max(0,score);
   }
   if(S.sacked) score=Math.min(score,40);
