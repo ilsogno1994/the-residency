@@ -8197,16 +8197,17 @@ LEGENDS.push(
  {id:"butch", name:"Butch", style:"German tech house heavyweight, bass-led and playful", genre:"tech", rep:1500, venue:"dc10", lean:.05},
  {id:"tenaglia", name:"Danny Tenaglia", style:"New York house legend, marathon journeys", genre:"deep", rep:2000, venue:"pachany", lean:.03}
 );
-const TIER_OF={icon:["carola","jones","solomun","martinez","butch","eed","luciano","vath","cox","capriati","dice","stussy","kolter","tenaglia","villalobos","hawtin","blackcoffee","troxler","tong"],
-  headliner:["peggy","darius","samdivine","osuna","noferini","prunk","locklead","deans"], rising:["trucco","joshbaker","omarplus","rossi","ruze","riordan"]};
+// Icons run newest to oldest, by when each one broke through
+const TIER_OF={icon:["locklead","deans","stussy","peggy","prunk","kolter","samdivine","eed","darius","blackcoffee","capriati","jones","troxler","martinez","butch","solomun","dice","osuna","luciano","noferini","carola","villalobos","hawtin","vath","cox","tenaglia","tong"],
+  headliner:[], rising:["trucco","joshbaker","omarplus","rossi","ruze","riordan"]};
 const TIER_LBL={icon:"Icons", headliner:"Headliners", rising:"Rising"};
-function tierOf(L){ for(const t in TIER_OF) if(TIER_OF[t].includes(L.id)) return t; return "headliner"; }
+function tierOf(L){ for(const t in TIER_OF) if(TIER_OF[t].includes(L.id)) return t; return "rising"; }
 function b2bLock(L){ if(C.mode==="practice") return ""; const need=Math.round(L.rep*.8); return C.rep>=need? "" : `Needs ${need} rep`; }
 function openB2BPicker(){
-  const tiers=["icon","headliner","rising"];
+  const tiers=["icon","rising"];
   $("sheetCard").innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="mute" style="font-size:14px">B2B</div><h2>Who are you going back to back with?</h2></div><button class="btn ghost small" id="closeSheet">Close</button></div>
     <p class="mute" style="font-size:14px">In Practice mode anyone is open. In Career you earn your way up the tiers. Or b2b with another student from the rankings: each of you plays a half on your own decks and the halves are scored together.</p>
-    ${tiers.map(t=>`<div class="sec-h" style="margin-top:14px"><h2 style="font-size:24px">${TIER_LBL[t]}</h2></div><div class="b2bgrid">${LEGENDS.filter(L=>tierOf(L)===t).sort((a,b)=>b.rep-a.rep).map(L=>{ const lk=b2bLock(L);
+    ${tiers.map(t=>`<div class="sec-h" style="margin-top:14px"><h2 style="font-size:24px">${TIER_LBL[t]}</h2></div><div class="b2bgrid">${LEGENDS.filter(L=>tierOf(L)===t).sort((a,b)=> t==="icon"? TIER_OF.icon.indexOf(a.id)-TIER_OF.icon.indexOf(b.id) : b.rep-a.rep).map(L=>{ const lk=b2bLock(L);
       return `<div class="b2bc tier-${t}"><b>${esc(L.name)}</b><div class="mute" style="font-size:12px">${esc(L.style)}</div>${lk?`<button class="btn ghost small" data-b2bany="${L.id}" data-prac="1">Practice b2b</button><span class="mute" style="font-size:11px">Career: ${lk}</span>`:`<button class="btn small" data-b2bany="${L.id}">Go b2b</button>`}</div>`; }).join("")}</div>`).join("")}
     <div class="sec-h" style="margin-top:14px"><h2 style="font-size:24px">Students worldwide</h2></div><div id="stuB2B">${studentB2BHTML()}</div>`;
   $("sheet").classList.remove("hidden"); $("closeSheet").onclick=()=>$("sheet").classList.add("hidden");
