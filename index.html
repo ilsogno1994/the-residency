@@ -368,6 +368,14 @@ input#reelUrl, input#reelWho{ background:var(--surface2); color:var(--ink); bord
 @keyframes cutIn{ from{ opacity:0 } } .cut-map{ display:flex; align-items:center; justify-content:center; padding:20px; overflow:hidden } .cut-map svg{ max-width:1100px; animation:lsKen 6s linear forwards }
 .cut-txt{ padding:0 clamp(18px,5vw,64px) max(28px,env(safe-area-inset-bottom)); color:#f4f1ea } .cut-ch{ font-family:Anton,Impact,sans-serif; letter-spacing:.3em; color:var(--acc) }
 .cut-city{ font-family:Anton,Impact,sans-serif; font-size:clamp(48px,9vw,110px); line-height:.95; text-transform:uppercase } .cut-txt p{ font-size:18px; max-width:720px }
+.selfcam{ position:absolute; right:12px; top:64px; width:min(24%,240px); aspect-ratio:16/9; border-radius:12px; overflow:hidden; border:2px solid #e2412b; z-index:6; background:#000; cursor:pointer; box-shadow:0 6px 24px rgba(0,0,0,.5) }
+.selfcam.low{ top:auto; bottom:64px } .selfcam.mini{ width:84px } .selfcam video{ width:100%; height:100%; object-fit:cover; transform:scaleX(-1); display:block }
+.recdot{ position:absolute; left:8px; top:6px; font:700 11px/1 system-ui,sans-serif; color:#fff; background:rgba(226,65,43,.92); padding:4px 7px; border-radius:6px; letter-spacing:.04em; pointer-events:none }
+.selfcam.mini .recdot{ font-size:9px; left:4px; top:4px; padding:3px 5px }
+.camrow{ display:flex; gap:12px; flex-wrap:wrap; align-items:flex-start; margin:8px 0 4px } .camprev{ position:relative; width:220px; aspect-ratio:16/9; border-radius:10px; overflow:hidden; background:#000; display:grid; place-items:center }
+.camprev video{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transform:scaleX(-1) } .camprev .btn{ position:relative; z-index:1 }
+.camres video{ width:100%; max-height:440px; border-radius:12px; background:#000; display:block } .camres{ margin-bottom:16px }
+.reel-you{ position:absolute; left:14px; bottom:14px; z-index:2; color:#fff; font-weight:700; font-size:14px; text-shadow:0 1px 6px rgba(0,0,0,.8); display:flex; align-items:center; gap:8px } .reel-you .recdot{ position:static }
 video.boothcam{ position:absolute; right:12px; top:60px; width:min(32%,320px); aspect-ratio:16/9; object-fit:cover; border-radius:12px; border:2px solid var(--acc); z-index:5; background:#000 }
 
 /* ===== DJ Don Crispy look ===== */
@@ -6303,7 +6311,8 @@ function cutClip(p){
   for(let i=0;i<n;i++){ const x=Math.abs(r[(start+i)%r.length]); if(x>pk) pk=x; }
   const g=Math.min(8,.9/pk), out=new Int16Array(n), fd=Math.min(n/4, sr*.6);
   for(let i=0;i<n;i++){ const f=Math.min(1, i/fd, (n-1-i)/fd); out[i]=Math.max(-32767,Math.min(32767,r[(start+i)%r.length]*g*f*32767)); }
-  CLIP.clips.push({kind:p.kind, label:p.label, pts:p.pts, t:p.t, start:Math.max(0,S.t-lenS), blob:wavBlob(out,sr)});
+  const vNow=camNow();
+  CLIP.clips.push({kind:p.kind, label:p.label, pts:p.pts, t:p.t, start:Math.max(0,S.t-lenS), blob:wavBlob(out,sr), vs: vNow!=null? Math.max(0,vNow-lenS) : null, ve:vNow});
 }
 function wavBlob(pcm,sr){
   const b=new ArrayBuffer(44+pcm.length*2), v=new DataView(b), w=(o,s)=>{ for(let i=0;i<s.length;i++) v.setUint8(o+i,s.charCodeAt(i)); };
@@ -6714,7 +6723,7 @@ document.addEventListener("click", e=>{
   else if(t.dataset.seek){ const au=$("replay"); if(au){ au.currentTime=Math.max(0,+t.dataset.seek-6); au.play().catch(()=>{}); } }
   else if(t.dataset.vote){ castVote(+t.dataset.vote); }
 });
-function show(id){ ["home","live","results","shop","school"].forEach(s=>$(s).classList.toggle("hidden", s!==id));
+function show(id){ if(id!=="live" && !camRecording()) camOff(); ["home","live","results","shop","school"].forEach(s=>$(s).classList.toggle("hidden", s!==id));
   if(id==="live") MUSIC.stop(.3); else if(MUSIC.ctx && C.music!==false && !C.reelSound) MUSIC.start(); if(id==="home"){ renderHome(); renderReel(); } else { clearTimeout(REEL.timer); const rf=$("reel")&&$("reel").querySelector("iframe"); if(rf) rf.remove(); }
   if(id==="shop") renderShop(); if(id==="school") renderSchool(); window.scrollTo(0,0); }
 $("openShop").onclick = ()=>show("shop");
@@ -6769,6 +6778,7 @@ function openSetup(v, legend){
     </div>
     <input type="file" id="mixFile" accept="audio/*,video/*" class="hidden">
     <div id="fileName" class="note hidden"></div>
+    ${camSetupHTML()}
     <label class="f" for="mins">Set length</label>
     <select id="mins"><option value="5">5 minutes (quick test)</option><option value="10">10 minutes</option><option value="20" selected>20 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option><option value="120">2 hours</option><option value="180">3 hours</option><option value="360">All-nighter (6 hours)</option></select>
     <label class="f" for="stream">Your stream link, for live listeners (optional)</label>
@@ -6777,7 +6787,7 @@ function openSetup(v, legend){
     <div class="err hidden" id="setupErr"></div>
     <div class="row" style="margin-top:16px"><button class="btn" id="goLive">Start the set</button></div>`;
   $("sheet").classList.remove("hidden");
-  $("closeSheet").onclick = closeSheet;
+  $("closeSheet").onclick = ()=>{ if(!camRecording()) camOff(); closeSheet(); };
   card.querySelectorAll("[data-src]").forEach(b=>b.onclick=()=>{
     setup.src=b.dataset.src; card.querySelectorAll("[data-src]").forEach(x=>x.setAttribute("aria-pressed", x===b));
     $("liveOpts").classList.toggle("hidden", setup.src!=="live");
@@ -6797,6 +6807,7 @@ function openSetup(v, legend){
   $("dev").onchange = e=>{ setup.deviceId=e.target.value; testInput(); };
   $("testIn").onclick = testInput;
   $("goLive").onclick = startSet;
+  camSetupWire(card);
 }
 let testRaf=0, testCtx=null, MIC=null;
 /* one mic stream for the whole session, so the browser only asks once */
@@ -6964,6 +6975,7 @@ async function startSet(){
     micStatus("Asking for your mic…");
     try{ await askMic(); micStatus(); }catch(e){ micStatus(micErrMsg(e), true); err.textContent=micErrMsg(e); err.classList.remove("hidden"); return; }
   }
+  CAM.err=""; if(filmOn() && !camLive()){ try{ await askCam(); }catch(e){ CAM.err=camErrMsg(e); } }
   stopTest();
   try{ A.ctx = A.ctx || new (window.AudioContext||window.webkitAudioContext)(); await A.ctx.resume(); }catch(e){}
   $("sheet").classList.add("hidden");
@@ -7001,7 +7013,9 @@ async function beginSet(){
   if(A.sp) A.sp.onaudioprocess = audioTick;
   S.special=venueSpecial(S.v); $("spBtn").textContent=S.special.label; $("spBtn").disabled=false;
   $("startOv").classList.add("hidden"); $("live").classList.remove("arriving");
+  const filming=camStartRec();
   toast(S.v.phones? "You’re on. Ease them in." : "You’re on. Phones stickered, it’s just you and the room.");
+  if(filmOn() && !filming){ const m=(CAM.err||"The camera didn’t start.")+" Playing without filming."; setTimeout(()=>{ if(S) toast(m); }, 3600); }
   publishLive(true);
   S.last = performance.now(); RAF(loop);
 }
@@ -7125,7 +7139,7 @@ function simStep(dt){
   if(J.silentFor>1.5 && mine){ dh -= .04; S.silentPen+=dt; if(cd("silence",10)) later(()=>moment("dead", "Dead air. The floor turns toward the bar. Have the next track loaded a minute early.", -10)); }
   if(!S.mic && J.clipHops>0 && mine){ const c=J.clipHops; if(c>(S.lastClip||0)+60){ S.lastClip=c; if(cd("clip",30)) later(()=>moment("clip", "You’re in the red. Pull the channel gain down, not the master. Peaks in the yellow are plenty.", -4*(1-gearEff("health")))); } }
   // a long flat stretch only bothers crowds that don't want a rolling groove
-  if(Math.floor(S.t)!==Math.floor(S.t-dt)){ S.eHist.push(E); if(S.eHist.length>150) S.eHist.shift();
+  if(Math.floor(S.t)!==Math.floor(S.t-dt)){ camSample(S.hype, S.dance); S.eHist.push(E); if(S.eHist.length>150) S.eHist.shift();
     if(S.eHist.length>=150 && v.crowd.monoTol<.6){ const m=S.eHist.reduce((a,b)=>a+b,0)/150; const va=S.eHist.reduce((a,b)=>a+(b-m)**2,0)/150;
       if(va<.002 && cd("mono",150)){ dh-=.04*(1-v.crowd.monoTol); later(()=>moment("mono", "Same energy for two and a half minutes. This crowd wants a lift: a percussion tool, a vocal, a filter sweep.", -3)); } } }
   if(S.hype>.9){ S.sums.above+=dt; if(S.sums.above>18 && cd("peak",120)) later(()=>moment("peak", "Full room locked in. Peak moment.", 8)); }
@@ -7427,7 +7441,7 @@ async function endSet(){
   if(!S || S.done) return; S.done=true; publishLive(false);
   const J=S.J; if(!J.isReal){ lessonRestore(); S=null; show("home"); return; } J.flush();
   CLIP.pending.forEach(cutClip); CLIP.pending=[]; const clips=CLIP.clips.slice();
-  const blob = await stopRecording(); stopAudio();
+  const camRec = await camStopRec(); const blob = await stopRecording(); stopAudio();
   const v=S.v, su=S.sums, n=Math.max(1,su.n);
   if(n<45){ lessonRestore(); S=null; show("home"); $("bookCount").textContent="Sets under 45 seconds aren’t scored. Play a little longer next time."; return; }
   const trs=J.transitions.filter(t=>t.q!=null);
@@ -7499,6 +7513,7 @@ async function endSet(){
     moments:S.moments.slice(), legend:S.legend, dur:n, mic:S.mic, src:S.src, trs, syncInBlends, syncAll, blendQ, phrase, phraseN:J.phraseN, phraseOK:J.phraseOK,
     deadAir:J.deadAir, clip:J.clipHops*J.hopS, secs:J.secs.map(s=>({t:s.t, e:s.energy, h:s.hype, k:s.kick})), realVotes, real, blob, bpm:J.bpm, events:J.events.length,
     clips, sacked:!!S.sacked, dance, sneakAvg:su.sneak/n, news:[] };
+  if(camRec && camRec.blob && camRec.blob.size>20000){ camRec.picks=camPicks(clips, camRec.hy, camRec.dur); camRec.grade=grade; res.cam=camRec; }
   const practice = C.mode==="practice";
   const beforeOpen = VENUES.filter(x=>!locked(x)).map(x=>x.id);
   if(practice){ res.cash=0; res.rep=0; res.followers=0; res.xp=0; }
@@ -7527,6 +7542,7 @@ async function endSet(){
   res.unlocked = practice? [] : VENUES.filter(x=>!locked(x) && !beforeOpen.includes(x.id)).map(x=>x.name);
   res.lessonRes=gradeLesson(res); lessonRestore(); try{ djScoreUpdate(res); recordHalf(res); checkChapter(); }catch(e){}
   saveCareer(); LAST_RES=res; renderResults(res); show("results"); drawTimeline(res); S=null; aiReview(res);
+  if(res.cam) camKeep(res.cam, v).then(ok=>{ const nt=$("camSaveNote"); if(!ok && nt) nt.textContent="Your browser is out of storage, so this one won’t stay on the home page. Download it now."; if(ok && !$("home").classList.contains("hidden")) renderReel(); });
   saveSetRecord(res).then(()=>{}); publishProfile();
 }
 const SRC_LBL={meas:"Measured",est:"Estimated",sim:"Crowd",real:"Real people"};
@@ -7554,6 +7570,7 @@ function renderResults(r){
   ${C.mode==="practice"? `<div class="newsline">Practice mode: no money, rep or story. Just the truth about your set.</div>` : ""}
   ${(r.news||[]).map(n=>`<div class="newsline">${esc(n)}</div>`).join("")}
   ${C.mode!=="practice"? eventCardHTML() : ""}
+  ${camResHTML(r)}
   <div id="resOffers" class="offers" style="margin-bottom:16px">${C.mode!=="practice"? C.offers.filter(o=>o.week===C.week||o.venue===r.v.id).map(offerHTML).join("") : ""}</div>
   <div class="hero">
     <div class="panel"><h2>The review</h2><div class="stars" aria-label="${stars} stars">${"★".repeat(stars)}${"☆".repeat(5-stars)}</div>
@@ -7595,6 +7612,7 @@ function renderResults(r){
   const sv=$("saveRec"); if(sv) sv.onclick = async ()=>{ const ext=(r.blob.type.includes("mp4")?"m4a":"webm"); const name=`${(C.alias||"set").replace(/[^\w-]+/g,"_")}-${r.v.id}.${ext}`;
     try{ const d=await window.claude?.use?.("downloads"); if(d){ await d.save({filename:name, data:r.blob}); return; } }catch(e){ if(e?.code==="declined"||e?.code==="cancelled") return; }
     const a=document.createElement("a"); a.href=url; a.download=name; a.click(); };
+  camResWire(r);
 }
 function drawTimeline(r){
   const c=$("timeline"); if(!c||!r.secs.length) return; const w=c.clientWidth, h=c.clientHeight, d=Math.min(2,devicePixelRatio||1); c.width=w*d; c.height=h*d; const g=c.getContext("2d"); g.scale(d,d);
@@ -7924,7 +7942,7 @@ function renderReel(){
   }
   $("reelCap").innerHTML=`<div class="reelnow"><span class="reel-tag">ON ROTATION</span> <b>${esc(c.who||"Highlight")}</b> <span class="mute">${esc(c.where||"")}</span> <span class="mute">${REEL.i%L2.length+1}/${L2.length}</span> ${c.local?"":`<a class="mute" href="${esc(c.url)}" target="_blank" rel="noopener" style="font-size:13px">Open with sound ↗</a>`}</div>
     <div class="reelchips" role="group" aria-label="Reel channels">${reelTags().map(t=>`<button data-reeltag="${esc(t)}" aria-pressed="${(C.reelTag||"All")===t}">${esc(t)}</button>`).join("")}</div>`;
-  clearTimeout(REEL.timer); if(L2.length>1) REEL.timer=setTimeout(()=>{ if(!$("home").classList.contains("hidden")){ REEL.i++; renderReel(); } }, canEmbed? (C.reelSound? 600000 : 75000) : 14000);
+  clearTimeout(REEL.timer); if(L2.length>1 && !(c.local && c.seg)) REEL.timer=setTimeout(()=>{ if(!$("home").classList.contains("hidden")){ REEL.i++; renderReel(); } }, canEmbed? (C.reelSound? 600000 : 75000) : 14000);
 }
 function openReelEditor(){
   const L2=reelList(), names=["Marco Carola","Jamie Jones","Joseph Capriati","Carl Cox","The Martinez Brothers","Black Coffee","Chris Stussy","Ricardo Villalobos","Seth Troxler"];
@@ -7932,7 +7950,7 @@ function openReelEditor(){
     <p class="mute" style="font-size:14px">Add a video file from your phone or computer (it plays right here, with sound), or paste YouTube links. Add <b>&t=</b> to a link to start at the drop.</p><label class="btn small" style="display:inline-flex;margin-bottom:10px">Add a video file<input type="file" id="reelFile" accept="video/*" hidden></label>
     <div class="row"><input id="reelUrl" placeholder="https://youtube.com/watch?v=…" style="flex:2;min-width:200px"><input id="reelWho" placeholder="Who’s playing" style="flex:1;min-width:140px"><button class="btn small" id="reelAdd">Add</button></div>
     <div class="err hidden" id="reelErr"></div>
-    <div style="margin-top:12px">${L2.map((c,i)=>`<div class="row reelrow"><span style="flex:1">${esc(c.who||"Highlight")} <span class="mute" style="font-size:12px">${esc(c.local?"Your video file":c.url)}</span></span><button class="btn ghost small" data-reeldel="${i}">Remove</button></div>`).join("")||'<p class="mute">No clips yet.</p>'}</div>
+    <div style="margin-top:12px">${L2.map((c,i)=>`<div class="row reelrow"><span style="flex:1">${esc(c.who||"Highlight")} <span class="mute" style="font-size:12px">${esc(c.seg?"Your set, "+fmtT(c.seg[0]):c.local?"Your video file":c.url)}</span></span><button class="btn ghost small" data-reeldel="${i}">Remove</button></div>`).join("")||'<p class="mute">No clips yet.</p>'}</div>
     <div style="font-weight:700;margin-top:14px">Find sets</div><div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px">${names.map(n=>`<a class="tab" href="https://www.youtube.com/results?search_query=${encodeURIComponent(n+" live set")}" target="_blank" rel="noopener">${esc(n)}</a>`).join("")}</div>`;
   $("sheet").classList.remove("hidden");
   $("closeSheet").onclick=()=>{ $("sheet").classList.add("hidden"); renderReel(); };
@@ -7952,7 +7970,7 @@ document.addEventListener("click", e=>{
   if(t.dataset.lesson){ LV.tab="read"; openLesson(t.dataset.lesson,"read"); return; }
   if(t.dataset.ltab){ openLesson(LV.id, t.dataset.ltab); return; }
   if(t.dataset.lessonplay){ startLessonSet(t.dataset.lessonplay); return; }
-  if(t.dataset.reeldel!=null){ reelList().splice(+t.dataset.reeldel,1); REEL.i=0; saveCareer(); openReelEditor(); return; }
+  if(t.dataset.reeldel!=null){ const it=reelList()[+t.dataset.reeldel]; C.reel=C.reel.filter(c=>c!==it); REEL.i=0; saveCareer(); openReelEditor(); return; }
   if(t.dataset.nav){ const n=t.dataset.nav;
     if(n==="school"){ show("school"); }
     else if(n==="career"){ C.mode="career"; saveCareer(); renderHome(); $("bookingsH").scrollIntoView({behavior:"smooth"}); }
@@ -8391,9 +8409,138 @@ function vdb(){ return new Promise((ok,no)=>{ if(VDB.db) return ok(VDB.db); try{
 async function vPut(k,blob){ const db=await vdb(); return new Promise((ok,no)=>{ const t=db.transaction("v","readwrite"); t.objectStore("v").put(blob,k); t.oncomplete=ok; t.onerror=()=>no(t.error); }); }
 async function vGet(k){ const db=await vdb(); return new Promise((ok,no)=>{ const t=db.transaction("v","readonly"); const q=t.objectStore("v").get(k); q.onsuccess=()=>ok(q.result); q.onerror=()=>no(q.error); }); }
 async function addLocalReel(file, who){ const k="v"+Date.now(); try{ await vPut(k,file); }catch(e){ toast2("This browser wouldn't store the video."); return; } reelList().unshift({local:k, who:who||file.name.replace(/\.[^.]+$/,""), where:"Your video", tag:"Yours"}); C.reelTag="All"; REEL.i=0; saveCareer(); renderReel(); }
-async function playLocalReel(c){ const box=$("reel"); try{ const blob=await vGet(c.local); if(!blob) throw 0; const u=URL.createObjectURL(blob);
-    box.innerHTML=`<video id="reelVid" src="${u}" autoplay playsinline loop ${C.reelSound?"controls":"muted"} style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000"></video>`;
-    const v=$("reelVid"); v.muted=!C.reelSound; v.play().catch(()=>{}); }catch(e){ box.innerHTML=`<div class="reel-empty"><p>That video isn't stored in this browser anymore.</p></div>`; } }
+async function playLocalReel(c){ const box=$("reel"), my=REEL.i; try{ const blob=await vGet(c.local); if(!blob) throw 0; if(REEL.i!==my) return;
+    if(REEL.url) URL.revokeObjectURL(REEL.url); const u=REEL.url=URL.createObjectURL(blob);
+    box.innerHTML=`<video id="reelVid" src="${u}" autoplay playsinline ${c.seg?"":"loop"} ${C.reelSound?"controls":"muted"} style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000"></video>${c.seg?`<div class="reel-you"><span class="recdot">YOUR SET</span> ${esc(c.who||"")}</div>`:""}`;
+    const v=$("reelVid"); v.muted=!C.reelSound;
+    if(c.seg){ const go=()=>{ try{ v.currentTime=c.seg[0]; }catch(e){} v.play().catch(()=>{}); };
+      if(v.readyState>=1) go(); else v.addEventListener("loadedmetadata", go, {once:true});
+      v.ontimeupdate=()=>{ if(v.currentTime>=c.seg[1] || v.ended){ v.ontimeupdate=null; if(reelList().length>1 && !$("home").classList.contains("hidden")){ REEL.i++; renderReel(); } else go(); } };
+      v.onended=()=>{ if(reelList().length>1){ REEL.i++; renderReel(); } else go(); };
+    } else v.play().catch(()=>{});
+  }catch(e){ box.innerHTML=`<div class="reel-empty"><p>That video isn’t stored in this browser anymore.</p></div>`; clearTimeout(REEL.timer); REEL.timer=setTimeout(()=>{ if(!$("home").classList.contains("hidden") && reelList().length>1){ REEL.i++; renderReel(); } }, 2500); } }
+
+/* ===================== FILM ME: your laptop camera records the set, the best moments go on the home reel ===================== */
+const CAM={st:null, rec:null, chunks:[], wall0:0, mime:"", hy:[], el:null, err:""};
+function camOK(){ return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder); }
+function camLive(){ return !!(CAM.st && CAM.st.getVideoTracks().some(t=>t.readyState==="live")); }
+function filmOn(){ return C.filmMe!==false && camOK(); }
+function askCam(){
+  if(!camOK()) return Promise.reject({name:"NoAPI"}); if(camLive()) return Promise.resolve(CAM.st);
+  const base={width:{ideal:1280}, height:{ideal:720}, frameRate:{ideal:30, max:30}};
+  const tryGet=dev=>navigator.mediaDevices.getUserMedia({video: dev? {...base, deviceId:{exact:dev}} : {...base, facingMode:"user"}, audio:false});
+  return tryGet(C.camDev).catch(e=>{ if(C.camDev && (e.name==="OverconstrainedError"||e.name==="NotFoundError")){ C.camDev=""; return tryGet(""); } throw e; })
+    .then(st=>{ CAM.st=st; return st; });
+}
+function camErrMsg(e){ const n=e&&e.name;
+  if(n==="NoAPI") return "This browser can’t record video.";
+  if(n==="NotAllowedError"||n==="SecurityError") return window.top!==window? "This page isn’t allowed to use your camera. Open the game on its website to film your sets." : "Camera blocked. Click the camera icon in the address bar, choose Allow, then try again.";
+  if(n==="NotFoundError") return "No camera found.";
+  if(n==="NotReadableError") return "Another app has the camera (FaceTime, Zoom, OBS). Close it and try again.";
+  return "The camera didn’t start."; }
+function camOff(){ try{ CAM.st?.getTracks().forEach(t=>t.stop()); }catch(e){} CAM.st=null; try{ CAM.el?.remove(); }catch(e){} CAM.el=null; }
+function camRecording(){ return !!(CAM.rec && CAM.rec.state!=="inactive"); }
+/* -- set sheet: the Film me row -- */
+function camSetupHTML(){ if(!camOK()) return "";
+  return `<b>Film me</b>
+    <div class="choice" role="group" style="margin-top:4px"><button data-film="on" aria-pressed="${filmOn()}">Camera on<br><small class="mute">Records you, cuts highlights for the home page</small></button><button data-film="off" aria-pressed="${!filmOn()}">Off<br><small class="mute">Audio only</small></button></div>
+    <div id="camRow" class="camrow ${filmOn()?"":"hidden"}"><div class="camprev"><video id="camPrev" playsinline muted autoplay></video><span class="recdot">Preview</span><button class="btn small" id="camAllow">Turn on camera</button></div>
+      <div style="flex:1;min-width:180px"><label class="f" for="camDev" style="margin-top:0">Camera</label><select id="camDev" style="width:100%"><option value="">Built-in camera</option></select>
+      <div class="note" id="camNote">Frame yourself with the decks in shot. The camera turns off when the set ends.</div></div></div>`; }
+async function camPreview(){ const v=$("camPrev"), note=$("camNote"), b=$("camAllow"); if(!v) return;
+  try{ const st=await askCam(); v.srcObject=st; v.play().catch(()=>{}); if(b) b.classList.add("hidden"); camDevices(); if(note) note.textContent="Frame yourself with the decks in shot. The camera turns off when the set ends."; }
+  catch(e){ if(note){ note.textContent=camErrMsg(e); note.classList.add("err"); } } }
+async function camDevices(){ try{ const sel=$("camDev"); if(!sel) return; const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="videoinput");
+  sel.innerHTML=ds.map((d,i)=>`<option value="${esc(d.deviceId)}">${esc(d.label||("Camera "+(i+1)))}</option>`).join("")||'<option value="">Built-in camera</option>';
+  const cur=CAM.st?.getVideoTracks()[0]?.getSettings?.().deviceId; sel.value=C.camDev||cur||sel.value; }catch(e){} }
+function camSetupWire(card){ if(!camOK()) return;
+  card.querySelectorAll("[data-film]").forEach(b=>b.onclick=()=>{ C.filmMe= b.dataset.film==="on"; saveCareer(); card.querySelectorAll("[data-film]").forEach(x=>x.setAttribute("aria-pressed", x===b));
+    $("camRow").classList.toggle("hidden", !C.filmMe); if(C.filmMe) camPreview(); else camOff(); });
+  const al=$("camAllow"); if(al) al.onclick=camPreview;
+  const sel=$("camDev"); if(sel) sel.onchange=()=>{ C.camDev=sel.value; saveCareer(); camOff(); camPreview(); };
+  if(filmOn()){ if(camLive()) camPreview(); else { try{ navigator.permissions?.query({name:"camera"}).then(r=>{ if(r.state==="granted") camPreview(); }).catch(()=>{}); }catch(e){} } }
+}
+/* -- recording -- */
+function camStartRec(){
+  CAM.rec=null; CAM.chunks=[]; CAM.hy=[];
+  if(!filmOn() || !camLive()) return false;
+  const tracks=[CAM.st.getVideoTracks()[0]];
+  try{ if(!A.dest){ A.dest=A.ctx.createMediaStreamDestination(); A.in.connect(A.dest); } const at=A.dest.stream.getAudioTracks()[0]; if(at) tracks.push(at); }catch(e){}
+  const types=["video/mp4;codecs=avc1.42E01F,mp4a.40.2","video/mp4;codecs=avc1,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
+  const mt=types.find(t=>{ try{ return MediaRecorder.isTypeSupported(t); }catch(e){ return false; } });
+  const ms=new MediaStream(tracks);
+  try{ CAM.rec=new MediaRecorder(ms, {mimeType:mt, videoBitsPerSecond:1600000, audioBitsPerSecond:160000}); }
+  catch(e){ try{ CAM.rec=new MediaRecorder(ms); }catch(e2){ CAM.rec=null; return false; } }
+  CAM.rec.ondataavailable=e=>{ if(e.data && e.data.size) CAM.chunks.push(e.data); };
+  CAM.rec.onerror=()=>{ if(S) toast("The camera stopped recording. Your set is still being judged."); };
+  CAM.rec.start(4000); CAM.wall0=performance.now(); CAM.mime=CAM.rec.mimeType||mt||"video/webm";
+  showSelfCam(); return true;
+}
+function camNow(){ return camRecording()? (performance.now()-CAM.wall0)/1000 : null; }
+function camSample(hype,dance){ const t=camNow(); if(t!=null) CAM.hy.push([t,hype,dance]); }
+function showSelfCam(){ const st=$("stage"); if(!st||!CAM.st) return; try{ CAM.el?.remove(); }catch(e){}
+  const w=document.createElement("div"); w.className="selfcam"+(st.querySelector("video.boothcam")?" low":""); w.title="Your camera. Click to shrink.";
+  w.innerHTML=`<video playsinline muted autoplay></video><span class="recdot">● REC</span>`; const v=w.querySelector("video"); v.srcObject=CAM.st;
+  w.onclick=()=>w.classList.toggle("mini"); st.append(w); CAM.el=w; v.play().catch(()=>{}); }
+function camStopRec(){
+  return new Promise(res=>{ const r=CAM.rec, hy=CAM.hy.slice(), dur=camNow()||0;
+    const done=()=>{ const blob=CAM.chunks.length? new Blob(CAM.chunks,{type:(CAM.mime||"video/webm").split(";")[0]}) : null; CAM.rec=null; CAM.chunks=[]; camOff(); res(blob? {blob, dur, mime:blob.type, hy} : null); };
+    if(!r || r.state==="inactive"){ done(); return; }
+    r.onstop=done; try{ r.stop(); }catch(e){ done(); } setTimeout(()=>{ if(CAM.rec===r) done(); }, 4000); });
+}
+/* -- pick the highlights: crowd moments first, then the hottest stretches of the night -- */
+function camPicks(clips, hy, dur){
+  const picks=[], free=s=>!picks.some(p=>Math.abs(p.s-s)<20);
+  (clips||[]).filter(c=>c.vs!=null && c.pts>0).sort((a,b)=>b.pts-a.pts).forEach(c=>{ if(picks.length>=4) return;
+    const e=Math.min(dur, c.ve), s=Math.max(0, Math.max(c.vs, e-24)); if(e-s>=8 && free(s)) picks.push({s, e, label:c.label}); });
+  if(picks.length<3 && hy.length>=20){ const win=20, sc=[];
+    for(let i=0;i<hy.length;i++){ const t0=hy[i][0]; if(t0+win>dur) break; let a=0,n=0; for(let j=i;j<hy.length && hy[j][0]<t0+win;j++){ a+=hy[j][1]*.6+hy[j][2]*.4; n++; } sc.push([a/(n||1), t0]); }
+    sc.sort((a,b)=>b[0]-a[0]).forEach(([v,t])=>{ if(picks.length<3 && free(t)) picks.push({s:t, e:t+win, label: v>.7? "The room at its peak" : v>.5? "Floor locked in" : "In the mix"}); });
+  }
+  if(!picks.length && dur>=12){ const s=Math.max(0, dur*.6-10); picks.push({s, e:Math.min(dur, s+20), label:"In the mix"}); }
+  return picks;
+}
+function vDel(k){ return vdb().then(db=>new Promise(ok=>{ const t=db.transaction("v","readwrite"); t.objectStore("v").delete(k); t.oncomplete=ok; t.onerror=ok; })).catch(()=>{}); }
+async function camKeep(cr, v){
+  const k="set"+Date.now(); cr.k=k;
+  try{ await vPut(k, cr.blob); }catch(e){ cr.saveErr=true; return false; }
+  const date=new Date().toLocaleDateString(undefined,{month:"short", day:"numeric"});
+  C.vsets=C.vsets||[]; C.vsets.unshift({k, venue:v.name, city:v.city, date, week:C.week, dur:Math.round(cr.dur), mime:cr.mime, hl:cr.picks, grade:cr.grade||""});
+  while(C.vsets.length>4){ const old=C.vsets.pop(); vDel(old.k); C.reel=(C.reel||[]).filter(c=>c.local!==old.k); }
+  reelList(); C.reel=C.reel.filter(c=>c.local!==k);
+  cr.picks.slice().reverse().forEach(p=>C.reel.unshift({local:k, seg:[p.s,p.e], who:"You at "+v.name, where:`${p.label} · ${date}`, tag:"Your sets"}));
+  C.reelTag="All"; REEL.i=0; saveCareer(); return true;
+}
+/* -- results: watch yourself back -- */
+function camResHTML(r){ const cr=r.cam; if(!cr) return "";
+  const ext=/mp4/.test(cr.mime)?"mp4":"webm", canCut=!!HTMLMediaElement.prototype.captureStream;
+  return `<div class="panel camres"><h2>Your set on camera</h2>
+    <video id="camResVid" controls playsinline preload="metadata"></video>
+    <div style="font-weight:700;margin-top:10px">Highlights</div>
+    ${cr.picks.map((p,i)=>`<div class="cliprow"><button class="btn ghost small" data-camseek="${i}">▶ Play</button><span class="l"><span class="mute">${fmtT(p.s)}</span> ${esc(p.label)}</span>${canCut?`<button class="btn ghost small" data-camcut="${i}">Save clip</button>`:""}</div>`).join("")}
+    <div class="row" style="margin-top:10px;gap:8px;align-items:center"><button class="btn small" data-camdl="1">Download full set (.${ext})</button>
+      <span class="mute" style="font-size:13px" id="camSaveNote">${cr.saveErr? "Your browser is out of storage, so this one won’t stay on the home page. Download it now." : "These highlights are on rotation on the home page."}</span></div></div>`; }
+function camResWire(r){ const cr=r.cam, v=$("camResVid"); if(!cr||!v) return;
+  if(cr.url) URL.revokeObjectURL(cr.url); cr.url=URL.createObjectURL(cr.blob); v.src=cr.url; let stopAt=null;
+  v.ontimeupdate=()=>{ if(stopAt!=null && v.currentTime>=stopAt){ v.pause(); stopAt=null; } };
+  $("results").querySelectorAll("[data-camseek]").forEach(b=>b.onclick=()=>{ const p=cr.picks[+b.dataset.camseek]; const au=$("replay"); if(au) au.pause(); v.currentTime=p.s; stopAt=p.e; v.play().catch(()=>{}); });
+  $("results").querySelectorAll("[data-camdl]").forEach(b=>b.onclick=()=>{ const ext=/mp4/.test(cr.mime)?"mp4":"webm"; saveBlob(cr.blob, `${(C.alias||"set").replace(/[^\w-]+/g,"_")}-${r.v.id}-camera.${ext}`); });
+  $("results").querySelectorAll("[data-camcut]").forEach(b=>b.onclick=async()=>{ const p=cr.picks[+b.dataset.camcut]; if(b.disabled) return; b.disabled=true; const lbl=b.textContent;
+    try{ const clip=await cutVideoClip(cr.blob, p.s, p.e, s=>{ b.textContent=`Cutting… ${s}s`; }); const ext=/mp4/.test(clip.type)?"mp4":"webm";
+      saveBlob(clip, `${r.v.id}-${fmtT(p.s).replace(/:/g,"m")}-highlight.${ext}`); b.textContent="Saved"; }
+    catch(e){ b.textContent="Couldn’t cut it"; } setTimeout(()=>{ b.textContent=lbl; b.disabled=false; }, 2500); });
+}
+async function cutVideoClip(blob, s, e, onTick){
+  const v=document.createElement("video"); v.src=URL.createObjectURL(blob); v.playsInline=true; v.muted=true; v.style.cssText="position:fixed;left:-9999px;width:2px;height:2px"; document.body.append(v);
+  try{ await new Promise((ok,no)=>{ v.onloadedmetadata=ok; v.onerror=no; }); v.currentTime=s; await new Promise(ok=>v.onseeked=ok);
+    const cs=v.captureStream(); await v.play(); await new Promise(ok=>setTimeout(ok,120));
+    const types=["video/mp4;codecs=avc1.42E01F,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm"]; const mt=types.find(t=>MediaRecorder.isTypeSupported(t));
+    const r=new MediaRecorder(cs, {mimeType:mt, videoBitsPerSecond:3000000}); const ch=[]; r.ondataavailable=x=>{ if(x.data.size) ch.push(x.data); }; r.start(1000);
+    await new Promise(ok=>{ const tk=setInterval(()=>{ onTick&&onTick(Math.max(0,Math.ceil(e-v.currentTime))); if(v.currentTime>=e || v.ended || v.paused){ clearInterval(tk); ok(); } }, 250); });
+    await new Promise(ok=>{ r.onstop=ok; r.stop(); });
+    return new Blob(ch,{type:(r.mimeType||mt||"video/webm").split(";")[0]});
+  } finally { try{ v.pause(); URL.revokeObjectURL(v.src); v.remove(); }catch(x){} }
+}
 
 function renderProHome(){ const el=$("proHome"); if(!el) return; const s=story();
   el.innerHTML=`<div>${ronyHTML()}${!s.start?'<button class="btn small" data-nav="story" style="margin-top:8px">Start the story</button>':`<div class="mute" style="font-size:13px;margin-top:8px">Chapter ${s.chapter||1}: ${esc(CHAPTERS[(s.chapter||1)-1].title)} · ${Math.round(chapterProgress()*100)}%</div>`}</div><div>${djCardHTML(true)}<button class="btn ghost small" data-nav="score" style="margin-top:8px">Full card and opportunities</button></div>`; }
