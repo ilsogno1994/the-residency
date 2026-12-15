@@ -5054,7 +5054,8 @@ function build3D(v){
   // DJs
   const djX = v.cap && S && S.legend ? -.55 : 0; R3.djX=djX;
   { const lk=avLook(); R3.djSkin=lk.skin; R3.djTop= lk.top==="tank"? lk.skin : lk.topCol; R3.djYou=makeAvatar(scene,djX,lk); }
-  R3.djThem = S && S.legend ? makeDJ(scene,.55,"#2a2a33",pick(SKIN)) : null;
+  R3.djThem = S && S.legend ? makeAvatar(scene,.55,legendLook(S.legend)) : null;
+  if(R3.djThem){ R3.djThem.label=nameSprite(S.legend.name); scene.add(R3.djThem.label); }
   buildCrowd(v,scene,maxW,D); try{ addRealDancers(scene,D); }catch(e){ console.log('dancers',e); }
   dressRoom(v,scene,roomW,roomH,D);
   // your crew, posted up around the booth
@@ -5096,6 +5097,7 @@ function poseDJ(d, active){
   else { Q.rzL=-.1; Q.rxL=-.1; Q.rzR=.1; Q.rxR=-.1; }
   const o=posePerson(d.x, R3.SH-.03*bounce*(active?1:.3), -.15, 0, d.h||1, Q);
   for(const k in d.parts){ d.parts[k].matrix.copy(o[k]); d.parts[k].matrixWorldNeedsUpdate=true; }
+  if(d.label){ d.label.position.set(d.x, R3.SH+2.28*(d.h||1), -.15); d.label.visible = !(S.cam==="booth" && !R3.camOv); }
 }
 function draw3D(dt, camOv, hideYou){
   R3.camOv=camOv||null;
@@ -5168,6 +5170,9 @@ function peopleGeos(){
   P.shoe=new THREE.BoxGeometry(.09,.06,.2); P.shoe.translate(0,0,.04);
   P.bun=new THREE.SphereGeometry(.06,10,8); P.bun.translate(0,.07,-.1);
   P.torsoF=lathe([[0,-.3],[.17,-.3],[.186,-.22],[.15,-.12],[.112,-.01],[.118,.06],[.156,.14],[.16,.19],[.14,.25],[.085,.3],[0,.3]],20,.68);
+  P.bust=(()=>{ const pos=[], nor=[]; [-1,1].forEach(sd=>{ const g=new THREE.SphereGeometry(.054,12,9); g.scale(1,.92,.82); g.translate(sd*.057,.128,.076); const n=g.toNonIndexed(); pos.push(...n.attributes.position.array); nor.push(...n.attributes.normal.array); });
+    const out=new THREE.BufferGeometry(); out.setAttribute("position", new THREE.Float32BufferAttribute(pos,3)); out.setAttribute("normal", new THREE.Float32BufferAttribute(nor,3)); return out; })();
+  P.stix=new THREE.CylinderGeometry(.009,.009,.17,6); P.puff=new THREE.SphereGeometry(.034,8,6);
   P.torsoM=lathe([[0,-.3],[.155,-.3],[.16,-.15],[.168,0],[.195,.13],[.215,.23],[.2,.27],[.12,.3],[0,.3]],18,.62);
   R3.PG=P; return P;
 }
@@ -5193,15 +5198,17 @@ function buildCrowd(v,scene,maxW,D){
   R3.C={ torsoF:im(P.torsoF,glam(),nf), skirt:im(P.skirt,glam(),nf), longH:im(P.long,lam(),nf), armF:im(P.armF,lam(),nf*2), legF:im(P.legF,lam(),nf*2),
     torsoM:im(P.torsoM,lam(),nm), armM:im(P.armM,lam(),nm*2), legM:im(P.legM,lam(),nm*2),
     head:im(P.head,skinMat(),n), cap:im(P.cap,lam(),n), phone:im(R3.G.phone,new THREE.MeshBasicMaterial({color:0xe6f0ff}),n),
-    neck:im(P.neck,skinMat(),n), hand:im(P.hand,skinMat(),n*2), shoe:im(P.shoe,glam(),n*2), bun:im(P.bun,lam(),n) };
+    neck:im(P.neck,skinMat(),n), hand:im(P.hand,skinMat(),n*2), shoe:im(P.shoe,glam(),n*2), bun:im(P.bun,lam(),n),
+    bust:im(P.bust,glam(),nf), stix:im(P.stix,new THREE.MeshBasicMaterial({color:0xff6fbf}),n), puff:im(P.puff,new THREE.MeshBasicMaterial({color:0xff9ad5, transparent:true, opacity:.6, depthWrite:false}),n) };
+  R3.kidsRoom = v.id==="school";
   const dark=["berghain","blindtiger","fabric","stereo","sound","caposile"].includes(v.id), male=outfitColors(v), c=new THREE.Color(), C3=R3.C;
   ppl.forEach((p,i)=>{
     const skin=pick(SKIN), hair=pick(HAIR); C3.head.setColorAt(i,c.set(skin)); C3.cap.setColorAt(i,c.set(hair)); C3.bun.setColorAt(i,c.set(hair));
     C3.neck.setColorAt(i,c.set(skin)); C3.hand.setColorAt(i*2,c.set(skin)); C3.hand.setColorAt(i*2+1,c.set(skin));
     const shoe=p.fem? pick(["#0b0b0d","#d4af37","#c0c4cc","#b3001b","#f2efe9"]) : pick(["#f4f1ea","#111111","#2b2b2b","#e8e2d6"]); C3.shoe.setColorAt(i*2,c.set(shoe)); C3.shoe.setColorAt(i*2+1,c.set(shoe));
-    p.bun = p.fem? Math.random()<.18 : Math.random()<.04;
+    p.bun = p.fem? Math.random()<.18 : Math.random()<.04; p.sniff = v.id!=="school" && Math.random()<.05; p.snT=Math.random()*40;
     if(p.fem){ const g=p.gi, dress=dark? pick(FEM_BLACK) : pick(FEM_OUTFIT); p.dress=Math.random()<.65;
-      C3.torsoF.setColorAt(g,c.set(dress)); C3.skirt.setColorAt(g,c.set(p.dress? dress : pick(["#0b0b0d","#1f2430","#e8e2d6","#c0c4cc"])));
+      C3.torsoF.setColorAt(g,c.set(dress)); C3.bust.setColorAt(g,c.set(dress)); C3.skirt.setColorAt(g,c.set(p.dress? dress : pick(["#0b0b0d","#1f2430","#e8e2d6","#c0c4cc"])));
       C3.longH.setColorAt(g,c.set(hair)); p.longHair=!p.bun && Math.random()<.9;
       C3.armF.setColorAt(g*2,c.set(skin)); C3.armF.setColorAt(g*2+1,c.set(skin));
       const leg=Math.random()<.25? "#0b0b0d" : skin; C3.legF.setColorAt(g*2,c.set(leg)); C3.legF.setColorAt(g*2+1,c.set(leg));
@@ -5238,8 +5245,8 @@ function poseCrowd(){
   for(let i=0;i<R3.ppl.length;i++){ const p=R3.ppl[i], g=p.gi, F=p.fem;
     const hide = p.real || p.rank>=shown || (floorCam && Math.abs(p.x-cp.x)<1.3 && Math.abs(p.z-cp.z)<1.5);
     if(hide){ C3.head.setMatrixAt(i,Z); C3.cap.setMatrixAt(i,Z); C3.phone.setMatrixAt(i,Z); C3.neck.setMatrixAt(i,Z); C3.bun.setMatrixAt(i,Z);
-      C3.hand.setMatrixAt(i*2,Z); C3.hand.setMatrixAt(i*2+1,Z); C3.shoe.setMatrixAt(i*2,Z); C3.shoe.setMatrixAt(i*2+1,Z);
-      if(F){ C3.torsoF.setMatrixAt(g,Z); C3.skirt.setMatrixAt(g,Z); C3.longH.setMatrixAt(g,Z); C3.armF.setMatrixAt(g*2,Z); C3.armF.setMatrixAt(g*2+1,Z); C3.legF.setMatrixAt(g*2,Z); C3.legF.setMatrixAt(g*2+1,Z); }
+      C3.hand.setMatrixAt(i*2,Z); C3.hand.setMatrixAt(i*2+1,Z); C3.shoe.setMatrixAt(i*2,Z); C3.shoe.setMatrixAt(i*2+1,Z); C3.stix.setMatrixAt(i,Z); C3.puff.setMatrixAt(i,Z);
+      if(F){ C3.torsoF.setMatrixAt(g,Z); C3.bust.setMatrixAt(g,Z); C3.skirt.setMatrixAt(g,Z); C3.longH.setMatrixAt(g,Z); C3.armF.setMatrixAt(g*2,Z); C3.armF.setMatrixAt(g*2+1,Z); C3.legF.setMatrixAt(g*2,Z); C3.legF.setMatrixAt(g*2+1,Z); }
       else { C3.torsoM.setMatrixAt(g,Z); C3.armM.setMatrixAt(g*2,Z); C3.armM.setMatrixAt(g*2+1,Z); C3.legM.setMatrixAt(g*2,Z); C3.legM.setMatrixAt(g*2+1,Z); }
       continue; }
     const dancing = p.dz < (S.dance||0), sneak = !phones && p.phone < (S.sneak||0), film = phones && p.phone < S.filming;
@@ -5265,10 +5272,15 @@ function poseCrowd(){
       if(film){ Q.rzR=.12; Q.rxR=-2.25; } else if(sneak){ Q.rzR=.2; Q.rxR=-1.35; } Q.phone=film||sneak;
       yv=-.05*a*bounce; yaw=Math.PI+p.yaw+sw*.1*a;
     }
+    const snK = (p.sniff && !film)? ((S.t+p.snT)%40)/2.6 : 9;      // a quick pink pixie-stick bump, every so often
+    if(snK<1){ Q.rzR=.55; Q.rxR=-2.1; Q.nod=.16; Q.phone=true; }
     const o=posePerson2(p.x, yv, p.z, yaw, p.h, Q, F);
-    C3.head.setMatrixAt(i,o.head); C3.cap.setMatrixAt(i,o.cap); C3.phone.setMatrixAt(i,o.phone); C3.neck.setMatrixAt(i,o.neck); C3.bun.setMatrixAt(i, p.bun? o.cap : Z);
+    if(snK<1){ C3.stix.setMatrixAt(i,o.phone); const k=snK<.45? 0 : Math.sin((snK-.45)/.55*Math.PI)*1.7;
+      if(k>.02){ MP.s.makeTranslation(0,-.035,.13); MP.x.copy(o.head).multiply(MP.s); MP.s.makeScale(k,k,k); MP.x.multiply(MP.s); C3.puff.setMatrixAt(i,MP.x); } else C3.puff.setMatrixAt(i,Z); }
+    else { C3.stix.setMatrixAt(i,Z); C3.puff.setMatrixAt(i,Z); }
+    C3.head.setMatrixAt(i,o.head); C3.cap.setMatrixAt(i,o.cap); C3.phone.setMatrixAt(i, snK<1? Z : o.phone); C3.neck.setMatrixAt(i,o.neck); C3.bun.setMatrixAt(i, p.bun? o.cap : Z);
     C3.hand.setMatrixAt(i*2,o.handL); C3.hand.setMatrixAt(i*2+1,o.handR); C3.shoe.setMatrixAt(i*2,o.shoeL); C3.shoe.setMatrixAt(i*2+1,o.shoeR);
-    if(F){ C3.torsoF.setMatrixAt(g,o.torso); C3.skirt.setMatrixAt(g, p.dress? o.skirt : (MP.s.makeScale(1,.45,1), MP.x.copy(o.skirt).multiply(MP.s)));
+    if(F){ C3.torsoF.setMatrixAt(g,o.torso); C3.bust.setMatrixAt(g, R3.kidsRoom? Z : o.torso); C3.skirt.setMatrixAt(g, p.dress? o.skirt : (MP.s.makeScale(1,.45,1), MP.x.copy(o.skirt).multiply(MP.s)));
       C3.longH.setMatrixAt(g, p.longHair? o.longH : Z);
       C3.armF.setMatrixAt(g*2,o.armL); C3.armF.setMatrixAt(g*2+1,o.armR); C3.legF.setMatrixAt(g*2,o.legL); C3.legF.setMatrixAt(g*2+1,o.legR); }
     else { C3.torsoM.setMatrixAt(g,o.torso); C3.armM.setMatrixAt(g*2,o.armL); C3.armM.setMatrixAt(g*2+1,o.armR); C3.legM.setMatrixAt(g*2,o.legL); C3.legM.setMatrixAt(g*2+1,o.legR); }
@@ -6726,7 +6738,7 @@ document.addEventListener("click", e=>{
   else if(t.dataset.vote){ castVote(+t.dataset.vote); }
 });
 function show(id){ if(id!=="live" && !camRecording()) camOff(); ["home","live","results","shop","school"].forEach(s=>$(s).classList.toggle("hidden", s!==id));
-  if(id==="live") MUSIC.stop(.3); else if(MUSIC.ctx && C.music!==false && !C.reelSound) MUSIC.start(); if(id==="home"){ renderHome(); renderReel(); } else { clearTimeout(REEL.timer); const rf=$("reel")&&$("reel").querySelector("iframe"); if(rf) rf.remove(); }
+  if(id==="live") MUSIC.stop(.3); else if(MUSIC.ctx && C.music!==false && !C.reelSound) MUSIC.start(); if(id==="home"){ renderHome(); renderReel(); } else stopReel();
   if(id==="shop") renderShop(); if(id==="school") renderSchool(); window.scrollTo(0,0); }
 $("openShop").onclick = ()=>show("shop");
 
@@ -7928,6 +7940,10 @@ function reelList(){ C.reel=C.reel||[];
     C.reel=[...add, ...C.reel]; C.reelSeeded=3; try{ saveCareer(); }catch(e){} }
   const t=C.reelTag||"All"; const L=t==="All"? C.reel : C.reel.filter(c=>(c.tag||"Yours")===t); return L.length? L : C.reel; }
 function reelTags(){ const t=["All"]; (C.reel||[]).forEach(c=>{ const g=c.tag||"Yours"; if(!t.includes(g)) t.push(g); }); return t; }
+function stopReel(){ clearTimeout(REEL.timer); const box=$("reel"); if(!box) return;
+  box.querySelectorAll("video").forEach(v=>{ try{ v.ontimeupdate=null; v.onended=null; v.pause(); v.removeAttribute("src"); v.load(); }catch(e){} });
+  box.querySelectorAll("iframe").forEach(f=>{ try{ f.contentWindow.postMessage(JSON.stringify({event:"command",func:"stopVideo",args:[]}),"*"); }catch(e){} f.remove(); });
+  box.innerHTML=""; if(REEL.url){ URL.revokeObjectURL(REEL.url); REEL.url=null; } }
 function renderReel(){
   const box=$("reel"); if(!box) return; const L2=reelList();
   if(!L2.length){ box.innerHTML=`<div class="reel-empty"><div class="reel-tag">ON ROTATION</div><h3>Your highlight reel</h3><p>Paste links to the sets you live for. They play here on rotation.</p><button class="btn small" id="reelEdit2">Add clips</button></div>`; $("reelEdit2").onclick=openReelEditor; $("reelCap").textContent=""; return; }
@@ -7980,7 +7996,7 @@ document.addEventListener("click", e=>{
     else if(n==="shop"){ show("shop"); }
     else if(n==="reel"){ openReelEditor(); }
     else if(n==="transfer"){ openTransfer(); }
-    else if(n==="avatar"){ openAvatar(); }
+    else if(n==="avatar"){ AVB.target=null; openAvatar(); }
     else if(n==="story"){ openStory(); } else if(n==="b2b"){ openB2BPicker(); } else if(n==="score"){ openScore(); } else if(n==="jobs"){ openJobs(); } }
 });
 
@@ -8208,7 +8224,7 @@ function openB2BPicker(){
   $("sheetCard").innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="mute" style="font-size:14px">B2B</div><h2>Who are you going back to back with?</h2></div><button class="btn ghost small" id="closeSheet">Close</button></div>
     <p class="mute" style="font-size:14px">In Practice mode anyone is open. In Career you earn your way up the tiers. Or b2b with another student from the rankings: each of you plays a half on your own decks and the halves are scored together.</p>
     ${tiers.map(t=>`<div class="sec-h" style="margin-top:14px"><h2 style="font-size:24px">${TIER_LBL[t]}</h2></div><div class="b2bgrid">${LEGENDS.filter(L=>tierOf(L)===t).sort((a,b)=> t==="icon"? TIER_OF.icon.indexOf(a.id)-TIER_OF.icon.indexOf(b.id) : b.rep-a.rep).map(L=>{ const lk=b2bLock(L);
-      return `<div class="b2bc tier-${t}"><b>${esc(L.name)}</b><div class="mute" style="font-size:12px">${esc(L.style)}</div>${lk?`<button class="btn ghost small" data-b2bany="${L.id}" data-prac="1">Practice b2b</button><span class="mute" style="font-size:11px">Career: ${lk}</span>`:`<button class="btn small" data-b2bany="${L.id}">Go b2b</button>`}</div>`; }).join("")}</div>`).join("")}
+      return `<div class="b2bc tier-${t}"><b>${esc(L.name)}</b><div class="mute" style="font-size:12px">${esc(L.style)}</div>${lk?`<button class="btn ghost small" data-b2bany="${L.id}" data-prac="1">Practice b2b</button><span class="mute" style="font-size:11px">Career: ${lk}</span>`:`<button class="btn small" data-b2bany="${L.id}">Go b2b</button>`}<button class="btn ghost small" data-lookedit="${L.id}" style="font-size:12px;padding:4px 8px">Edit look</button></div>`; }).join("")}</div>`).join("")}
     <div class="sec-h" style="margin-top:14px"><h2 style="font-size:24px">Students worldwide</h2></div><div id="stuB2B">${studentB2BHTML()}</div>`;
   $("sheet").classList.remove("hidden"); $("closeSheet").onclick=()=>$("sheet").classList.add("hidden");
 }
@@ -8636,6 +8652,7 @@ function makeAvatar(scene,x,look){
   // ---- torso and top
   const T=part("torso");
   add(T, F? P.torsoF : P.torsoM, skin);
+  if(F) add(T, P.bust, (lk.top==="shirt"||lk.top==="jacket")? top2 : top, null, null, [1.06,1.04,1.06]);
   add(T, P.neck, skin, [0,.34,0]);
   const longSleeve = ["hoodie","jacket","shirt"].includes(lk.top), bareArms = lk.top==="tank";
   if(lk.top==="tee" || lk.top==="tank") add(T, lathe(scaleP(1.035),20,zs), top);
@@ -8702,14 +8719,45 @@ function makeAvatar(scene,x,look){
   scene.add(grp); return {grp, parts, x, h:lk.height||1, look:lk};
 }
 /* ---- the builder ---- */
-const AVB={r:null, sc:null, cam:null, av:null, raf:0, yaw:.5, drag:null, auto:true};
+const AVB={r:null, sc:null, cam:null, av:null, raf:0, yaw:.5, drag:null, auto:true, target:null};
+/* B2B partners: same hairstyle and skin tone as the real DJ, no faces. Anyone can be corrected with Edit look. */
+const LEGEND_LOOKS={
+  carola:{hair:"bald", beard:"stubble", hairCol:"#2b1a10", skin:"#eac0a0"},
+  jones:{hair:"short", hairCol:"#2b1a10", beard:"stubble", skin:"#eac0a0"},
+  solomun:{hair:"short", hairCol:"#1b1b1b", beard:"beard", skin:"#eac0a0"},
+  martinez:{hair:"buzz", hairCol:"#0e0e0e", beard:"beard", hat:"cap", skin:"#c68642"},
+  cox:{hair:"bald", skin:"#6b3e1f"},
+  blackcoffee:{hair:"buzz", hairCol:"#0e0e0e", beard:"stubble", skin:"#4a2a14"},
+  vath:{hair:"short", hairCol:"#d9b36c", skin:"#f6d5c3"},
+  villalobos:{hair:"curly", hairCol:"#1b1b1b", skin:"#d9a47a"},
+  luciano:{hair:"long", hairCol:"#1b1b1b", beard:"beard", skin:"#d9a47a"},
+  capriati:{hair:"short", hairCol:"#1b1b1b", beard:"beard", skin:"#eac0a0"},
+  dice:{hair:"buzz", hairCol:"#1b1b1b", beard:"beard", skin:"#d9a47a"},
+  tenaglia:{hair:"bald", skin:"#eac0a0"},
+  hawtin:{hair:"short", hairCol:"#4a2e1a", skin:"#f6d5c3"},
+  troxler:{hair:"short", hairCol:"#2b1a10", beard:"beard", skin:"#eac0a0"},
+  tong:{hair:"short", hairCol:"#8a8f99", skin:"#eac0a0"},
+  peggy:{body:"f", hair:"long", hairCol:"#0e0e0e", skin:"#eac0a0", bottom:"skirt"},
+  samdivine:{body:"f", hair:"long", hairCol:"#d9b36c", skin:"#f6d5c3"},
+};
+function legendLook(L){ if(!L) return Object.assign({},AV_DEFAULT); let h=0; for(const ch of L.id) h=(h*31+ch.charCodeAt(0))>>>0;
+  const tops=["tee","tee","shirt","tee","hoodie"], cols=["#0f0f11","#f4f1ea","#2a2a2f","#2b3a55","#6b4a2b","#1f7a4f","#b3001b","#c9ccd2"];
+  return Object.assign({}, AV_DEFAULT, {top:tops[h%tops.length], topCol:cols[(h>>3)%cols.length], top2:"#f4f1ea", botCol:["#0f0f11","#2b3a55","#2a2a2f"][(h>>6)%3]}, LEGEND_LOOKS[L.id]||{}, (C.legendLooks||{})[L.id]||{}); }
+function avCur(){ return AVB.target? legendLook(LEGENDS.find(L=>L.id===AVB.target)) : avLook(); }
+function avSet(lk){ if(AVB.target){ C.legendLooks=C.legendLooks||{}; C.legendLooks[AVB.target]=lk; } else C.avatar=lk; }
+function nameSprite(text){ const c=document.createElement("canvas"); c.width=512; c.height=112; const x=c.getContext("2d");
+  x.font="700 54px -apple-system,system-ui,sans-serif"; const w=Math.min(500, x.measureText(text).width+56);
+  x.fillStyle="rgba(10,10,14,.78)"; x.beginPath(); x.roundRect? x.roundRect((512-w)/2,10,w,92,22) : x.rect((512-w)/2,10,w,92); x.fill();
+  x.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue("--acc").trim()||"#2f6bff"; x.lineWidth=4; x.stroke();
+  x.fillStyle="#fff"; x.textAlign="center"; x.textBaseline="middle"; x.fillText(text,256,58,480);
+  const t=new THREE.CanvasTexture(c); const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t, transparent:true, depthTest:false})); sp.scale.set(1.15,.25,1); sp.renderOrder=999; return sp; }
 function openAvatar(){
   if(typeof THREE==="undefined"){ toast2("The 3D engine is still loading. Try again in a second."); return; }
-  const lk=avLook();
+  const lk=avCur(), tgtL=AVB.target? LEGENDS.find(L=>L.id===AVB.target) : null;
   const sw=(key,cols)=>`<div class="avsw">${cols.map(c=>`<button data-av="${key}" data-val="${c}" style="background:${c}" aria-label="${key} ${c}" aria-pressed="${lk[key]===c}"></button>`).join("")}</div>`;
   const ch=(key)=>`<div class="row" style="flex-wrap:wrap;gap:6px">${AV_OPTS[key].map(([v,l])=>`<button class="tab" data-av="${key}" data-val="${v}" aria-pressed="${String(lk[key])===String(v)}">${l}</button>`).join("")}</div>`;
   const tg=(key,l)=>`<button class="tab" data-avt="${key}" aria-pressed="${!!lk[key]}">${l}</button>`;
-  $("sheetCard").innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="mute" style="font-size:14px">The Residency</div><h2>Your character</h2></div><button class="btn ghost small" id="closeSheet">Done</button></div>
+  $("sheetCard").innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="mute" style="font-size:14px">${tgtL? "B2B partner":"The Residency"}</div><h2>${tgtL? esc(tgtL.name)+"’s look" : "Your character"}</h2>${tgtL? `<p class="mute" style="font-size:13px;margin:4px 0 0">Hairstyle and skin tone only. Fix anything that’s off.</p>`:""}</div><button class="btn ghost small" id="closeSheet">Done</button></div>
     <div class="avwrap"><div class="avstage"><canvas id="avCv"></canvas><div class="mute avhint">Drag to spin</div></div>
     <div class="avopts">
       <div class="avsec"><b>Body</b>${ch("body")}${ch("height")}</div>
@@ -8721,14 +8769,16 @@ function openAvatar(){
       <div class="avsec"><b>Shoes</b>${ch("shoes")}${sw("shoeCol",AV_CLOTH)}</div>
       <div class="avsec"><b>Hat</b>${ch("hat")}${lk.hat!=="none"? sw("hatCol",AV_CLOTH) : ""}</div>
       <div class="avsec"><b>Extras</b><div class="row" style="flex-wrap:wrap;gap:6px">${tg("glasses","Sunglasses")}${tg("chain","Gold chain")}${tg("phones","Headphones on neck")}${tg("watch","Watch")}</div></div>
-      <div class="row" style="gap:8px;margin-top:4px"><button class="btn ghost small" id="avRand">Randomize</button><button class="btn small" id="avSave">Save my look</button></div>
+      <div class="row" style="gap:8px;margin-top:4px"><button class="btn ghost small" id="avRand">Randomize</button><button class="btn small" id="avSave">${tgtL? "Save look":"Save my look"}</button>${tgtL? `<button class="btn ghost small" id="avReset">Reset</button>`:""}</div>
     </div></div>`;
   $("sheet").classList.remove("hidden");
-  $("closeSheet").onclick=()=>{ avStop(); $("sheet").classList.add("hidden"); };
-  $("avSave").onclick=()=>{ saveCareer(); avStop(); $("sheet").classList.add("hidden"); toast2("Look saved. That's you in the booth now."); };
-  $("avRand").onclick=()=>{ const r=a=>a[Math.floor(Math.random()*a.length)]; const body=C.avatar?.body||"m";
-    C.avatar=Object.assign(avLook(),{ skin:avLook().skin, hair:r(AV_OPTS.hair)[0], hairCol:r(AV_HAIRC.slice(0,7)), beard: body==="m"? r(AV_OPTS.beard)[0] : "none", top:r(AV_OPTS.top)[0], topCol:r(AV_CLOTH), top2:r(AV_CLOTH),
-      bottom:r(AV_OPTS.bottom.filter(b=>body==="f"||b[0]!=="skirt"))[0], botCol:r(AV_CLOTH), shoes:r(AV_OPTS.shoes)[0], shoeCol:r(AV_CLOTH), hat:r(AV_OPTS.hat)[0], hatCol:r(AV_CLOTH), glasses:Math.random()<.3, chain:Math.random()<.3, phones:Math.random()<.3, watch:Math.random()<.4 });
+  const back=()=>{ avStop(); if(AVB.target){ AVB.target=null; openB2BPicker(); } else $("sheet").classList.add("hidden"); };
+  $("closeSheet").onclick=back;
+  $("avSave").onclick=()=>{ saveCareer(); toast2(tgtL? `${tgtL.name}'s look saved.` : "Look saved. That's you in the booth now."); back(); };
+  if($("avReset")) $("avReset").onclick=()=>{ if(C.legendLooks) delete C.legendLooks[AVB.target]; saveCareer(); openAvatar(); };
+  $("avRand").onclick=()=>{ const r=a=>a[Math.floor(Math.random()*a.length)]; const cur=avCur(), body=cur.body||"m";
+    avSet(Object.assign(cur,{ skin:cur.skin, hair:r(AV_OPTS.hair)[0], hairCol:r(AV_HAIRC.slice(0,7)), beard: body==="m"? r(AV_OPTS.beard)[0] : "none", top:r(AV_OPTS.top)[0], topCol:r(AV_CLOTH), top2:r(AV_CLOTH),
+      bottom:r(AV_OPTS.bottom.filter(b=>body==="f"||b[0]!=="skirt"))[0], botCol:r(AV_CLOTH), shoes:r(AV_OPTS.shoes)[0], shoeCol:r(AV_CLOTH), hat:r(AV_OPTS.hat)[0], hatCol:r(AV_CLOTH), glasses:Math.random()<.3, chain:Math.random()<.3, phones:Math.random()<.3, watch:Math.random()<.4 }));
     openAvatar(); };
   avStart();
 }
@@ -8742,7 +8792,7 @@ function avStart(){
   sc.add(new THREE.HemisphereLight(0xdde6ff,0x221a14,.7)); const k=new THREE.DirectionalLight(0xffffff,1.6); k.position.set(2,3,3); sc.add(k);
   const rim=new THREE.DirectionalLight(new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue("--acc").trim()||"#2f6bff"),1.6); rim.position.set(-2.5,2,-2.5); sc.add(rim);
   const floor=new THREE.Mesh(new THREE.CircleGeometry(.9,40), new THREE.MeshStandardMaterial({color:new THREE.Color("#0e0f12").convertSRGBToLinear(), roughness:.5})); floor.rotation.x=-Math.PI/2; sc.add(floor);
-  AVB.av=makeAvatar(sc,0,avLook());
+  AVB.av=makeAvatar(sc,0,avCur());
   cv.onpointerdown=e=>{ AVB.drag=e.clientX; AVB.auto=false; cv.setPointerCapture(e.pointerId); };
   cv.onpointermove=e=>{ if(AVB.drag!=null){ AVB.yaw+=(e.clientX-AVB.drag)*.012; AVB.drag=e.clientX; } };
   cv.onpointerup=()=>{ AVB.drag=null; };
@@ -8754,13 +8804,14 @@ function avStart(){
   loop();
 }
 function avStop(){ cancelAnimationFrame(AVB.raf); if(AVB.r){ try{ AVB.r.dispose(); AVB.r.forceContextLoss(); }catch(e){} } AVB.r=null; }
+document.addEventListener("click", e=>{ const le=e.target.closest("[data-lookedit]"); if(le){ AVB.target=le.dataset.lookedit; AVB.yaw=.5; AVB.auto=true; openAvatar(); } });
 document.addEventListener("click", e=>{
   const b=e.target.closest("[data-av],[data-avt]"); if(!b) return;
-  const lk=avLook();
+  const lk=avCur();
   if(b.dataset.avt){ lk[b.dataset.avt]=!lk[b.dataset.avt]; }
   else { const key=b.dataset.av; let v=b.dataset.val; if(key==="height") v=+v; lk[key]=v;
     if(key==="body"){ if(v==="m" && lk.bottom==="skirt") lk.bottom="jeans"; if(v==="f") lk.beard="none"; } }
-  const yaw=AVB.yaw, auto=AVB.auto; C.avatar=lk; openAvatar(); AVB.yaw=yaw; AVB.auto=auto;
+  const yaw=AVB.yaw, auto=AVB.auto; avSet(lk); openAvatar(); AVB.yaw=yaw; AVB.auto=auto;
 });
 
 function updReelSnd(){ const b=$("reelSnd"); if(b){ b.textContent=C.reelSound? "🔊 Video sound on" : "🔇 Video sound"; b.setAttribute("aria-pressed",!!C.reelSound); } }
