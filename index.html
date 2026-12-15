@@ -329,7 +329,7 @@ input#reelUrl, input#reelWho{ background:var(--surface2); color:var(--ink); bord
 .ls-hint{ font-size:13px; opacity:.75; margin-bottom:8px; }
 .reel-card{ position:absolute; inset:0; background:radial-gradient(120% 90% at 70% 0%, color-mix(in srgb, var(--acc) 30%, #050506), #050506 70%); }
 .reel-eq{ position:absolute; right:22px; bottom:22px; left:55%; height:46%; display:flex; gap:5px; align-items:flex-end; opacity:.35; }
-.reel-eq i{ flex:1; background:var(--acc); border-radius:3px 3px 0 0; height:20%; animation:eq .7s ease-in-out infinite alternate; }
+.reel-eq i{ flex:1; background:var(--acc); border-radius:3px 3px 0 0; height:20%; animation:eq 2.6s ease-in-out infinite alternate; }
 @keyframes eq{ to{ height:95% } }
 .reel-note{ font-size:12px !important; opacity:.7; max-width:360px !important; }
 @media (prefers-reduced-motion:reduce){ .ls-layer svg, .reel-eq i{ animation:none } }
@@ -375,7 +375,7 @@ h1,h2,h3,.sec-h h2,.panel h2,.modebar b,.res-head h2,.tc-title,.menu button b{ f
 .btn.ghost{ background:rgba(255,255,255,.06) !important; color:var(--ink) !important; box-shadow:none !important; border:1px solid var(--rule) !important; }
 .panel, .menu button, .reelwrap, .rony, .djcard, .lesson, .sc-card, .b2bc, .opp, .job, .party, .diffbar button, .modebar button, #sheetCard{
   background:linear-gradient(160deg, rgba(255,255,255,.045), rgba(255,255,255,0) 40%), var(--surface) !important; border:1px solid var(--rule) !important; border-radius:14px !important;
-  -webkit-backdrop-filter:blur(18px) saturate(1.3); backdrop-filter:blur(18px) saturate(1.3); }
+}
 .menu button:hover, .menu button:focus-visible{ border-color:var(--acc) !important; }
 .menu button.hot, .modebar button[aria-pressed="true"], .diffbar button[aria-pressed="true"], .lesson.cur{ background:linear-gradient(135deg, color-mix(in srgb, var(--acc) 38%, transparent), color-mix(in srgb, var(--acc) 10%, transparent)) , var(--surface) !important; border-color:color-mix(in srgb, var(--acc) 70%, transparent) !important; box-shadow:none !important; }
 .reelchips button[aria-pressed="true"], .tab[aria-pressed="true"], .choice button[aria-pressed="true"]{ background:var(--acc) !important; color:#fff !important; border-color:var(--acc) !important; }
@@ -384,7 +384,7 @@ h1,h2,h3,.sec-h h2,.panel h2,.modebar b,.res-head h2,.tc-title,.menu button b{ f
 .top, header.top{ background:transparent !important; }
 /* rotating club & festival backdrop */
 #bgRot{ position:fixed; inset:0; z-index:-1; overflow:hidden; background:#0b0b0d; }
-#bgRot .bl{ position:absolute; inset:-4%; opacity:0; transition:opacity 2.4s ease; filter:blur(3px) saturate(1.2) brightness(.55); }
+#bgRot .bl{ position:absolute; inset:-4%; opacity:0; transition:opacity 4s ease; filter:brightness(.5); }
 #bgRot .bl.in{ opacity:1 } #bgRot .bl svg, #bgRot .bl img{ width:100%; height:100%; object-fit:cover; animation:lsKen 14s linear forwards }
 #bgRot::after{ content:""; position:absolute; inset:0; background:radial-gradient(120% 80% at 80% -10%, color-mix(in srgb, var(--acc) 32%, transparent), transparent 60%), radial-gradient(90% 70% at -10% 110%, rgba(232,163,61,.18), transparent 60%), linear-gradient(180deg, rgba(11,11,13,.55), rgba(11,11,13,.88) 70%); }
 #bgCap{ position:fixed; right:18px; bottom:14px; z-index:0; font-size:12px; color:rgba(255,255,255,.55); pointer-events:none }
@@ -5116,7 +5116,7 @@ function draw3D(dt, camOv, hideYou){
   if(R3.plane){ S.planeT-=dt; if(S.planeT<-10) S.planeT=25+Math.random()*25;
     if(S.planeT<0){ const u=-S.planeT/10; R3.plane.position.set(-120+u*240,34,45); R3.blink.visible=Math.sin(t*8)>0; if(Math.abs(u-.5)<.02 && cd("plane",20)) toast("A jet roars low over the terrace. The crowd screams with it."); }
     else R3.plane.position.x=-300; }
-  $("strobe").style.opacity = (sc.strobe && hype>.82 && bf>.75)? (.16*bf).toFixed(3) : "0";
+  $("strobe").style.opacity = (!SAFE() && sc.strobe && hype>.82 && bf>.75)? (.16*bf).toFixed(3) : "0";
   // camera
   const c = camOv || (S.cam==="booth" ? {x:R3.djX, y:1.72+R3.SH, z:-.35, yaw:S.yaw, pitch:S.pitch-.2} : camPos());
   if(!camOv && S.cam==="floor") c.y=1.95;
@@ -5382,11 +5382,12 @@ function updateSpecials(dt){
   if(F.laser>0 && R3.lasers){ R3.lasers.visible=true; R3.lasers.material.opacity=.7; }
   if(F.fog>0) R3.smoke.forEach(s=>{ s.material.opacity=Math.min(.35,s.material.opacity+.12*Math.min(1,F.fog/3)); });
   let lightsOff=false;
-  if(F.flick>0){ lightsOff = Math.random()<.5; }
+  if(F.flick>0){ lightsOff = SAFE()? F.flick>1.6 : Math.random()<.5; }
   if(F.black>1.6) lightsOff=true;
   if(lightsOff){ R3.hemi.intensity=.02; R3.back.intensity=0; R3.movers.forEach(m=>{ m.L.intensity=0; m.cone.material.opacity=0; }); }
   if(R3.lotto){ R3.lotto.material.opacity = F.flick>0? (lightsOff? 1 : .3) : .55+.45*Math.abs(Math.sin(bp*Math.PI)); }
   const st=$("strobe");
+  if(SAFE()){ if(F.red>0){ st.style.background="#ff1a1a"; st.style.opacity=".08"; return; } st.style.opacity="0"; st.style.background="#fff"; return; }
   if(F.black>0 && F.black<=1.6 && Math.floor(S.t*12)%2===0){ st.style.background="#fff"; st.style.opacity=".55"; return; }
   if(F.red>0 && (bp%1)<.2){ st.style.background="#ff1a1a"; st.style.opacity=".18"; return; }
   st.style.background="#fff";
@@ -6612,6 +6613,7 @@ const has = (k,id)=>C[k].includes(id);
 const money = n => "$"+Math.round(n).toLocaleString();
 const fmtT = s => { s=Math.max(0,Math.floor(s)); const h=Math.floor(s/3600), m=Math.floor(s%3600/60); return (h? h+":"+String(m).padStart(2,"0") : m)+":"+String(s%60).padStart(2,"0"); };
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const SAFE=()=>!(typeof C!=="undefined" && C && C.flashFx===true);   // flashing effects are OFF unless the player turns them on
 const $ = id => document.getElementById(id) || (PIP.stage ? PIP.stage.ownerDocument.getElementById(id) : null);
 const pct = v => v==null? "–" : Math.round(v*100)+"%";
 function gearEff(k){ return GEAR.filter(g=>has("gear",g.id)).reduce((a,g)=>a+(g.eff[k]||0),0); }
@@ -6670,7 +6672,8 @@ function renderHome(){
       ${lk?`<div class="lockmsg">${lk}</div>`: C.mode==="practice"? `<div class="meta">Practice here</div>` : `<div class="fee">${money(activeContract(v.id)? activeContract(v.id).fee : fee(v))} fee</div>`}
       ${played?`<div class="meta">Best: ${played.grade} (${played.score})</div>`:""}</div></button>`; }).join("");
   $("modeBar").innerHTML = MODES.map(m=>`<button data-mode="${m.id}" aria-pressed="${C.mode===m.id}"><b>${m.name}</b><span>${m.desc}</span></button>`).join("")
-    + `<div class="diffbar" role="group" aria-label="Grading"><span class="mute">Grading</span><button data-diff="pro" aria-pressed="${(C.diff||"pro")==="pro"}"><b>Club standard</b><span>Strict, like a real promoter. A's are rare.</span></button><button data-diff="beginner" aria-pressed="${C.diff==="beginner"}"><b>Beginner</b><span>Forgiving, for learning. Results marked as beginner.</span></button></div>`;
+    + `<div class="diffbar" role="group" aria-label="Grading"><span class="mute">Grading</span><button data-diff="pro" aria-pressed="${(C.diff||"pro")==="pro"}"><b>Club standard</b><span>Strict, like a real promoter. A's are rare.</span></button><button data-diff="beginner" aria-pressed="${C.diff==="beginner"}"><b>Beginner</b><span>Forgiving, for learning. Results marked as beginner.</span></button></div>
+    <div class="diffbar" role="group" aria-label="Flashing"><span class="mute">Flashing lights</span><button data-flash="off" aria-pressed="${C.flashFx!==true}"><b>Off (safe)</b><span>No strobes or flicker. Recommended.</span></button><button data-flash="on" aria-pressed="${C.flashFx===true}"><b>On</b><span>Real club strobes. Not for anyone sensitive to flashing light.</span></button></div>`;
   const career = C.mode!=="practice";
   $("eventWrap").innerHTML = career? eventCardHTML() : "";
   $("lifeWrap").innerHTML = career? lifePanelHTML() : "";
@@ -7367,7 +7370,7 @@ function drawFX(c, dt){
     g.addColorStop(0,`rgba(255,200,80,${.8*S.flames})`); g.addColorStop(1,"rgba(255,60,0,0)"); cx.fillStyle=g; const w=b.s*.9; cx.beginPath(); cx.moveTo(b.x-w,b.y); cx.quadraticCurveTo(t.x+Math.sin(S.t*20)*w,t.y+(b.y-t.y)*.4,t.x,t.y); cx.quadraticCurveTo(t.x-Math.sin(S.t*17)*w,t.y+(b.y-t.y)*.4,b.x+w,b.y); cx.fill(); });
   cx.globalCompositeOperation="source-over";
   S.confetti = S.confetti.filter(f=>(f.y+=f.vy*dt)>0); S.confetti.forEach(f=>{ f.r+=dt*4; const q=P(f.x+Math.sin(f.r)*.3,f.y,f.z,c); if(!q) return; cx.fillStyle=f.c; cx.fillRect(q.x,q.y,Math.max(1.5,q.s*.06*Math.abs(Math.sin(f.r))),Math.max(1.5,q.s*.06)); });
-  if(sc.strobe && S.hype>.82 && S.beatFlash>.75){ cx.fillStyle=`rgba(255,255,255,${.14*S.beatFlash})`; cx.fillRect(0,0,W,H); }
+  if(!SAFE() && sc.strobe && S.hype>.82 && S.beatFlash>.75){ cx.fillStyle=`rgba(255,255,255,${.14*S.beatFlash})`; cx.fillRect(0,0,W,H); }
 }
 function drawDecks(){
   if(S.cam!=="booth") return;
@@ -7384,7 +7387,7 @@ function drawDecks(){
 }
 let lastBeatInt=0;
 function draw(dt){
-  const bi=Math.floor(S.J.beatPos); if(bi!==lastBeatInt && S.J.kick){ lastBeatInt=bi; S.beatFlash=1; } S.beatFlash=Math.max(0,S.beatFlash-dt*4);
+  const bi=Math.floor(S.J.beatPos); if(bi!==lastBeatInt && S.J.kick){ lastBeatInt=bi; S.beatFlash= SAFE()? Math.max(S.beatFlash,.22) : 1; } S.beatFlash=Math.max(0,S.beatFlash-dt*(SAFE()? .8 : 4));
   if(R3.ok && R3.scene){ try{ draw3D(dt); return; }catch(e){ if(PIP.stage||!$("cv3")) return; R3.ok=false; $("cv3").classList.add("hidden"); $("cv").classList.remove("hidden"); resize(); } }
   const c=camPos(); sky(c); drawPlane(c,dt); drawTrees(c); drawRig(c); drawSmoke(c); drawBooth(c); drawCrowd(c); drawFX(c,dt); drawDecks();
 }
@@ -7910,7 +7913,7 @@ function renderReel(){
     box.innerHTML=`<div class="reel-card"><div class="reel-eq">${Array.from({length:28},(_,k)=>`<i style="animation-delay:${(k*97%700)/1000}s;animation-duration:${.5+(k*37%50)/100}s"></i>`).join("")}</div>
       <div class="reel-empty"><div class="reel-tag">ON ROTATION</div><h3>${esc(c.who||"Highlight")}</h3><p>${esc(c.where||"Live set")}</p>
       <a class="btn small" href="${esc(c.url)}" target="_blank" rel="noopener" style="align-self:flex-start">▶ Watch the set</a>
-      <p class="reel-note">${location.protocol==="file:"? "YouTube won’t play videos inside a file opened from your computer. Host the game (Netlify Drop, free) and they play right here." : "This link blocks video players inside the page. Tap Watch, or open the hosted version of the game."}</p></div></div>`;
+      <p class="reel-note">Videos play inside the game at <a href="${SITE_URL}" target="_blank" rel="noopener">the website version</a>. This page blocks video players.</p></div></div>`;
   }
   $("reelCap").innerHTML=`<div class="reelnow"><span class="reel-tag">ON ROTATION</span> <b>${esc(c.who||"Highlight")}</b> <span class="mute">${esc(c.where||"")}</span> <span class="mute">${REEL.i%L2.length+1}/${L2.length}</span> ${c.local?"":`<a class="mute" href="${esc(c.url)}" target="_blank" rel="noopener" style="font-size:13px">Open with sound ↗</a>`}</div>
     <div class="reelchips" role="group" aria-label="Reel channels">${reelTags().map(t=>`<button data-reeltag="${esc(t)}" aria-pressed="${(C.reelTag||"All")===t}">${esc(t)}</button>`).join("")}</div>`;
@@ -7930,6 +7933,7 @@ function openReelEditor(){
   $("reelAdd").onclick=()=>{ const u=$("reelUrl").value.trim(), w=$("reelWho").value.trim(); if(!ytId(u)){ $("reelErr").textContent="Paste a YouTube video link."; $("reelErr").classList.remove("hidden"); return; } L2.push({url:u, who:w||"Highlight"}); REEL.i=L2.length-1; saveCareer(); openReelEditor(); };
 }
 document.addEventListener("click", e=>{
+  const fl=e.target.closest("[data-flash]"); if(fl){ C.flashFx= fl.dataset.flash==="on"; saveCareer(); renderHome(); return; }
   const dt=e.target.closest("[data-diff]"); if(dt){ C.diff=dt.dataset.diff; saveCareer(); renderHome(); return; }
   const t=e.target.closest("[data-lesson],[data-ltab],[data-lessonplay],[data-reeldel],[data-nav],[data-reeltag],[data-b2bany],[data-stub2b],[data-st-city],[data-st-style],[data-goal]"); if(!t) return;
   if(t.dataset.b2bany){ if(t.dataset.prac){ C.mode="practice"; saveCareer(); } const Lg=LEGENDS.find(x=>x.id===t.dataset.b2bany); $("sheet").classList.add("hidden"); openSetup(VENUES.find(v=>v.id===Lg.venue)||VENUES[0], Lg); return; }
@@ -8438,6 +8442,9 @@ function openTransfer(){
       C=Object.assign(DEFAULT(), d); ensureLife(); saveCareer(); $("sheet").classList.add("hidden"); renderHome(); toast2(`Career loaded: week ${C.week||0}, ${Math.round(C.rep||0)} rep.`);
     }catch(e){ er.textContent="That code didn't work. Copy the whole thing, starting with RES1:"; er.classList.remove("hidden"); } };
 }
+window.addEventListener("message", e=>{ if(!/youtube/.test(e.origin||"")) return; let d=e.data; try{ if(typeof d==="string") d=JSON.parse(d); }catch(_){ return; }
+  if(d && d.event==="onError"){ REEL.i++; renderReel(); } });
+document.addEventListener("load", e=>{ const f=e.target; if(f && f.id==="reelFrame"){ try{ f.contentWindow.postMessage(JSON.stringify({event:"listening",id:1,channel:"widget"}),"*"); }catch(_){} } }, true);
 function updReelSnd(){ const b=$("reelSnd"); if(b){ b.textContent=C.reelSound? "🔊 Video sound on" : "🔇 Video sound"; b.setAttribute("aria-pressed",!!C.reelSound); } }
 $("reelSnd").onclick=e=>{ e.stopPropagation(); C.reelSound=!C.reelSound; saveCareer(); updReelSnd();
   const f=$("reelFrame"), lv=$("reelVid"); if(lv){ lv.muted=!C.reelSound; lv.controls=!!C.reelSound; if(C.reelSound) lv.play().catch(()=>{}); }
@@ -8447,7 +8454,7 @@ const BGROT={i:0};
 function rotateBg(){ const el=$("bgRot"); if(!el || document.hidden) return; const k=BGROT.i++%LOAD_SLIDES.length, sl=LOAD_SLIDES[k];
   const lay=document.createElement("div"); lay.className="bl"; lay.innerHTML=slideArt(sl,k); el.append(lay); requestAnimationFrame(()=>lay.classList.add("in"));
   [...el.children].slice(0,-2).forEach(n=>n.remove()); const c=$("bgCap"); if(c) c.textContent=sl.place+" · "+sl.title; }
-rotateBg(); setInterval(()=>{ if($("live").classList.contains("hidden")) rotateBg(); }, 12000);
+rotateBg(); setInterval(()=>{ if($("live").classList.contains("hidden")) rotateBg(); }, 20000);
 loadCareer(); updReelSnd(); renderReel(); runLoading(30000);
 initRoom();
 initSocial();
