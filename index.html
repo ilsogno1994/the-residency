@@ -8188,6 +8188,8 @@ document.addEventListener("pointerdown", ()=>{ if(!MUSIC.on && C.music!==false &
 LEGENDS.push(
  {id:"trucco", name:"Ranger Trucco", style:"One of the hottest up-and-comers: bumpy, swung minimal house", genre:"mini", rep:120, venue:"academy", lean:.01},
  {id:"rossi", name:"Rossi.", style:"Rolling, swung minimal tech house for late hours", genre:"mini", rep:260, venue:"fabric", lean:0},
+ {id:"ruze", name:"RUZE", style:"Birmingham duo: soulful, vocal-led house with punchy percussion (PIV, Hot Creations)", genre:"mini", rep:200, venue:"fabric", lean:.02},
+ {id:"riordan", name:"Riordan", style:"South Coast UK: tech house cut with UK garage and 90s house", genre:"tech", rep:180, venue:"academy", lean:.03},
  {id:"prunk", name:"Prunk", style:"Dutch groove, PIV Records boss", genre:"mini", rep:600, venue:"gashouder", lean:.01},
  {id:"noferini", name:"Stefano Noferini", style:"Italian tech house veteran, Deeperfect boss", genre:"tech", rep:800, venue:"cocorico", lean:.05},
  {id:"osuna", name:"Paco Osuna", style:"Spanish techno and tech house with a hypnotic push", genre:"techno", rep:1000, venue:"amnesia", lean:.06},
@@ -8196,7 +8198,7 @@ LEGENDS.push(
  {id:"tenaglia", name:"Danny Tenaglia", style:"New York house legend, marathon journeys", genre:"deep", rep:2000, venue:"pachany", lean:.03}
 );
 const TIER_OF={icon:["carola","jones","solomun","martinez","butch","eed","luciano","vath","cox","capriati","dice","stussy","kolter","tenaglia","villalobos","hawtin","blackcoffee","troxler","tong"],
-  headliner:["peggy","darius","samdivine","osuna","noferini","prunk","locklead","deans"], rising:["trucco","joshbaker","omarplus","rossi"]};
+  headliner:["peggy","darius","samdivine","osuna","noferini","prunk","locklead","deans"], rising:["trucco","joshbaker","omarplus","rossi","ruze","riordan"]};
 const TIER_LBL={icon:"Icons", headliner:"Headliners", rising:"Rising"};
 function tierOf(L){ for(const t in TIER_OF) if(TIER_OF[t].includes(L.id)) return t; return "headliner"; }
 function b2bLock(L){ if(C.mode==="practice") return ""; const need=Math.round(L.rep*.8); return C.rep>=need? "" : `Needs ${need} rep`; }
