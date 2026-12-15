@@ -1,0 +1,70 @@
+# The Residency: iPhone + Mac app.  Generate the Xcode project with:  xcodegen
+name: TheResidency
+options:
+  bundleIdPrefix: com.ilsogno1994
+  deploymentTarget:
+    iOS: "16.0"
+    macOS: "13.0"
+settings:
+  base:
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    CODE_SIGN_STYLE: Automatic
+    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    PRODUCT_NAME: The Residency
+    PRODUCT_BUNDLE_IDENTIFIER: com.ilsogno1994.theresidency
+
+targets:
+  TheResidency-iPhone:
+    type: application
+    platform: iOS
+    sources: [Sources, Resources]
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "1,2"
+    info:
+      path: Generated/Info-iOS.plist
+      properties:
+        CFBundleDisplayName: The Residency
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UIRequiresFullScreen: true
+        UIStatusBarHidden: true
+        UIViewControllerBasedStatusBarAppearance: false
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight, UIInterfaceOrientationPortrait]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight, UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown]
+        NSCameraUsageDescription: The Residency films your set with your camera so it can cut highlights for you.
+        NSMicrophoneUsageDescription: The Residency listens to your mix from your decks or audio interface so the crowd can react and grade your set.
+        NSPhotoLibraryAddUsageDescription: Save your set videos and highlight clips to Photos.
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        ITSAppUsesNonExemptEncryption: false
+
+  TheResidency-Mac:
+    type: application
+    platform: macOS
+    sources: [Sources, Resources]
+    settings:
+      base:
+        ENABLE_HARDENED_RUNTIME: YES
+        CODE_SIGN_IDENTITY: "-"
+    info:
+      path: Generated/Info-macOS.plist
+      properties:
+        CFBundleDisplayName: The Residency
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.music
+        NSCameraUsageDescription: The Residency films your set with your camera so it can cut highlights for you.
+        NSMicrophoneUsageDescription: The Residency listens to your mix from your decks or audio interface so the crowd can react and grade your set.
+    entitlements:
+      path: Generated/TheResidency-Mac.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
+        com.apple.security.device.camera: true
+        com.apple.security.device.audio-input: true
+        com.apple.security.files.user-selected.read-only: true
+        com.apple.security.files.downloads.read-write: true
