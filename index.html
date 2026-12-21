@@ -27,7 +27,9 @@ button:focus-visible, select:focus-visible, input:focus-visible{ outline:2px sol
 .mute{ color:var(--mute); }
 small{ font-size:13px; }
 .top{ display:flex; align-items:center; gap:14px; padding:6px 0 14px; border-bottom:1px solid var(--rule); margin-bottom:18px; flex-wrap:wrap; }
-.brand{ display:flex; align-items:center; gap:10px; }
+.brand{ display:flex; flex-direction:column; align-items:flex-start; gap:6px; }
+.brand .logo{ width:min(300px,60vw); height:auto; display:block; border-radius:8px; }
+
 .brand h1{ font-size:30px; }
 .brand .sub{ font-size:13px; color:var(--mute); margin-top:2px; }
 .chip{ --s:46px; width:var(--s); height:var(--s); border-radius:50%; flex:none; display:grid; place-items:center;
@@ -408,8 +410,36 @@ h1,h2,h3,.sec-h h2,.panel h2,.modebar b,.res-head h2,.tc-title,.menu button b{ f
 <div class="wrap">
   <div class="top">
     <div class="brand">
-      <div class="chip"><span>TR</span></div>
-      <div><h1>The Residency</h1><div class="sub">Learn it. Play it. Earn your spot.</div></div>
+      <svg class="logo" role="img" aria-label="The Residency: searching for bangers since always" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400">
+  <rect width="900" height="400" fill="#000"/>
+  <g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" transform="translate(0,-8)">
+    <ellipse cx="400" cy="262" rx="42" ry="9"/>
+    <ellipse cx="497" cy="262" rx="44" ry="10"/>
+    <path d="M412 184 Q398 162 386 138" stroke-width="9"/>
+    <path d="M410 190 Q412 168 440 170 L478 172 Q496 176 494 196 Q492 214 470 214 L430 214 Q408 214 410 190 Z" fill="#000"/>
+    <path d="M420 212 L412 246 M438 212 L432 246" stroke-width="9"/>
+    <path d="M472 212 L486 246 M486 210 L502 240" stroke-width="9"/>
+    <path d="M482 184 L508 214" stroke-width="8"/>
+    <circle cx="492" cy="150" r="26" fill="#000"/>
+    <path d="M506 152 Q534 146 540 160 Q538 176 508 174 Z" fill="#000"/>
+    <path d="M522 174 Q526 190 540 184" stroke-width="5"/>
+    <path d="M468 146 Q466 110 492 110 Q518 110 516 142" stroke-width="6"/>
+    <ellipse cx="468" cy="150" rx="8" ry="13" fill="#fff"/>
+    <ellipse cx="516" cy="146" rx="7" ry="12" fill="#fff"/>
+  </g>
+  <g fill="#fff" transform="translate(0,-8)">
+    <circle cx="500" cy="140" r="4"/>
+    <circle cx="539" cy="158" r="4"/>
+    <circle cx="386" cy="138" r="5"/>
+    <circle cx="400" cy="262" r="4"/>
+    <circle cx="497" cy="262" r="4"/>
+  </g>
+  <g fill="#fff" font-family="'Courier New', Courier, monospace" text-anchor="middle">
+    <text x="450" y="318" font-size="40" letter-spacing="8">THE RESIDENCY</text>
+    <text x="450" y="350" font-size="13" letter-spacing="4">( SEARCHING FOR BANGERS SINCE ALWAYS )</text>
+  </g>
+</svg>
+      <div class="sub" style="margin:0">Learn it. Play it. Earn your spot.</div>
     </div>
     <div class="stats-top" id="topStats"></div>
     <div class="accpick" id="accPick" aria-label="Accent color"></div>
