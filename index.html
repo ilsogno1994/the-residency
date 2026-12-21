@@ -28,7 +28,7 @@ button:focus-visible, select:focus-visible, input:focus-visible{ outline:2px sol
 small{ font-size:13px; }
 .top{ display:flex; align-items:center; gap:14px; padding:6px 0 14px; border-bottom:1px solid var(--rule); margin-bottom:18px; flex-wrap:wrap; }
 .brand{ display:flex; flex-direction:column; align-items:flex-start; gap:6px; }
-.brand .logo{ width:min(300px,60vw); height:auto; display:block; border-radius:8px; }
+.brand .logo{ width:min(260px,58vw); height:auto; display:block; border-radius:8px; }
 
 .brand h1{ font-size:30px; }
 .brand .sub{ font-size:13px; color:var(--mute); margin-top:2px; }
@@ -404,6 +404,26 @@ h1,h2,h3,.sec-h h2,.panel h2,.modebar b,.res-head h2,.tc-title,.menu button b{ f
 #bgRot .bl.in{ opacity:1 } #bgRot .bl svg, #bgRot .bl img{ width:100%; height:100%; object-fit:cover; animation:lsKen 14s linear forwards }
 #bgRot::after{ content:""; position:absolute; inset:0; background:radial-gradient(120% 80% at 80% -10%, color-mix(in srgb, var(--acc) 32%, transparent), transparent 60%), radial-gradient(90% 70% at -10% 110%, rgba(232,163,61,.18), transparent 60%), linear-gradient(180deg, rgba(11,11,13,.55), rgba(11,11,13,.88) 70%); }
 #bgCap{ position:fixed; right:18px; bottom:14px; z-index:0; font-size:12px; color:rgba(255,255,255,.55); pointer-events:none }
+
+/* Logo-style menu: monospace, tracked caps, parenthesised taglines (from the logo) */
+.menu button b{ font-family:"Courier New",Courier,monospace !important; font-size:16px !important; letter-spacing:.14em !important; text-transform:uppercase !important; font-weight:700 !important; }
+.menu button span{ font-family:"Courier New",Courier,monospace; font-size:11px !important; letter-spacing:.06em; }
+.menu button{ padding:12px 14px !important; }
+.menu button.more{ border-style:dashed !important; }
+.menu.morelist{ grid-template-columns:1fr; }
+.vmark{ display:block; width:100%; max-width:150px; height:auto; margin-bottom:6px; }
+#more .sec-h h2{ font-family:"Courier New",Courier,monospace !important; letter-spacing:.16em; text-transform:uppercase; }
+
+/* Phone: the whole menu fits on one screen; taglines move to the laptop layout */
+@media (max-width:760px){
+  #reel{ aspect-ratio:16/8; }
+  .brand .logo{ width:min(200px,52vw); }
+  .menu{ grid-template-columns:1fr 1fr; gap:6px; }
+  .menu button{ padding:9px 10px !important; }
+  .menu button b{ font-size:13px !important; }
+  .menu button span{ display:none; }
+  .menu button.more{ grid-column:1/-1; }
+}
 </style>
 </head>
 <body>
@@ -460,16 +480,13 @@ h1,h2,h3,.sec-h h2,.panel h2,.modebar b,.res-head h2,.tc-title,.menu button b{ f
         <div class="reelbtns"><button id="reelPrev" aria-label="Previous clip">◀</button><button id="reelNext" aria-label="Next clip">▶</button><button id="reelSnd" aria-pressed="false">🔇 Video sound</button><button id="musicBtn" aria-pressed="false">♪ Music off</button><button data-nav="reel">Edit reel</button></div>
         <div class="reelcap" id="reelCap"></div></div>
       <nav class="menu" aria-label="Main menu">
-        <button data-nav="career" class="hot"><b>Career</b><span>From the garage to the terrace. Earn your residency.</span></button>
-        <button data-nav="school"><b>School</b><span>The 4-week Academy. Learn on your own decks.</span></button>
-        <button data-nav="practice"><b>Practice</b><span>Any venue, honest feedback, nothing at stake.</span></button>
-        <button data-nav="story"><b>Story map</b><span>Your city, then Miami, then the island.</span></button>
-        <button data-nav="b2b"><b>B2B</b><span>Any DJ in the game, or students worldwide.</span></button>
-        <button data-nav="score"><b>DJ Score</b><span>Your 1–100 card and what it unlocks.</span></button>
-        <button data-nav="jobs"><b>Jobs</b><span>Live openings at labels, clubs and parties.</span></button>
-        <button data-nav="shop"><b>Gear and crew</b><span>Upgrade your setup and hire your team.</span></button>
-        <button data-nav="avatar"><b>Your character</b><span>Build your DJ and pick the fit.</span></button>
-        <button data-nav="transfer" class="mini"><b>Move your career</b><span>Copy your save to another device or the website version.</span></button>
+        <button data-nav="career" class="hot"><b>Career</b><span>(from the garage to the terrace)</span></button>
+        <button data-nav="school"><b>School</b><span>(4-week Academy)</span></button>
+        <button data-nav="practice"><b>Practice</b><span>(any venue, nothing at stake)</span></button>
+        <button data-nav="story"><b>Story map</b><span>(your city, Miami, the island)</span></button>
+        <button data-nav="b2b"><b>B2B</b><span>(any DJ, or students)</span></button>
+        <button data-nav="score"><b>DJ Score</b><span>(your 1–100 card)</span></button>
+        <button data-nav="more" class="more"><b>More</b><span>(jobs, gear, character, move)</span></button>
       </nav>
     </div>
     <div id="proHome" class="prohome"></div>
@@ -563,6 +580,16 @@ h1,h2,h3,.sec-h h2,.panel h2,.modebar b,.res-head h2,.tc-title,.menu button b{ f
 
   <section id="school" class="hidden"></section>
 
+  <section id="more" class="hidden">
+    <div class="sec-h" style="margin-top:0"><h2>More</h2><button class="btn ghost small" data-go="home">Back to the lobby</button></div>
+    <p class="vibe">( everything else in the game )</p>
+    <div class="menu morelist">
+      <button data-nav="jobs"><b>Jobs</b><span>(live openings at labels, clubs and parties)</span></button>
+      <button data-nav="shop"><b>Gear and crew</b><span>(upgrade your setup, hire your team)</span></button>
+      <button data-nav="avatar"><b>Your character</b><span>(build your DJ, pick the fit)</span></button>
+      <button data-nav="transfer" class="mini"><b>Move your career</b><span>(copy your save to another device)</span></button>
+    </div>
+  </section>
   <section id="shop" class="hidden">
     <div class="sec-h"><h2>Shop and hire</h2><button class="btn ghost small" data-go="home">Back to career</button></div>
     <h3 style="font-size:24px;margin:6px 0 10px">Gear</h3>
@@ -7525,6 +7552,71 @@ const VENUES = [
   vibe:"Your home valley. The dark, air-conditioned Yuma tent, Coachella’s home for underground house and techno, while the desert bakes outside. Everyone you grew up with is here.",
   rig:"Mirror-ball ceiling, beam rig in a dark tent", fx:"Lasers, CO2, strobes", crowd:{energy:.84, patience:.55, dropLove:.65, monoTol:.55, ears:.6, g:{tech:.35,mini:.2,techno:.2,melo:.15,afro:.05,deep:.05}},
   scene:{outdoor:false, pal:["#ff9a3c","#ff3d9a","#2ad1ff"], lasers:true, smoke:.45, co2:true, strobe:true, truss:true, depth:30, confetti:true}},
+ {id:"ibiza_ushuaia", mark:"USHU", name:"Ushuaïa", city:"Ibiza", kind:"festival", ibiza:true, cap:3500, fee:9000, rep:1000, phones:true, drink:18, agent:true,
+  vibe:"Open-air beach club on Playa d’en Bossa. Pool, sunset, then a big commercial and house crowd that dances until the lights go up.",
+  story:"Sunset on the beach. Hold a crowd that came to watch the sun go down, then keep them for the drop.",
+  rig:"Open-air stage, pool, LED towers", fx:"Confetti, CO2", crowd:{energy:.85, patience:.5, dropLove:.85, monoTol:.35, ears:.3, g:{tech:.3,melo:.25,afro:.15,bass:.15,techno:.1,mini:.05}},
+  scene:{outdoor:true, time:"sunset", pal:["#ff7a00","#ff2e9a","#ffe14d"], co2:true, confetti:true, depth:26}},
+ {id:"ibiza_hi", mark:"HÏ", name:"Hï Ibiza", city:"Ibiza", kind:"club", ibiza:true, cap:3000, fee:12000, rep:1150, phones:true, drink:18, agent:true,
+  vibe:"Playa d’en Bossa. DJ Mag’s best club in the world from 2022 to 2025, a huge room with a house-first crowd and a production that fills the sky.",
+  story:"Hï wants a house set that sells the whole island. One shot to make the room look up.",
+  rig:"Mega LED wall, aerial rig", fx:"Lasers, CO2, strobes", crowd:{energy:.85, patience:.5, dropLove:.8, monoTol:.4, ears:.5, g:{tech:.35,deep:.2,melo:.15,mini:.15,afro:.1,techno:.05}},
+  scene:{outdoor:false, pal:["#ffffff","#ff2e63","#2ad1ff"], lasers:true, co2:true, strobe:true, truss:true, depth:28}},
+ {id:"ibiza_pacha", mark:"PCHA", name:"Pacha Ibiza", city:"Ibiza", kind:"club", ibiza:true, cap:2500, fee:9000, rep:1000, phones:true, drink:18, agent:true,
+  vibe:"Ibiza Town, the room that redefined open-air clubbing on the island. Old-school glamour and a house crowd that dances like it’s always been 1990.",
+  story:"Pacha is where the island’s old guard still stands. Win them over and the rest of the island listens.",
+  rig:"Open terrace, lasers over the floor", fx:"Lasers, CO2", crowd:{energy:.8, patience:.6, dropLove:.6, monoTol:.5, ears:.45, g:{tech:.25,melo:.25,deep:.15,mini:.15,afro:.1,techno:.1}},
+  scene:{outdoor:true, time:"night", pal:["#ff3d6e","#ffd400","#ffffff"], lasers:true, co2:true, strobe:true, depth:24}},
+ {id:"ibiza_musicon", mark:"MO", name:"Music On", city:"Ibiza", kind:"party", ibiza:true, host:"Pacha Ibiza", cap:2200, fee:11000, rep:980, phones:true, drink:12, agent:true,
+  vibe:"Marco Carola’s Friday party at Pacha. Techno and tech house, a crowd that came to work up a sweat with their hands in the air.",
+  story:"Carola’s Friday. He has played this room for years. Show him you can carry the floor without a warm-up.",
+  rig:"Pacha’s main rig, hard techno light", fx:"Strobes, CO2", crowd:{energy:.84, patience:.5, dropLove:.6, monoTol:.35, ears:.4, g:{techno:.35,tech:.35,mini:.1,deep:.1,melo:.1}},
+  scene:{outdoor:false, pal:["#ff6a00","#ffffff","#2ad1ff"], co2:true, strobe:true, truss:true, depth:24}},
+ {id:"ibiza_chinois", mark:"CHIN", name:"Chinois Ibiza", city:"Ibiza", kind:"club", ibiza:true, cap:700, fee:6500, rep:950, phones:true, drink:22,
+  vibe:"Marina Botafoch, under the Ibiza Gran Hotel. Designed by the team behind London’s Park Chinois. Intimate, wraparound LED, and a crowd that dresses up for deep and groovy house.",
+  story:"Chinois books a DJ for a whole season. Earn the room with groove, then get asked back.",
+  rig:"Wraparound LED visuals, big subs", fx:"Haze", crowd:{energy:.75, patience:.7, dropLove:.4, monoTol:.6, ears:.6, g:{deep:.25,afro:.25,tech:.2,mini:.15,melo:.1,techno:.05}},
+  scene:{outdoor:false, pal:["#d4af37","#c40d2e","#ffffff"], smoke:.45, bulbs:true, depth:14}},
+ {id:"ibiza_dc10", mark:"DC10", name:"DC-10", city:"Ibiza", kind:"club", ibiza:true, cap:1200, fee:10000, rep:1100, phones:false, drink:8, agent:true,
+  vibe:"A converted finca beside the airport runway near Salines. Raw, industrial and underground, for people who put the music first.",
+  story:"DC-10 is the room the industry comes to judge. No phones, no hiding. Play what you actually believe in.",
+  rig:"Raw industrial hangar, minimal light", fx:"Haze, strobes", crowd:{energy:.82, patience:.85, dropLove:.35, monoTol:.85, ears:.9, g:{techno:.35,tech:.3,mini:.2,deep:.1,melo:.05}},
+  scene:{outdoor:false, pal:["#ffffff","#8a8f99","#ff2a2a"], smoke:.7, strobe:true, truss:true, depth:24}},
+ {id:"ibiza_circoloco", mark:"CLCO", name:"Circoloco", city:"Ibiza", kind:"party", ibiza:true, host:"DC-10", cap:1200, fee:7000, rep:880, phones:false, drink:8,
+  vibe:"DC-10’s Monday party. Dark red light, no phones, and a crowd that has been coming back for years.",
+  story:"Circoloco Mondays. Regulars notice when a new DJ is trying too hard. Be yourself and they’ll keep dancing.",
+  rig:"Dark red wash, low haze", fx:"Haze", crowd:{energy:.8, patience:.75, dropLove:.4, monoTol:.7, ears:.7, g:{tech:.3,techno:.3,mini:.2,deep:.2}},
+  scene:{outdoor:false, pal:["#b3001b","#ff2a2a","#ffffff"], smoke:.8, depth:18}},
+ {id:"ibiza_solidgrooves", mark:"SG", name:"Solid Grooves", city:"Ibiza", kind:"party", ibiza:true, cap:1000, fee:6500, rep:850, phones:false, drink:10,
+  vibe:"Michael Bibi’s party series. Motel and casino vibes, deep grooves and house, and a crowd that came to dance rather than film.",
+  story:"Michael Bibi’s own party. Groove is the whole point here. He’ll know within two tracks if you have it.",
+  rig:"Motel neon, warm wash", fx:"Haze", crowd:{energy:.72, patience:.8, dropLove:.3, monoTol:.7, ears:.6, g:{deep:.3,mini:.25,tech:.2,afro:.15,melo:.1}},
+  scene:{outdoor:false, pal:["#f4c542","#c96f3a","#ffffff"], smoke:.5, bulbs:true, depth:12}},
+ {id:"ibiza_amnesia", mark:"AMN", name:"Amnesia", city:"Ibiza", kind:"club", ibiza:true, cap:2200, fee:9500, rep:950, phones:true, drink:16, agent:true,
+  vibe:"San Rafael, the island’s long-running institution, marking its 50th anniversary in 2026. Techno-led with disco nights, a big floor and a crowd that has been coming for decades.",
+  story:"Amnesia’s 50th year. The room remembers every great set. Make this one something they tell people about.",
+  rig:"Open terraces, LED walls", fx:"Lasers, haze", crowd:{energy:.8, patience:.6, dropLove:.6, monoTol:.5, ears:.55, g:{techno:.35,tech:.25,melo:.15,mini:.1,deep:.1,afro:.05}},
+  scene:{outdoor:false, pal:["#ff3df2","#2ad1ff","#ffffff"], lasers:true, smoke:.55, strobe:true, depth:22}},
+ {id:"ibiza_unvrs", mark:"UNVRS", name:"UNVRS", city:"Ibiza", kind:"club", ibiza:true, cap:4000, fee:15000, rep:1250, phones:true, drink:20, agent:true,
+  vibe:"San Rafael, the former Privilege reborn as a hyperclub. Tech-forward design, 3D visuals, and DJ Mag’s number one club in 2026.",
+  story:"The hyperclub. The whole island is watching. This is the set that decides whether you’re Ibiza-ready.",
+  rig:"3D visuals, immersive LED", fx:"Lasers, CO2, strobes", crowd:{energy:.86, patience:.5, dropLove:.75, monoTol:.45, ears:.5, g:{tech:.3,techno:.3,mini:.15,deep:.1,melo:.1,afro:.05}},
+  scene:{outdoor:false, pal:["#2ad1ff","#ffffff","#8a5cff"], lasers:true, co2:true, strobe:true, truss:true, depth:30}},
+ {id:"ibiza_paradise", mark:"PRDS", name:"Paradise", city:"Ibiza", kind:"party", ibiza:true, host:"UNVRS", cap:4000, fee:9000, rep:1050, phones:true, drink:20,
+  vibe:"Jamie Jones’ Wednesday party at UNVRS. Starship Eden, a house and tech house journey with a strong British crowd and a love for Hot Creations.",
+  story:"Jamie Jones runs a family. Get in the family and you get asked back every Wednesday.",
+  rig:"Starship Eden: a full futuristic production", fx:"Lasers, CO2", crowd:{energy:.83, patience:.6, dropLove:.6, monoTol:.5, ears:.5, g:{tech:.35,deep:.2,melo:.15,mini:.15,afro:.1,techno:.05}},
+  scene:{outdoor:false, pal:["#7ad7ff","#ffb35c","#ffffff"], lasers:true, co2:true, truss:true, depth:26}},
+ {id:"ibiza_528", mark:"528", name:"528 Ibiza", city:"Ibiza", kind:"club", ibiza:true, cap:1000, fee:6000, rep:820, phones:true, drink:14,
+  vibe:"A hidden gem in the hills, reborn as one of the island’s most immersive event spaces. Intimate, high energy, and a crowd happy to ride long sets.",
+  story:"528 is the room where island scenes start. Hold the hills and the word gets around.",
+  rig:"Hill space, immersive sound", fx:"Fog", crowd:{energy:.75, patience:.7, dropLove:.4, monoTol:.6, ears:.55, g:{deep:.25,afro:.2,tech:.2,mini:.2,melo:.15}},
+  scene:{outdoor:true, time:"sunset", pal:["#ff9a3c","#ff3d9a","#ffffff"], smoke:.4, trees:true, depth:16}},
+ {id:"ibiza_rocks", mark:"IBR", name:"Ibiza Rocks", city:"Ibiza", kind:"festival", ibiza:true, cap:2000, fee:7000, rep:900, phones:true, drink:16,
+  vibe:"Ibiza Rocks Hotel in San Antonio. The pool party format that started the island’s live-music trend, big bass and big stars all afternoon.",
+  story:"Pool party, all day. Ibiza Rocks wants a DJ who can read a crowd that just got out of the water.",
+  rig:"Pool stage, live-band rig", fx:"Confetti, CO2, bubbles", crowd:{energy:.8, patience:.55, dropLove:.7, monoTol:.35, ears:.3, g:{bass:.25,melo:.25,tech:.2,afro:.15,mini:.1,deep:.05}},
+  scene:{outdoor:true, time:"day", pal:["#c6ff3d","#ffe14d","#ff2e9a"], confetti:true, trees:true, depth:18}},
 ];
 const CITIES = ["All", ...new Set(VENUES.map(v=>v.city))];
 
@@ -7610,8 +7702,14 @@ const pct = v => v==null? "–" : Math.round(v*100)+"%";
 function gearEff(k){ return GEAR.filter(g=>has("gear",g.id)).reduce((a,g)=>a+(g.eff[k]||0),0); }
 function venueStrict(v){ return clamp(Math.sqrt(Math.max(0,v.rep||0)/2500)); }
 function strictLabel(v){ const d=venueStrict(v); return d<.2? "Easygoing. A solid groove gets a good grade" : d<.45? "Fair. The groove carries it, sloppy mixing shows" : d<.7? "Tough. Clean blends and a real journey" : "World class. Only great sets grade well"; }
+
+function venueMark(v){
+  const ab=(v.mark||v.name.replace(/[^A-Za-z0-9]/g,"")).slice(0,5).toUpperCase(), c=v.scene.pal[0];
+  return `<svg class="vmark" viewBox="0 0 160 48" role="img" aria-label="${esc(v.name)} mark"><rect x="1" y="1" width="158" height="46" rx="6" fill="#000" stroke="${c}" stroke-width="2"/><text x="80" y="31" text-anchor="middle" font-family="Courier New,Courier,monospace" font-size="20" letter-spacing="5" fill="${c}">${esc(ab)}</text></svg>`;
+}
 function locked(v){
   if(C.mode==="practice") return "";
+  if(v.ibiza && (story().chapter||1)<3) return "Unlocks in Chapter 3: Ibiza";
   if(C.rep < v.rep) return "Needs "+v.rep+" rep";
   if(v.agent && !has("crew","agent")) return "Needs a booking agent";
   return lifeLock(v);
@@ -7658,7 +7756,7 @@ function renderHome(){
   $("bookCount").textContent = `${VENUES.filter(v=>!locked(v)).length} of ${VENUES.length} venues open to you`;
   $("gigs").innerHTML = list.map(v=>{ const lk = locked(v); const p=v.scene.pal; const played=C.played[v.id];
     return `<button class="gig ${lk?"locked":""}" data-venue="${v.id}" style="--vc:${v.scene.pal[0]}" ${lk?'aria-disabled="true"':""}>
-      <div class="sw" style="background:linear-gradient(120deg,${p[0]},${p[1]} 60%,${p[2]})"><span>${v.name}</span></div>
+      <div class="sw" style="background:linear-gradient(120deg,${p[0]},${p[1]} 60%,${p[2]})">${venueMark(v)}<span>${v.name}</span></div>
       <div class="bd"><div class="meta">${v.city} · ${KINDS[v.kind]} · ~${v.cap.toLocaleString()} cap</div>
       <div>${v.phones?"":'<span class="tag np">No phones</span>'}<span class="tag">${topGenres(v)}</span></div>
       ${C.mode!=="practice"&&activeContract(v.id)?'<span class="tag res">Resident</span>':""}
@@ -7701,7 +7799,7 @@ document.addEventListener("click", e=>{
   else if(t.dataset.seek){ const au=$("replay"); if(au){ au.currentTime=Math.max(0,+t.dataset.seek-6); au.play().catch(()=>{}); } }
   else if(t.dataset.vote){ castVote(+t.dataset.vote); }
 });
-function show(id){ if(id!=="live" && !camRecording()) camOff(); ["home","live","results","shop","school"].forEach(s=>$(s).classList.toggle("hidden", s!==id));
+function show(id){ if(id!=="live" && !camRecording()) camOff(); ["home","live","results","shop","school","more"].forEach(s=>$(s).classList.toggle("hidden", s!==id));
   if(id==="live") MUSIC.stop(.3); else if(MUSIC.ctx && C.music!==false && !C.reelSound) MUSIC.start(); if(id==="home"){ renderHome(); renderReel(); } else stopReel();
   if(id==="shop") renderShop(); if(id==="school") renderSchool(); window.scrollTo(0,0); }
 $("openShop").onclick = ()=>show("shop");
@@ -7727,6 +7825,7 @@ function openSetup(v, legend){
       <button class="btn ghost small" id="closeSheet">Close</button></div>
     ${legend?`<p style="margin:8px 0 0"><b>B2B with ${legend.name}.</b> ${legend.style}. You trade turns. When the decks come back to you, pick up the energy where they left it.</p>`:""}
     <p class="vibe">${v.vibe}</p>
+    ${v.story? `<p class="newsline"><b>Ibiza story:</b> ${esc(v.story)}</p>` : ""}
     ${C.mode==="practice"? '<p class="newsline">Practice mode: honest feedback, nothing at stake.</p>' : C.mode==="real"? '<p class="newsline">Real mode: lose the floor for too long or train-wreck three times and you’re pulled off.</p>' : ""}
     ${C.mode!=="practice" && exclusiveConflict(v)? `<p class="err">Playing here breaks your exclusive residency at ${VENUES.find(x=>x.id===exclusiveConflict(v).venue).name}. Expect a fine and to lose that contract.</p>` : ""}
     <div class="specs">
@@ -8961,6 +9060,7 @@ document.addEventListener("click", e=>{
     else if(n==="career"){ C.mode="career"; saveCareer(); renderHome(); $("bookingsH").scrollIntoView({behavior:"smooth"}); }
     else if(n==="practice"){ C.mode="practice"; saveCareer(); renderHome(); $("bookingsH").scrollIntoView({behavior:"smooth"}); }
     else if(n==="shop"){ show("shop"); }
+    else if(n==="more"){ show("more"); }
     else if(n==="reel"){ openReelEditor(); }
     else if(n==="transfer"){ openTransfer(); }
     else if(n==="avatar"){ AVB.target=null; openAvatar(); }
