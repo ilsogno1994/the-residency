@@ -6,7 +6,7 @@
 <title>The Residency</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Unbounded:wght@500;700;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#0c0b14; --surface:#17141f; --surface2:#201c2c; --ink:#f1efe8; --mute:#b8b3a8; --rule:#322c3d;
@@ -18,7 +18,7 @@
 :root{ box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
 *,*::before,*::after{ box-sizing:inherit; }
 body{ margin:0; min-height:100vh; background:radial-gradient(ellipse 90% 60% at 50% -10%, rgba(255,46,99,.16), transparent 60%), radial-gradient(ellipse 80% 50% at 90% 100%, rgba(255,165,61,.10), transparent 60%), var(--bg); background-attachment:fixed; color:var(--ink); font:400 16px/1.5 "Space Grotesk", system-ui, -apple-system, sans-serif; -webkit-font-smoothing:antialiased; }
-h1,h2,h3{ font-family:"Unbounded","Anton",Impact,sans-serif; font-weight:400; line-height:1.05; margin:0; letter-spacing:.015em; }
+h1,h2,h3{ font-family:"Anton",Impact,"Arial Narrow",sans-serif; font-weight:400; line-height:1.05; margin:0; letter-spacing:.015em; }
 button{ font:inherit; color:inherit; cursor:pointer; }
 a{ color:var(--gold); }
 button:focus-visible, select:focus-visible, input:focus-visible{ outline:2px solid var(--gold-hi); outline-offset:2px; }
@@ -27,8 +27,9 @@ button:focus-visible, select:focus-visible, input:focus-visible{ outline:2px sol
 .mute{ color:var(--mute); }
 small{ font-size:13px; }
 .top{ display:flex; align-items:center; gap:14px; padding:6px 0 14px; border-bottom:1px solid var(--rule); margin-bottom:18px; flex-wrap:wrap; }
-.brand{ display:flex; flex-direction:column; align-items:flex-start; gap:6px; }
-.brand .logo{ width:min(260px,58vw); height:auto; display:block; border-radius:8px; }
+.brand{ display:flex; align-items:center; gap:10px; }
+.brand h1{ font-size:30px; }
+.brand .sub{ font-size:13px; color:var(--mute); margin-top:2px; }
 
 .brand h1{ font-size:30px; }
 .brand .sub{ font-size:13px; color:var(--mute); margin-top:2px; }
@@ -276,7 +277,7 @@ h1,h2,.sec-h h2,.panel h2,.modebar b,.res-head h2,.tc-title{ background:var(--me
 .menu{ display:grid; gap:8px; align-content:start; }
 .menu button{ text-align:left; background:var(--surface); border:1px solid var(--rule); border-radius:14px; padding:14px 16px; display:flex; flex-direction:column; gap:2px; transition:transform .12s, border-color .12s; }
 .menu button:hover, .menu button:focus-visible{ border-color:var(--acc); transform:translateX(4px); }
-.menu button b{ font-family:"Unbounded", Impact, sans-serif; font-weight:900; font-size:22px; letter-spacing:0; text-transform:uppercase; line-height:1; }
+.menu button b{ font-family:"Big Shoulders Display", Impact, sans-serif; font-size:26px; letter-spacing:.02em; text-transform:uppercase; line-height:1; }
 .menu button span{ font-size:13px; color:var(--mute); }
 .menu button.hot{ border-color:var(--acc); box-shadow:inset 0 0 0 1px var(--acc); }
 .schoolhero{ display:flex; gap:14px; flex-wrap:wrap; }
@@ -408,18 +409,14 @@ h1,h2,h3,.sec-h h2,.panel h2,.modebar b,.res-head h2,.tc-title,.menu button b{ f
 #bgCap{ position:fixed; right:18px; bottom:14px; z-index:0; font-size:12px; color:rgba(255,255,255,.55); pointer-events:none }
 
 /* Logo-style menu: monospace, tracked caps, parenthesised taglines (from the logo) */
-.menu button b{ font-family:"Courier New",Courier,monospace !important; font-size:16px !important; letter-spacing:.14em !important; text-transform:uppercase !important; font-weight:700 !important; }
-.menu button span{ font-size:12px !important; letter-spacing:.02em; }
 .menu button{ padding:12px 14px !important; }
 .menu button.more{ border-style:dashed !important; }
 .menu.morelist{ grid-template-columns:1fr; }
 .vmark{ display:block; width:100%; max-width:150px; height:auto; margin-bottom:6px; }
-#more .sec-h h2{ font-family:"Unbounded",sans-serif !important; letter-spacing:.04em; text-transform:uppercase; }
 
 /* Phone: the whole menu fits on one screen; taglines move to the laptop layout */
 @media (max-width:760px){
   #reel{ aspect-ratio:16/8; }
-  .brand .logo{ width:min(200px,52vw); }
   .menu{ grid-template-columns:1fr 1fr; gap:6px; }
   .menu button{ padding:9px 10px !important; }
   .menu button b{ font-size:13px !important; }
@@ -439,7 +436,7 @@ h1,h2,h3,.sec-h h2,.panel h2,.modebar b,.res-head h2,.tc-title,.menu button b{ f
 #home .menu button:hover, #home .menu button:focus-visible{ outline:none; transform:scale(1.02); border-color:var(--acc); box-shadow:0 0 0 2px var(--acc), 0 0 26px color-mix(in srgb, var(--acc) 40%, transparent); }
 #home .menu button.more{ border-style:dashed !important; }
 .subhead{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin:6px 0 10px; }
-.subhead h2{ margin:0 0 0 auto; font-family:"Unbounded",sans-serif; letter-spacing:.04em; text-transform:uppercase; }
+.subhead h2{ margin:0 0 0 auto; font-family:"Anton",Impact,sans-serif; letter-spacing:.02em; text-transform:uppercase; }
 @media (max-width:760px){
   #home .lobby{ grid-template-columns:1fr; grid-template-rows:minmax(0,38%) minmax(0,1fr); }
   #home .menu button span{ display:none; }
@@ -447,95 +444,14 @@ h1,h2,h3,.sec-h h2,.panel h2,.modebar b,.res-head h2,.tc-title,.menu button b{ f
   #home .menu button{ padding:10px !important; }
 }
 
-/* Backdrop: club-style tags drifting behind the lobby */
-#clubFloat{ position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden; }
-.cf{ position:absolute; font:800 15px "Unbounded",sans-serif; letter-spacing:.06em; color:var(--acc); border:1.5px solid currentColor; border-radius:999px; padding:8px 16px; opacity:.2; white-space:nowrap; transition:opacity .7s ease; animation:cfFloat 16s ease-in-out infinite; }
-.cf.swap{ opacity:0; }
-@keyframes cfFloat{ 0%,100%{ transform:translate(0,0) rotate(-3deg) } 50%{ transform:translate(22px,-30px) rotate(3deg) } }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
     <div class="brand">
-      <svg class="logo" role="img" aria-label="Billy, the Residency mascot" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420">
-  <defs>
-    <radialGradient id="dogSpot" cx="50%" cy="45%" r="60%">
-      <stop offset="0" stop-color="#ff2e9a" stop-opacity=".4"/>
-      <stop offset=".6" stop-color="#2a0a2a" stop-opacity=".6"/>
-      <stop offset="1" stop-color="#000"/>
-    </radialGradient>
-    <radialGradient id="dogVinyl" cx="50%" cy="45%" r="55%">
-      <stop offset="0" stop-color="#2b2d33"/>
-      <stop offset=".7" stop-color="#0c0d10"/>
-      <stop offset="1" stop-color="#050506"/>
-    </radialGradient>
-    <linearGradient id="dogCoat" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="1" stop-color="#e3dfd3"/>
-    </linearGradient>
-  </defs>
-  <rect width="600" height="420" fill="#000"/>
-  <rect width="600" height="420" fill="url(#dogSpot)"/>
-
-  <!-- records under the paws -->
-  <g transform="translate(232,342)">
-    <ellipse rx="72" ry="21" fill="#000" opacity=".6" transform="translate(0,6)"/>
-    <ellipse rx="70" ry="20" fill="url(#dogVinyl)"/>
-    <g fill="none" stroke="#2c2f36" stroke-width="1"><ellipse rx="62" ry="17.6"/><ellipse rx="54" ry="15.3"/><ellipse rx="46" ry="13"/><ellipse rx="38" ry="10.8"/></g>
-    <path d="M-48 -8 Q-24 -20 0 -18 Q24 -20 50 -8" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="5" stroke-linecap="round"/>
-    <ellipse rx="24" ry="7" fill="#ff2e9a"/><ellipse rx="24" ry="7" fill="none" stroke="#ffb35c" stroke-width="1.2"/><ellipse rx="2.6" ry=".8" fill="#000"/>
-  </g>
-  <g transform="translate(402,350)">
-    <ellipse rx="66" ry="18" fill="#000" opacity=".6" transform="translate(0,6)"/>
-    <ellipse rx="64" ry="17.5" fill="url(#dogVinyl)"/>
-    <g fill="none" stroke="#2c2f36" stroke-width="1"><ellipse rx="56" ry="15.3"/><ellipse rx="48" ry="13.1"/><ellipse rx="40" ry="10.9"/></g>
-    <ellipse rx="22" ry="6.4" fill="#2ad1ff"/><ellipse rx="22" ry="6.4" fill="none" stroke="#fff" stroke-width="1"/><ellipse rx="2.4" ry=".7" fill="#000"/>
-  </g>
-
-  <!-- Billy: big white dog, turquoise collar, name tag -->
-  <g stroke="#bdb8aa" stroke-width="2.5">
-    <!-- tail -->
-    <path d="M170 200 Q124 170 132 122" fill="none" stroke="#f2efe6" stroke-width="16" stroke-linecap="round"/>
-    <!-- legs -->
-    <path d="M226 230 L222 334" fill="none" stroke="url(#dogCoat)" stroke-width="18" stroke-linecap="round"/>
-    <path d="M256 230 L254 334" fill="none" stroke="url(#dogCoat)" stroke-width="18" stroke-linecap="round"/>
-    <path d="M380 230 L384 340" fill="none" stroke="url(#dogCoat)" stroke-width="18" stroke-linecap="round"/>
-    <path d="M408 230 L412 342" fill="none" stroke="url(#dogCoat)" stroke-width="18" stroke-linecap="round"/>
-    <!-- body -->
-    <ellipse cx="318" cy="212" rx="152" ry="46" fill="url(#dogCoat)"/>
-    <!-- neck -->
-    <path d="M404 184 Q436 136 470 146 L456 226 Z" fill="url(#dogCoat)"/>
-  </g>
-  <!-- head -->
-  <circle cx="478" cy="120" r="54" fill="url(#dogCoat)" stroke="#bdb8aa" stroke-width="2.5"/>
-  <!-- long snout -->
-  <rect x="498" y="110" width="74" height="46" rx="23" fill="url(#dogCoat)" stroke="#bdb8aa" stroke-width="2.5"/>
-  <ellipse cx="566" cy="128" rx="11" ry="9" fill="#111"/>
-  <!-- floppy ear -->
-  <ellipse cx="446" cy="122" rx="22" ry="50" transform="rotate(16 446 122)" fill="#e4e0d4" stroke="#bdb8aa" stroke-width="3"/>
-  <!-- big eye -->
-  <circle cx="486" cy="100" r="16" fill="#fff" stroke="#222" stroke-width="3"/>
-  <circle cx="497" cy="104" r="7.5" fill="#111"/>
-  <circle cx="500" cy="101" r="2.4" fill="#fff"/>
-  <!-- sunglasses -->
-  <path d="M470 96 L500 92" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/>
-  <path d="M508 96 L540 100" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/>
-  <rect x="464" y="88" width="42" height="26" rx="12" fill="#0b0b0d" stroke="#2ad1c4" stroke-width="3"/>
-  <rect x="504" y="88" width="42" height="26" rx="12" fill="#0b0b0d" stroke="#2ad1c4" stroke-width="3"/>
-  <path d="M472 96 L482 94" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/>
-  <path d="M512 96 L522 94" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/>
-  <!-- raised eyebrow -->
-  <path d="M472 80 Q488 66 506 76" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/>
-  <!-- grin and tongue -->
-  <path d="M500 156 Q534 196 566 152" fill="#7a1f3d" stroke="#111" stroke-width="3" stroke-linecap="round"/>
-  <path d="M520 178 Q528 206 546 196 Q556 186 548 170 Z" fill="#ff6fa5" stroke="#111" stroke-width="2"/>
-  <!-- turquoise collar and name tag -->
-  <path d="M432 166 Q458 186 486 166" fill="none" stroke="#2ad1c4" stroke-width="13" stroke-linecap="round"/>
-  <rect x="446" y="186" width="66" height="26" rx="8" fill="#2ad1c4" stroke="#0b0b0d" stroke-width="2.5"/>
-  <text x="479" y="204" text-anchor="middle" font-family="Unbounded, Arial Black, sans-serif" font-weight="900" font-size="13" fill="#0b0b0d">BILLY</text>
-</svg>
-      <div class="sub" style="margin:0">Learn it. Play it. Earn your spot.</div>
+      <div class="chip"><span>TR</span></div>
+      <div><h1>The Residency</h1><div class="sub">Learn it. Play it. Earn your spot.</div></div>
     </div>
     <div class="stats-top" id="topStats"></div>
     <div class="accpick" id="accPick" aria-label="Accent color"></div>
@@ -9990,18 +9906,6 @@ $("reelSnd").onclick=e=>{ e.stopPropagation(); C.reelSound=!C.reelSound; saveCar
   else { if(f){ try{ f.contentWindow.postMessage(JSON.stringify({event:"command",func:"mute",args:[]}),"*"); }catch(err){} } if(C.music!==false) MUSIC.start(); } };
 const BGROT={i:0};
 
-(function clubFloat(){
-  const L=["DC-10","AMNESIA","SOUND","SPACE MIAMI","UNVRS","CHINOIS","PACHA","HÏ IBIZA","USHUAÏA","528","MUSIC ON","PARADISE","CIRCOLOCO","SOLID GROOVES"];
-  const layer=document.createElement("div"); layer.id="clubFloat"; layer.setAttribute("aria-hidden","true");
-  $("bgRot").after(layer);
-  const tags=[]; for(let i=0;i<9;i++){ const d=document.createElement("div"); d.className="cf";
-    d.style.left=(4+Math.random()*80)+"%"; d.style.top=(6+Math.random()*80)+"%";
-    d.style.animationDelay=(-Math.random()*16)+"s"; d.style.fontSize=(13+Math.random()*8)+"px";
-    d.textContent=L[i%L.length]; layer.append(d); tags.push(d); }
-  let k=9;
-  setInterval(()=>{ if(document.hidden) return; const d=tags[Math.floor(Math.random()*tags.length)];
-    d.classList.add("swap"); setTimeout(()=>{ d.textContent=L[(k++)%L.length]; d.classList.remove("swap"); }, 700); }, 2600);
-})();
 function rotateBg(){ const el=$("bgRot"); if(!el || document.hidden) return; const k=BGROT.i++%LOAD_SLIDES.length, sl=LOAD_SLIDES[k];
   const lay=document.createElement("div"); lay.className="bl"; lay.innerHTML=slideArt(sl,k); el.append(lay); requestAnimationFrame(()=>lay.classList.add("in"));
   [...el.children].slice(0,-2).forEach(n=>n.remove()); const c=$("bgCap"); if(c) c.textContent=sl.place+" · "+sl.title; }
