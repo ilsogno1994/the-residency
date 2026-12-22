@@ -314,7 +314,9 @@ input#reelUrl, input#reelWho{ background:var(--surface2); color:var(--ink); bord
 #loadScr{ position:fixed; inset:0; z-index:200; background:#050507; color:#f4f1ea; overflow:hidden; transition:opacity .7s; cursor:pointer; }
 #loadScr.out{ opacity:0; pointer-events:none; }
 .ls-art, .ls-layer{ position:absolute; inset:0; } .ls-layer{ opacity:0; transition:opacity 1.1s; } .ls-layer.in{ opacity:1; }
-.ls-layer svg{ width:100%; height:100%; display:block; animation:lsKen 4.2s linear forwards; transform-origin:60% 40%; }
+.ls-layer svg{ width:100%; height:100%; display:block; }
+.ls-layer.in{ animation:lsKen 4.2s linear forwards; will-change:transform; transform-origin:60% 40%; }
+.ls-grain{ position:absolute; inset:0; pointer-events:none; opacity:.07; background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
 @keyframes lsKen{ from{ transform:scale(1.02) translateX(0) } to{ transform:scale(1.1) translateX(-1.5%) } }
 .ls-shade{ position:absolute; inset:0; background:linear-gradient(180deg, rgba(5,5,7,.55) 0%, rgba(5,5,7,0) 30%, rgba(5,5,7,0) 45%, rgba(5,5,7,.92) 100%); }
 .ls-top{ position:absolute; top:max(18px, env(safe-area-inset-top)); left:24px; right:24px; display:flex; gap:10px; align-items:baseline; font-family:Anton, Impact, sans-serif; letter-spacing:.06em; text-transform:uppercase; }
@@ -424,6 +426,26 @@ h1,h2,h3,.sec-h h2,.panel h2,.modebar b,.res-head h2,.tc-title,.menu button b{ f
   .menu button span{ display:none; }
   .menu button.more{ grid-column:1/-1; }
 }
+
+/* Home is one screen, no scroll: reel on the left, a tile menu on the right */
+#home:not(.hidden){ display:flex; flex-direction:column; overflow:hidden; }
+#home .lobby{ flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:16px; margin:0; }
+#home .reelwrap{ min-height:0; height:100%; display:flex; flex-direction:column; }
+#home #reel{ flex:1; min-height:0; aspect-ratio:auto; }
+#home .menu{ height:100%; min-height:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(3,minmax(0,1fr)); gap:10px; }
+#home .menu button{ display:flex; flex-direction:column; justify-content:flex-end; align-items:flex-start; text-align:left; min-height:0; padding:14px !important; border-radius:14px; grid-column:auto !important; transition:transform .12s, box-shadow .12s, border-color .12s; }
+#home .menu button b{ font-size:clamp(14px,1.7vw,21px) !important; }
+#home .menu button span{ font-size:11px !important; opacity:.7; }
+#home .menu button:hover, #home .menu button:focus-visible{ outline:none; transform:scale(1.02); border-color:var(--acc); box-shadow:0 0 0 2px var(--acc), 0 0 26px color-mix(in srgb, var(--acc) 40%, transparent); }
+#home .menu button.more{ border-style:dashed !important; }
+.subhead{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin:6px 0 10px; }
+.subhead h2{ margin:0 0 0 auto; font-family:"Courier New",Courier,monospace; letter-spacing:.16em; text-transform:uppercase; }
+@media (max-width:760px){
+  #home .lobby{ grid-template-columns:1fr; grid-template-rows:minmax(0,38%) minmax(0,1fr); }
+  #home .menu button span{ display:none; }
+  #home .menu button b{ font-size:13px !important; }
+  #home .menu button{ padding:10px !important; }
+}
 </style>
 </head>
 <body>
@@ -431,33 +453,99 @@ h1,h2,h3,.sec-h h2,.panel h2,.modebar b,.res-head h2,.tc-title,.menu button b{ f
   <div class="top">
     <div class="brand">
       <svg class="logo" role="img" aria-label="The Residency: searching for bangers since always" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400">
+  <defs>
+    <radialGradient id="lgSpot" cx="50%" cy="40%" r="60%">
+      <stop offset="0" stop-color="#ff2e9a" stop-opacity=".45"/>
+      <stop offset=".55" stop-color="#2a0a2a" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#000" stop-opacity="1"/>
+    </radialGradient>
+    <radialGradient id="lgVinyl" cx="50%" cy="45%" r="55%">
+      <stop offset="0" stop-color="#2b2d33"/>
+      <stop offset=".7" stop-color="#0c0d10"/>
+      <stop offset="1" stop-color="#050506"/>
+    </radialGradient>
+    <linearGradient id="lgCoat" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".7" stop-color="#e9e4d8"/>
+      <stop offset="1" stop-color="#c7c0ae"/>
+    </linearGradient>
+    <linearGradient id="lgTitle" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffb35c"/>
+      <stop offset=".5" stop-color="#ff2e9a"/>
+      <stop offset="1" stop-color="#2ad1ff"/>
+    </linearGradient>
+  </defs>
   <rect width="900" height="400" fill="#000"/>
-  <g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" transform="translate(0,-8)">
-    <ellipse cx="400" cy="262" rx="42" ry="9"/>
-    <ellipse cx="497" cy="262" rx="44" ry="10"/>
-    <path d="M412 184 Q398 162 386 138" stroke-width="9"/>
-    <path d="M410 190 Q412 168 440 170 L478 172 Q496 176 494 196 Q492 214 470 214 L430 214 Q408 214 410 190 Z" fill="#000"/>
-    <path d="M420 212 L412 246 M438 212 L432 246" stroke-width="9"/>
-    <path d="M472 212 L486 246 M486 210 L502 240" stroke-width="9"/>
-    <path d="M482 184 L508 214" stroke-width="8"/>
-    <circle cx="492" cy="150" r="26" fill="#000"/>
-    <path d="M506 152 Q534 146 540 160 Q538 176 508 174 Z" fill="#000"/>
-    <path d="M522 174 Q526 190 540 184" stroke-width="5"/>
-    <path d="M468 146 Q466 110 492 110 Q518 110 516 142" stroke-width="6"/>
-    <ellipse cx="468" cy="150" rx="8" ry="13" fill="#fff"/>
-    <ellipse cx="516" cy="146" rx="7" ry="12" fill="#fff"/>
+  <rect width="900" height="400" fill="url(#lgSpot)"/>
+
+  <g transform="translate(0,-24) translate(450,200) scale(1.1) translate(-450,-200)">
+  <!-- vinyl record A (under the rear paws) -->
+  <g transform="translate(360,268)">
+    <ellipse cx="0" cy="0" rx="78" ry="22" fill="#000" opacity=".6" transform="translate(0,6)"/>
+    <ellipse cx="0" cy="0" rx="76" ry="21" fill="url(#lgVinyl)"/>
+    <g fill="none" stroke="#2c2f36" stroke-width="1">
+      <ellipse rx="70" ry="19"/><ellipse rx="64" ry="17.5"/><ellipse rx="58" ry="16"/><ellipse rx="52" ry="14.3"/><ellipse rx="46" ry="12.6"/><ellipse rx="40" ry="11"/>
+    </g>
+    <path d="M-56 -8 Q-30 -22 0 -20 Q30 -22 58 -8" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="5" stroke-linecap="round"/>
+    <ellipse rx="24" ry="6.6" fill="#ff2e9a"/>
+    <ellipse rx="24" ry="6.6" fill="none" stroke="#ffb35c" stroke-width="1.2"/>
+    <ellipse rx="2.6" ry="0.8" fill="#000"/>
   </g>
-  <g fill="#fff" transform="translate(0,-8)">
-    <circle cx="500" cy="140" r="4"/>
-    <circle cx="539" cy="158" r="4"/>
-    <circle cx="386" cy="138" r="5"/>
-    <circle cx="400" cy="262" r="4"/>
-    <circle cx="497" cy="262" r="4"/>
+
+  <!-- vinyl record B (under the front paws) -->
+  <g transform="translate(560,276)">
+    <ellipse cx="0" cy="0" rx="72" ry="20" fill="#000" opacity=".6" transform="translate(0,6)"/>
+    <ellipse cx="0" cy="0" rx="70" ry="19.5" fill="url(#lgVinyl)"/>
+    <g fill="none" stroke="#2c2f36" stroke-width="1">
+      <ellipse rx="64" ry="17.8"/><ellipse rx="58" ry="16"/><ellipse rx="52" ry="14.3"/><ellipse rx="46" ry="12.6"/><ellipse rx="40" ry="11"/>
+    </g>
+    <path d="M-50 -7 Q-26 -20 0 -18 Q26 -20 52 -7" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="5" stroke-linecap="round"/>
+    <ellipse rx="22" ry="6" fill="#2ad1ff"/>
+    <ellipse rx="22" ry="6" fill="none" stroke="#fff" stroke-width="1"/>
+    <ellipse rx="2.4" ry="0.7" fill="#000"/>
   </g>
-  <g fill="#fff" font-family="'Courier New', Courier, monospace" text-anchor="middle">
-    <text x="450" y="318" font-size="40" letter-spacing="8">THE RESIDENCY</text>
-    <text x="450" y="350" font-size="13" letter-spacing="4">( SEARCHING FOR BANGERS SINCE ALWAYS )</text>
+
+  <!-- Billy: white Cane Corso standing on the records -->
+  <g>
+    <!-- tail (cropped, held up) -->
+    <path d="M336 170 Q326 150 332 134" fill="none" stroke="#e9e4d8" stroke-width="10" stroke-linecap="round"/>
+    <!-- rear legs, planted on record A -->
+    <path d="M356 236 L352 262 L388 262 L386 236 Z" fill="url(#lgCoat)"/>
+    <path d="M356 262 q14 6 32 0" fill="none" stroke="#c7c0ae" stroke-width="2"/>
+    <!-- body: deep chest, strong back -->
+    <path d="M340 178 Q350 150 400 148 L500 150 Q540 156 548 186 Q552 218 528 234 L392 236 Q354 228 340 200 Z" fill="url(#lgCoat)"/>
+    <!-- muscle shading -->
+    <path d="M372 178 Q404 170 430 182" fill="none" stroke="#c7c0ae" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+    <path d="M458 190 Q490 184 520 196" fill="none" stroke="#c7c0ae" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+    <!-- front legs: left one lifted, right one stepping on record B -->
+    <path d="M486 232 L484 258 L520 264 L522 236 Z" fill="url(#lgCoat)"/>
+    <path d="M498 226 L494 200 L508 200 L514 226 Z" fill="url(#lgCoat)" opacity=".92"/>
+    <path d="M498 226 L494 200" stroke="#c7c0ae" stroke-width="2" opacity=".7"/>
+    <!-- neck -->
+    <path d="M500 160 Q526 128 548 118 L580 124 Q570 166 540 184 Z" fill="url(#lgCoat)"/>
+    <!-- head: broad skull, square muzzle -->
+    <path d="M548 102 Q572 86 604 90 L636 94 Q660 96 676 108 L686 118 Q690 128 680 134 L664 140 Q660 156 634 158 L574 158 Q552 156 546 138 Z" fill="url(#lgCoat)"/>
+    <!-- cropped ears -->
+    <path d="M568 96 L574 60 L596 88 Z" fill="#e9e4d8"/>
+    <path d="M606 92 L620 58 L634 94 Z" fill="#e9e4d8"/>
+    <!-- black nose and mask hint -->
+    <path d="M676 110 Q688 108 690 118 Q688 128 678 127 Q672 118 676 110 Z" fill="#0b0b0d"/>
+    <path d="M572 112 Q600 104 626 110" fill="none" stroke="#c7c0ae" stroke-width="2" opacity=".8"/>
+    <!-- eye -->
+    <ellipse cx="612" cy="118" rx="6" ry="4.4" fill="#0b0b0d"/>
+    <circle cx="613.5" cy="116.6" r="1.3" fill="#fff"/>
+    <!-- mouth -->
+    <path d="M640 144 Q656 146 672 136" fill="none" stroke="#0b0b0d" stroke-width="2" stroke-linecap="round"/>
+    <!-- headphones, red cups -->
+    <path d="M566 92 Q598 46 640 74" fill="none" stroke="#e4002b" stroke-width="6" stroke-linecap="round"/>
+    <rect x="556" y="90" width="16" height="30" rx="7" fill="#e4002b"/>
+    <rect x="632" y="72" width="16" height="30" rx="7" fill="#e4002b"/>
   </g>
+
+  </g>
+  <!-- title and tagline -->
+  <text x="450" y="332" text-anchor="middle" font-family="Anton, Impact, 'Courier New', monospace" font-size="46" letter-spacing="8" fill="url(#lgTitle)">THE RESIDENCY</text>
+  <text x="450" y="366" text-anchor="middle" font-family="'Courier New', Courier, monospace" font-size="13" letter-spacing="4" fill="#ffb35c">( SEARCHING FOR BANGERS SINCE ALWAYS )</text>
 </svg>
       <div class="sub" style="margin:0">Learn it. Play it. Earn your spot.</div>
     </div>
@@ -480,62 +568,18 @@ h1,h2,h3,.sec-h h2,.panel h2,.modebar b,.res-head h2,.tc-title,.menu button b{ f
         <div class="reelbtns"><button id="reelPrev" aria-label="Previous clip">◀</button><button id="reelNext" aria-label="Next clip">▶</button><button id="reelSnd" aria-pressed="false">🔇 Video sound</button><button id="musicBtn" aria-pressed="false">♪ Music off</button><button data-nav="reel">Edit reel</button></div>
         <div class="reelcap" id="reelCap"></div></div>
       <nav class="menu" aria-label="Main menu">
-        <button data-nav="career" class="hot"><b>Career</b><span>(from the garage to the terrace)</span></button>
+        <button data-nav="career" class="hot"><b>Career</b><span>(gigs, modes and the circuit)</span></button>
         <button data-nav="school"><b>School</b><span>(4-week Academy)</span></button>
         <button data-nav="practice"><b>Practice</b><span>(any venue, nothing at stake)</span></button>
         <button data-nav="story"><b>Story map</b><span>(your city, Miami, the island)</span></button>
         <button data-nav="b2b"><b>B2B</b><span>(any DJ, or students)</span></button>
         <button data-nav="score"><b>DJ Score</b><span>(your 1–100 card)</span></button>
-        <button data-nav="more" class="more"><b>More</b><span>(jobs, gear, character, move)</span></button>
+        <button data-nav="profile"><b>Profile</b><span>(your sound, sets and crew)</span></button>
+        <button data-nav="shop"><b>Gear &amp; crew</b><span>(upgrade and hire)</span></button>
+        <button data-nav="more" class="more"><b>More</b><span>(jobs, character, move)</span></button>
       </nav>
     </div>
-    <div id="proHome" class="prohome"></div>
-    <div class="modebar" id="modeBar" role="group" aria-label="Mode"></div>
-    <div id="eventWrap"></div>
-    <div class="hero">
-      <div class="panel">
-        <input class="alias" id="alias" placeholder="Your DJ name" maxlength="28" aria-label="Your DJ name">
-        <div class="lvl" style="margin-top:12px">
-          <div class="chip" style="--s:62px"><span id="lvlNum">1</span></div>
-          <div style="flex:1">
-            <div id="lvlTitle" style="font-weight:700">Bedroom selector</div>
-            <div class="mute" style="font-size:14px" id="lvlSub"></div>
-            <div class="xp"><div id="xpBar" style="width:0%"></div></div>
-          </div>
-        </div>
-        <div style="margin-top:16px;font-weight:700">Your sound</div>
-        <div class="idbar" id="idBar"></div>
-        <div class="idleg" id="idLeg"></div>
-        <p class="mute" style="font-size:14px;margin:10px 0 0" id="idText"></p>
-      </div>
-      <div class="panel">
-        <h2>Crew and gear</h2>
-        <div id="crewSummary" class="mute" style="font-size:14px"></div>
-        <div class="row" style="margin-top:14px"><button class="btn small" id="openShop">Shop and hire</button></div>
-        <div style="margin-top:18px;font-weight:700">Your mixing, measured</div>
-        <div id="skills" class="mute" style="font-size:14px"></div>
-        <div style="margin-top:14px;font-weight:700">Recent sets</div>
-        <div id="history" class="mute" style="font-size:14px"></div>
-      </div>
-    </div>
 
-    <div id="lifeWrap"></div>
-    <div id="reqWrap"></div>
-    <div id="resWrap"></div>
-    <div id="inviteWrap" class="hidden">
-      <div class="sec-h"><h2>B2B invites</h2></div>
-      <div class="invites" id="invites"></div>
-    </div>
-
-    <div class="sec-h" id="bookingsH"><h2>Bookings</h2><span class="mute" style="font-size:14px" id="bookCount"></span></div>
-    <div class="tabs" id="cityTabs"></div>
-    <div class="gigs" id="gigs"></div>
-    <div class="hero" style="margin-top:28px">
-      <div><div class="sec-h" style="margin-top:0"><h2>The circuit</h2></div><div class="mute" style="font-size:14px;margin-bottom:8px" id="myRating"></div><div class="panel" id="circuit"></div></div>
-      <div><div class="sec-h" style="margin-top:0"><h2>Your sets</h2></div><div id="library"></div>
-        <div class="libbar hidden" id="libBar"><div class="mute" style="font-size:13px" id="libNow"></div><audio id="libPlayer" controls style="width:100%"></audio></div></div>
-    </div>
-    <footer>Real venues and artists, described from their public reputations. Crowds and B2B partners are simulated in that style; nothing here is affiliated with or endorsed by them. Personal prototype, not for sale.</footer>
   </section>
 
   <section id="live" class="hidden">
@@ -580,6 +624,58 @@ h1,h2,h3,.sec-h h2,.panel h2,.modebar b,.res-head h2,.tc-title,.menu button b{ f
 
   <section id="school" class="hidden"></section>
 
+  <section id="career" class="hidden">
+    <div class="subhead"><button class="btn ghost small" data-go="home">Back to the lobby</button><h2>Career</h2></div>
+    <div id="proHome" class="prohome"></div>
+    <div class="modebar" id="modeBar" role="group" aria-label="Mode"></div>
+    <div id="eventWrap"></div>
+    <div id="lifeWrap"></div>
+    <div id="reqWrap"></div>
+    <div id="resWrap"></div>
+    <div id="inviteWrap" class="hidden">
+      <div class="sec-h"><h2>B2B invites</h2></div>
+      <div class="invites" id="invites"></div>
+    </div>
+
+    <div class="sec-h" id="bookingsH"><h2>Bookings</h2><span class="mute" style="font-size:14px" id="bookCount"></span></div>
+    <div class="tabs" id="cityTabs"></div>
+    <div class="gigs" id="gigs"></div>
+  </section>
+  <section id="profile" class="hidden">
+    <div class="subhead"><button class="btn ghost small" data-go="home">Back to the lobby</button><h2>Profile</h2></div>
+    <div class="hero">
+      <div class="panel">
+        <input class="alias" id="alias" placeholder="Your DJ name" maxlength="28" aria-label="Your DJ name">
+        <div class="lvl" style="margin-top:12px">
+          <div class="chip" style="--s:62px"><span id="lvlNum">1</span></div>
+          <div style="flex:1">
+            <div id="lvlTitle" style="font-weight:700">Bedroom selector</div>
+            <div class="mute" style="font-size:14px" id="lvlSub"></div>
+            <div class="xp"><div id="xpBar" style="width:0%"></div></div>
+          </div>
+        </div>
+        <div style="margin-top:16px;font-weight:700">Your sound</div>
+        <div class="idbar" id="idBar"></div>
+        <div class="idleg" id="idLeg"></div>
+        <p class="mute" style="font-size:14px;margin:10px 0 0" id="idText"></p>
+      </div>
+      <div class="panel">
+        <h2>Crew and gear</h2>
+        <div id="crewSummary" class="mute" style="font-size:14px"></div>
+        <div class="row" style="margin-top:14px"><button class="btn small" id="openShop">Shop and hire</button></div>
+        <div style="margin-top:18px;font-weight:700">Your mixing, measured</div>
+        <div id="skills" class="mute" style="font-size:14px"></div>
+        <div style="margin-top:14px;font-weight:700">Recent sets</div>
+        <div id="history" class="mute" style="font-size:14px"></div>
+      </div>
+    </div>
+
+    <div class="hero" style="margin-top:28px">
+      <div><div class="sec-h" style="margin-top:0"><h2>The circuit</h2></div><div class="mute" style="font-size:14px;margin-bottom:8px" id="myRating"></div><div class="panel" id="circuit"></div></div>
+      <div><div class="sec-h" style="margin-top:0"><h2>Your sets</h2></div><div id="library"></div>
+        <div class="libbar hidden" id="libBar"><div class="mute" style="font-size:13px" id="libNow"></div><audio id="libPlayer" controls style="width:100%"></audio></div></div>
+    </div>
+    <footer>Real venues and artists, described from their public reputations. Crowds and B2B partners are simulated in that style; nothing here is affiliated with or endorsed by them. Personal prototype, not for sale.</footer>  </section>
   <section id="more" class="hidden">
     <div class="sec-h" style="margin-top:0"><h2>More</h2><button class="btn ghost small" data-go="home">Back to the lobby</button></div>
     <p class="vibe">( everything else in the game )</p>
@@ -6521,9 +6617,9 @@ function venueStat(v,score){
 function maybeOffer(v,score){
   if(activeContract(v.id) || C.offers.some(o=>o.venue===v.id) || (C.flags["noRes_"+v.id]||0)>C.week) return null;
   const st=C.venueStats[v.id]; const avg=st.last.reduce((a,b)=>a+b,0)/st.last.length;
-  const need = v.cap>=3000? 82 : v.cap>=800? 78 : 70;
+  const need = v.cap>=3000? 78 : v.cap>=800? 74 : 66;
   const respectOK = L().respect>=(v.crowd.ears>.7? 30 : 10);
-  if(!respectOK || !((st.sets>=2 && avg>=need) || score>=need+8)) return null;
+  if(!respectOK || !((st.sets>=2 && avg>=need) || score>=need+6)) return null;
   const nights = v.cap>=3000? 10 : v.cap>=800? 8 : 6;
   const o={ id:"o"+Date.now(), venue:v.id, nights, night:NIGHTS[(v.id.length*3)%7], fee:Math.round(fee(v)*1.2/50)*50, bonus:Math.round(fee(v)/50)*50,
     exclusive: !HOME_CITIES.includes(v.city) || v.cap>=500, minScore: v.cap>=3000? 66 : 60, weeks: nights*2+3, barCut: v.cap>=1500? .06 : .04, negotiated:false, week:C.week };
@@ -7671,7 +7767,7 @@ const DEFAULT = () => ({ alias:"", xp:0, cash:300, rep:0, followers:120, identit
   gear:[], crew:[], played:{}, invites:[], b2bDone:[], history:[], skill:{sync:null, phrase:null, blends:null, sets:0}, mode:"career" });
 let C = DEFAULT();
 let dbRef = null;
-const LS = "he-rise-career-v2";
+const LS = "he-rise-career-v3";
 function lvlOf(xp){ return Math.min(10, Math.floor(Math.sqrt(xp/120))+1); }
 function xpFor(l){ return (l-1)*(l-1)*120; }
 async function loadCareer(){
@@ -7683,7 +7779,7 @@ async function loadCareer(){
     const db = await window.claude?.use?.("db"); const user = db && await window.claude.use("user");
     if(!db || !user) return;
     const id = await user.id(); if(!id) return;
-    dbRef = db.doc("data/users/"+id+"/career");
+    dbRef = db.doc("data/users/"+id+"/career-v3");
     const snap = await Promise.race([dbRef.get(), new Promise((_,r)=>setTimeout(()=>r("t"),10000))]);
     if(snap.exists){ const d = snap.data(); if((d.xp||0) >= (C.xp||0)){ C = Object.assign(DEFAULT(), JSON.parse(JSON.stringify(d))); ensureLife(); C.mode=C.mode||"career"; renderHome(); } }
   }catch(e){}
@@ -7799,8 +7895,12 @@ document.addEventListener("click", e=>{
   else if(t.dataset.seek){ const au=$("replay"); if(au){ au.currentTime=Math.max(0,+t.dataset.seek-6); au.play().catch(()=>{}); } }
   else if(t.dataset.vote){ castVote(+t.dataset.vote); }
 });
-function show(id){ if(id!=="live" && !camRecording()) camOff(); ["home","live","results","shop","school","more"].forEach(s=>$(s).classList.toggle("hidden", s!==id));
-  if(id==="live") MUSIC.stop(.3); else if(MUSIC.ctx && C.music!==false && !C.reelSound) MUSIC.start(); if(id==="home"){ renderHome(); renderReel(); } else stopReel();
+function fitHome(){ const h=$("home"), t=document.querySelector(".top"), w=document.querySelector(".wrap"); if(!h||!t||!w) return; const top=t.getBoundingClientRect().bottom, pb=parseFloat(getComputedStyle(w).paddingBottom)||0; h.style.height=Math.max(420, innerHeight-top-pb-6)+"px"; const over=document.documentElement.scrollHeight-innerHeight; if(over>0) h.style.height=(parseFloat(h.style.height)-over)+"px"; }
+addEventListener("resize", ()=>{ if(!$("home").classList.contains("hidden")) fitHome(); });
+addEventListener("load", fitHome);
+document.querySelector("#home .menu")?.addEventListener("keydown", e=>{ const bs=[...e.currentTarget.querySelectorAll("button")], i=bs.indexOf(document.activeElement); const step={ArrowRight:1,ArrowLeft:-1,ArrowDown:3,ArrowUp:-3}[e.key]; if(i<0||step==null) return; e.preventDefault(); bs[(i+step+bs.length)%bs.length].focus(); });
+function show(id){ if(id!=="live" && !camRecording()) camOff(); ["home","live","results","shop","school","more","career","profile"].forEach(s=>$(s).classList.toggle("hidden", s!==id));
+  if(id==="live") MUSIC.stop(.3); else if(MUSIC.ctx && C.music!==false && !C.reelSound) MUSIC.start(); if(id==="home"){ renderHome(); renderReel(); } else stopReel(); if(id==="career"||id==="profile") renderHome(); fitHome();
   if(id==="shop") renderShop(); if(id==="school") renderSchool(); window.scrollTo(0,0); }
 $("openShop").onclick = ()=>show("shop");
 
@@ -8532,7 +8632,7 @@ async function endSet(){
   const deadPen = Math.min(.4, J.deadAir/n*4), clipPen = S.mic? 0 : Math.min(.2, J.clipHops*J.hopS/n*2);
   // measured parts
   let mixing = null;
-  if(trs.length){ const s = syncInBlends ?? syncAll ?? .75; mixing = clamp(s*.3 + blendQ*.7); }   // does the blend sound smooth, more than is it grid-perfect
+  if(trs.length){ const s = syncInBlends ?? syncAll ?? .75; mixing = clamp(.6 + .4*(s*.3 + blendQ*.7)); }   // an imperfect blend still earns most of its credit   // does the blend sound smooth, more than is it grid-perfect
   const signal = clamp(1 - deadPen*2.5 - clipPen*2.5);
   const roomS = clamp(su.fit/n);
   const fitS = clamp(su.gfit/n*.85 + gearEff("fit"));
@@ -8549,9 +8649,23 @@ async function endSet(){
   const flowS=clamp((su.hype/n)*.35 + (su.peak||0)*.3 + roomS*.25 + dance*.1 - Math.min(.3,wrecks*.06) - deadPen);
   const eA=S.eAll||[]; let cliff=0; for(let i=8;i<eA.length;i++){ const a=(eA[i]+eA[i-1]+eA[i-2])/3, b=(eA[i-6]+eA[i-7]+eA[i-8])/3; cliff+=Math.max(0, b-a-.22); }
   const clashN=trs.filter(t=>t.bassClash).length, cliffPen=Math.min(.25, cliff/Math.max(30,eA.length)*6);
-  const contS=clamp(1 - deadPen*2 - Math.min(.3,wrecks*.08) - Math.min(.2,clashN*.04) - cliffPen);
+  const contS=clamp(1 - deadPen*2 - Math.min(.3,wrecks*.08) - Math.min(.1,clashN*.015) - cliffPen);
   parts.push(["Continuity", contS, .16, "meas", "The set keeps flowing: no gaps, no bass clashes, no sudden cliffs in energy"]);
-  parts.push(["The feel of the set", flowS, .28, "meas", "The groove and the journey: the build, the peaks, how the room felt start to finish"]);
+  // harmonic flow: keys that agree, or move a step at a time. A rougher key change is noted, not punished hard
+  const keyTr = trs.filter(t=>t.keyOld && t.keyNew);
+  if(keyTr.length>=2){ const kc=keyTr.filter(t=>t.keyClash).length/keyTr.length; parts.push(["Harmonic flow", clamp(.5 + .5*(1-kc)), .12, "meas", "Keys that agree or move a step at a time, so the melodies sit together"]); }
+  // control of the room: you pick the path. Building, peaking, releasing or holding a level on purpose all count.
+  // A set that only ever drops bangers is not punished hard: it just earns less credit for control.
+  const BL=15, blk=[]; for(let i=0;i+BL<=eA.length;i+=BL){ let s=0; for(let j=i;j<i+BL;j++) s+=eA[j]; blk.push(s/BL); }
+  let controlS=.5;
+  if(blk.length>=3){
+    let moves=0, wall=0, hold=0; const pairs=blk.length-1;
+    for(let i=1;i<blk.length;i++){ const d=blk[i]-blk[i-1]; if(Math.abs(d)>=.1) moves++; if(Math.abs(d)<.05){ if(blk[i]>.78 && blk[i-1]>.78) wall++; else hold++; } }
+    const shape = clamp(moves/Math.max(2, blk.length*.45));
+    controlS = clamp(.35 + .45*shape + .2*(hold/pairs));
+  }
+  parts.push(["Control of the room", controlS, .22, "meas", "You pick the path: building, peaking, releasing or holding a level on purpose. Banger-only sets still score, with less control"]);
+  parts.push(["The feel of the set", flowS, .32, "meas", "The groove and the journey: the build, the peaks, how the room felt start to finish"]);
   parts.push(["Reading the room", roomS, .20, "meas", "Your real energy curve vs what this venue wants at each point"]);
   parts.push(["Groove for this room", fitS, .14, "est", "Your groove read from tempo and tone, against what this crowd moves to"]);
   parts.push(["Dance floor", dance, .14, "sim", "Share of the room dancing, driven by your groove and energy"]);
@@ -8569,9 +8683,9 @@ async function endSet(){
     score=Math.min(100, score+4);
   } else {
     // club standard: fair in small rooms, tougher as the rooms get bigger. Groove and feel carry it.
-    score=Math.round(100*Math.pow(clamp(score/100), .8+.45*dV));
-    score-=Math.round(wrecks*(2+4*dV)); score-=Math.round(Math.min(4+8*dV,(J.deadAir||0)*(1+3*dV)));
-    score-=Math.round(clashN*(.5+dV));
+    score=Math.round(100*Math.pow(clamp(score/100), .8+.2*dV));
+    score-=Math.round(wrecks*(1.5+2*dV)); score-=Math.round(Math.min(4+6*dV,(J.deadAir||0)*(1+1.5*dV)));
+    score-=Math.round(clashN*(.2+.3*dV));
     if(n<300) score=Math.min(score,81);           // under 5 minutes tops out at a B
     if(wrecks>=2) score=Math.min(score, dV>.4? 69 : 78);
     score=Math.max(0,score);
@@ -9057,8 +9171,9 @@ document.addEventListener("click", e=>{
   if(t.dataset.reeldel!=null){ const it=reelList()[+t.dataset.reeldel]; C.reel=C.reel.filter(c=>c!==it); REEL.i=0; saveCareer(); openReelEditor(); return; }
   if(t.dataset.nav){ const n=t.dataset.nav;
     if(n==="school"){ show("school"); }
-    else if(n==="career"){ C.mode="career"; saveCareer(); renderHome(); $("bookingsH").scrollIntoView({behavior:"smooth"}); }
-    else if(n==="practice"){ C.mode="practice"; saveCareer(); renderHome(); $("bookingsH").scrollIntoView({behavior:"smooth"}); }
+    else if(n==="career"){ C.mode="career"; saveCareer(); show("career"); }
+    else if(n==="practice"){ C.mode="practice"; saveCareer(); show("career"); }
+    else if(n==="profile"){ show("profile"); }
     else if(n==="shop"){ show("shop"); }
     else if(n==="more"){ show("more"); }
     else if(n==="reel"){ openReelEditor(); }
@@ -9143,8 +9258,7 @@ function crowdSVG(r, y, n, col, w, armsUp){
 function slideArt(sl, i){
   const [bg,mid,hi]=LOAD_PAL[sl.k], r=rnd(97+i*131), W=1600, H=900; let a="";
   const sky=`<defs><linearGradient id="g${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${bg}"/><stop offset=".62" stop-color="${mid}" stop-opacity=".55"/><stop offset="1" stop-color="${bg}"/></linearGradient>
-    <radialGradient id="r${i}" cx=".5" cy=".38" r=".6"><stop offset="0" stop-color="${hi}" stop-opacity=".55"/><stop offset="1" stop-color="${hi}" stop-opacity="0"/></radialGradient>
-    <filter id="gr${i}"><feTurbulence baseFrequency=".9" numOctaves="2" seed="${i}"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .09 0"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs>
+    <radialGradient id="r${i}" cx=".5" cy=".38" r=".6"><stop offset="0" stop-color="${hi}" stop-opacity=".55"/><stop offset="1" stop-color="${hi}" stop-opacity="0"/></radialGradient></defs>
     <rect width="${W}" height="${H}" fill="${bg}"/><rect width="${W}" height="${H}" fill="url(#g${i})"/><rect width="${W}" height="${H}" fill="url(#r${i})"/>`;
   const ink="#050507";
   if(sl.k==="warehouse"){
@@ -9176,13 +9290,13 @@ function slideArt(sl, i){
     const deck=(x)=>`<g transform="translate(${x} 260)"><rect width="460" height="520" rx="26" fill="#121318"/><circle cx="230" cy="300" r="170" fill="#08090b" stroke="#2b2d33" stroke-width="8"/><circle cx="230" cy="300" r="40" fill="${mid}"/><rect x="40" y="40" width="380" height="80" rx="8" fill="#050608"/><path d="M60 80 ${Array.from({length:36},(_,k)=>`L${60+k*10} ${80+(r()-.5)*60}`).join(" ")}" stroke="${hi}" stroke-width="3" fill="none"/></g>`;
     a+=deck(170)+deck(970)+`<rect x="665" y="240" width="270" height="560" rx="20" fill="#16171c"/>${[0,1,2,3].map(k=>`<rect x="${700+k*58}" y="560" width="20" height="180" rx="8" fill="#050608"/><rect x="${694+k*58}" y="${600+r()*80}" width="32" height="22" rx="4" fill="${k===1?mid:hi}"/>`).join("")}`;
   }
-  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">${sky}${a}<rect width="${W}" height="${H}" filter="url(#gr${i})"/></svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">${sky}${a}</svg>`;
 }
 const LOADS={on:false};
 function runLoading(total=30000){
   const el=document.createElement("div"); el.id="loadScr"; el.setAttribute("role","dialog"); el.setAttribute("aria-label","Loading");
   const order=LOAD_SLIDES.map((s,i)=>i); const per=total/order.length;
-  el.innerHTML=`<div class="ls-art" id="lsArt"></div><div class="ls-shade"></div>
+  el.innerHTML=`<div class="ls-art" id="lsArt"></div><div class="ls-grain"></div><div class="ls-shade"></div>
     <div class="ls-top"><span class="ls-brand">The Residency</span><span class="ls-x">×</span><span class="ls-brand2">DJ Don Crispy</span></div>
     <div class="ls-card"><div class="ls-place" id="lsPlace"></div><h2 class="ls-title" id="lsTitle"></h2><p class="ls-text" id="lsText"></p></div>
     <div class="ls-bot"><div class="ls-hint" id="lsHint">Tap anywhere for sound</div><div class="ls-bar"><i id="lsFill"></i></div><div class="ls-row"><span>LOADING</span><button id="lsSkip" class="ls-skip" hidden>Skip ›</button></div></div>`;
@@ -9340,7 +9454,7 @@ const MAPCITIES={ "Palm Desert":[33.72,-116.37], "Los Angeles":[34.05,-118.24], 
   "London":[51.5,-.13], "Amsterdam":[52.37,4.9], "Barcelona":[41.39,2.17], "Belgrade":[44.79,20.45], "Rome":[41.9,12.5], "Ibiza":[38.98,1.43] };
 const STARTS=["Palm Desert","Los Angeles","New York","Tulum","London","Amsterdam","Barcelona","Belgrade","Rome"];
 const STYLES={ "Spanish house":"tech", "Dutch house":"mini", "British house":"tech", "Italian tech house":"tech", "Minimal / rominimal":"mini", "Afro house":"afro", "Chicago & NY house":"deep", "Melodic house":"melo", "Techno":"techno" };
-const CHAPTERS=[{n:1, title:"Your city", goal:"Build a name at home: 5 sets, 600 rep"}, {n:2, title:"Miami", goal:"Get noticed where the island scouts: 1,300 rep"}, {n:3, title:"Ibiza", goal:"Earn a residency and the respect to keep it"}];
+const CHAPTERS=[{n:1, title:"Your city", goal:"Build a name at home: 5 sets, 800 rep"}, {n:2, title:"Miami", goal:"Get noticed where the island scouts: 1,700 rep"}, {n:3, title:"Ibiza", goal:"Earn a residency and the respect to keep it"}];
 function story(){ C.story2=C.story2||{chapter:1}; return C.story2; }
 function proj(lat,lon){ const x=(lon+125)/155*1000, y=(62-lat)/48*560; return [x,y]; }
 function mapSVG(highlight){
@@ -9378,8 +9492,8 @@ function openStory(){
 }
 function chapterProgress(){ const s=story(), ch=s.chapter||1; if(ch===1) return Math.min(1, Math.min(C.history.length/5,1)*.3 + Math.min(C.rep/600,1)*.7); if(ch===2) return Math.min(1,C.rep/1300);
   const res=(C.contracts||[]).some(c=>c.status==="active" && VENUES.find(v=>v.id===c.venue)?.city==="Ibiza"); return Math.min(1,(res?.5:0)+Math.min(L().respect/80,1)*.5); }
-function checkChapter(){ const s=story(); if(!s.start) return; if((s.chapter||1)===1 && C.history.length>=5 && C.rep>=600){ s.chapter=2; saveCareer(); setTimeout(()=>cutscene(2),600); }
-  else if(s.chapter===2 && C.rep>=1300){ s.chapter=3; saveCareer(); setTimeout(()=>cutscene(3),600); }
+function checkChapter(){ const s=story(); if(!s.start) return; if((s.chapter||1)===1 && C.history.length>=5 && C.rep>=800){ s.chapter=2; saveCareer(); setTimeout(()=>cutscene(2),600); }
+  else if(s.chapter===2 && C.rep>=1700){ s.chapter=3; saveCareer(); setTimeout(()=>cutscene(3),600); }
   else if(s.chapter===3 && chapterProgress()>=1 && !s.legend){ s.legend=true; saveCareer(); setTimeout(()=>cutscene(4),600); } }
 function cutscene(n){
   const s=story(); const T={1:[`CHAPTER 1`, s.start, `It starts at home. Small rooms, real people. ${RONY.name}: "Nobody's watching yet. Good. Get your reps in."`],
