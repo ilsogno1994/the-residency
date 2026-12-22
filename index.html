@@ -30,9 +30,6 @@ small{ font-size:13px; }
 .brand{ display:flex; align-items:center; gap:10px; }
 .brand h1{ font-size:30px; }
 .brand .sub{ font-size:13px; color:var(--mute); margin-top:2px; }
-
-.brand h1{ font-size:30px; }
-.brand .sub{ font-size:13px; color:var(--mute); margin-top:2px; }
 .chip{ --s:46px; width:var(--s); height:var(--s); border-radius:50%; flex:none; display:grid; place-items:center;
   background:repeating-conic-gradient(var(--gold-hi) 0 15deg, var(--gold) 15deg 30deg); box-shadow:0 0 0 2px var(--gold-hi) inset, 0 0 24px rgba(255,46,99,.35); }
 .chip>span{ width:72%; height:72%; border-radius:50%; background:var(--felt); color:var(--champ); display:grid; place-items:center;
@@ -315,9 +312,7 @@ input#reelUrl, input#reelWho{ background:var(--surface2); color:var(--ink); bord
 #loadScr{ position:fixed; inset:0; z-index:200; background:#050507; color:#f4f1ea; overflow:hidden; transition:opacity .7s; cursor:pointer; }
 #loadScr.out{ opacity:0; pointer-events:none; }
 .ls-art, .ls-layer{ position:absolute; inset:0; } .ls-layer{ opacity:0; transition:opacity 1.1s; } .ls-layer.in{ opacity:1; }
-.ls-layer svg{ width:100%; height:100%; display:block; }
-.ls-layer.in{ animation:lsKen 4.2s linear forwards; will-change:transform; transform-origin:60% 40%; }
-.ls-grain{ position:absolute; inset:0; pointer-events:none; opacity:.07; background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+.ls-layer svg{ width:100%; height:100%; display:block; animation:lsKen 4.2s linear forwards; transform-origin:60% 40%; }
 @keyframes lsKen{ from{ transform:scale(1.02) translateX(0) } to{ transform:scale(1.1) translateX(-1.5%) } }
 .ls-shade{ position:absolute; inset:0; background:linear-gradient(180deg, rgba(5,5,7,.55) 0%, rgba(5,5,7,0) 30%, rgba(5,5,7,0) 45%, rgba(5,5,7,.92) 100%); }
 .ls-top{ position:absolute; top:max(18px, env(safe-area-inset-top)); left:24px; right:24px; display:flex; gap:10px; align-items:baseline; font-family:Anton, Impact, sans-serif; letter-spacing:.06em; text-transform:uppercase; }
@@ -407,43 +402,6 @@ h1,h2,h3,.sec-h h2,.panel h2,.modebar b,.res-head h2,.tc-title,.menu button b{ f
 #bgRot .bl.in{ opacity:1 } #bgRot .bl svg, #bgRot .bl img{ width:100%; height:100%; object-fit:cover; animation:lsKen 14s linear forwards }
 #bgRot::after{ content:""; position:absolute; inset:0; background:radial-gradient(120% 80% at 80% -10%, color-mix(in srgb, var(--acc) 32%, transparent), transparent 60%), radial-gradient(90% 70% at -10% 110%, rgba(232,163,61,.18), transparent 60%), linear-gradient(180deg, rgba(11,11,13,.55), rgba(11,11,13,.88) 70%); }
 #bgCap{ position:fixed; right:18px; bottom:14px; z-index:0; font-size:12px; color:rgba(255,255,255,.55); pointer-events:none }
-
-/* Logo-style menu: monospace, tracked caps, parenthesised taglines (from the logo) */
-.menu button{ padding:12px 14px !important; }
-.menu button.more{ border-style:dashed !important; }
-.menu.morelist{ grid-template-columns:1fr; }
-.vmark{ display:block; width:100%; max-width:150px; height:auto; margin-bottom:6px; }
-
-/* Phone: the whole menu fits on one screen; taglines move to the laptop layout */
-@media (max-width:760px){
-  #reel{ aspect-ratio:16/8; }
-  .menu{ grid-template-columns:1fr 1fr; gap:6px; }
-  .menu button{ padding:9px 10px !important; }
-  .menu button b{ font-size:13px !important; }
-  .menu button span{ display:none; }
-  .menu button.more{ grid-column:1/-1; }
-}
-
-/* Home is one screen, no scroll: reel on the left, a tile menu on the right */
-#home:not(.hidden){ display:flex; flex-direction:column; overflow:hidden; }
-#home .lobby{ flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:16px; margin:0; }
-#home .reelwrap{ min-height:0; height:100%; display:flex; flex-direction:column; }
-#home #reel{ flex:1; min-height:0; aspect-ratio:auto; }
-#home .menu{ height:100%; min-height:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(3,minmax(0,1fr)); gap:10px; }
-#home .menu button{ display:flex; flex-direction:column; justify-content:flex-end; align-items:flex-start; text-align:left; min-height:0; padding:14px !important; border-radius:14px; grid-column:auto !important; transition:transform .12s, box-shadow .12s, border-color .12s; }
-#home .menu button b{ font-size:clamp(14px,1.7vw,21px) !important; }
-#home .menu button span{ font-size:11px !important; opacity:.7; }
-#home .menu button:hover, #home .menu button:focus-visible{ outline:none; transform:scale(1.02); border-color:var(--acc); box-shadow:0 0 0 2px var(--acc), 0 0 26px color-mix(in srgb, var(--acc) 40%, transparent); }
-#home .menu button.more{ border-style:dashed !important; }
-.subhead{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin:6px 0 10px; }
-.subhead h2{ margin:0 0 0 auto; font-family:"Anton",Impact,sans-serif; letter-spacing:.02em; text-transform:uppercase; }
-@media (max-width:760px){
-  #home .lobby{ grid-template-columns:1fr; grid-template-rows:minmax(0,38%) minmax(0,1fr); }
-  #home .menu button span{ display:none; }
-  #home .menu button b{ font-size:13px !important; }
-  #home .menu button{ padding:10px !important; }
-}
-
 </style>
 </head>
 <body>
@@ -472,18 +430,65 @@ h1,h2,h3,.sec-h h2,.panel h2,.modebar b,.res-head h2,.tc-title,.menu button b{ f
         <div class="reelbtns"><button id="reelPrev" aria-label="Previous clip">◀</button><button id="reelNext" aria-label="Next clip">▶</button><button id="reelSnd" aria-pressed="false">🔇 Video sound</button><button id="musicBtn" aria-pressed="false">♪ Music off</button><button data-nav="reel">Edit reel</button></div>
         <div class="reelcap" id="reelCap"></div></div>
       <nav class="menu" aria-label="Main menu">
-        <button data-nav="career" class="hot"><b>Career</b><span>(gigs, modes and the circuit)</span></button>
-        <button data-nav="school"><b>School</b><span>(4-week Academy)</span></button>
-        <button data-nav="practice"><b>Practice</b><span>(any venue, nothing at stake)</span></button>
-        <button data-nav="story"><b>Story map</b><span>(your city, Miami, the island)</span></button>
-        <button data-nav="b2b"><b>B2B</b><span>(any DJ, or students)</span></button>
-        <button data-nav="score"><b>DJ Score</b><span>(your 1–100 card)</span></button>
-        <button data-nav="profile"><b>Profile</b><span>(your sound, sets and crew)</span></button>
-        <button data-nav="shop"><b>Gear &amp; crew</b><span>(upgrade and hire)</span></button>
-        <button data-nav="more" class="more"><b>More</b><span>(jobs, character, move)</span></button>
+        <button data-nav="career" class="hot"><b>Career</b><span>From the garage to the terrace. Earn your residency.</span></button>
+        <button data-nav="school"><b>School</b><span>The 4-week Academy. Learn on your own decks.</span></button>
+        <button data-nav="practice"><b>Practice</b><span>Any venue, honest feedback, nothing at stake.</span></button>
+        <button data-nav="story"><b>Story map</b><span>Your city, then Miami, then the island.</span></button>
+        <button data-nav="b2b"><b>B2B</b><span>Any DJ in the game, or students worldwide.</span></button>
+        <button data-nav="score"><b>DJ Score</b><span>Your 1–100 card and what it unlocks.</span></button>
+        <button data-nav="jobs"><b>Jobs</b><span>Live openings at labels, clubs and parties.</span></button>
+        <button data-nav="shop"><b>Gear and crew</b><span>Upgrade your setup and hire your team.</span></button>
+        <button data-nav="avatar"><b>Your character</b><span>Build your DJ and pick the fit.</span></button>
+        <button data-nav="transfer" class="mini"><b>Move your career</b><span>Copy your save to another device or the website version.</span></button>
       </nav>
     </div>
+    <div id="proHome" class="prohome"></div>
+    <div class="modebar" id="modeBar" role="group" aria-label="Mode"></div>
+    <div id="eventWrap"></div>
+    <div class="hero">
+      <div class="panel">
+        <input class="alias" id="alias" placeholder="Your DJ name" maxlength="28" aria-label="Your DJ name">
+        <div class="lvl" style="margin-top:12px">
+          <div class="chip" style="--s:62px"><span id="lvlNum">1</span></div>
+          <div style="flex:1">
+            <div id="lvlTitle" style="font-weight:700">Bedroom selector</div>
+            <div class="mute" style="font-size:14px" id="lvlSub"></div>
+            <div class="xp"><div id="xpBar" style="width:0%"></div></div>
+          </div>
+        </div>
+        <div style="margin-top:16px;font-weight:700">Your sound</div>
+        <div class="idbar" id="idBar"></div>
+        <div class="idleg" id="idLeg"></div>
+        <p class="mute" style="font-size:14px;margin:10px 0 0" id="idText"></p>
+      </div>
+      <div class="panel">
+        <h2>Crew and gear</h2>
+        <div id="crewSummary" class="mute" style="font-size:14px"></div>
+        <div class="row" style="margin-top:14px"><button class="btn small" id="openShop">Shop and hire</button></div>
+        <div style="margin-top:18px;font-weight:700">Your mixing, measured</div>
+        <div id="skills" class="mute" style="font-size:14px"></div>
+        <div style="margin-top:14px;font-weight:700">Recent sets</div>
+        <div id="history" class="mute" style="font-size:14px"></div>
+      </div>
+    </div>
 
+    <div id="lifeWrap"></div>
+    <div id="reqWrap"></div>
+    <div id="resWrap"></div>
+    <div id="inviteWrap" class="hidden">
+      <div class="sec-h"><h2>B2B invites</h2></div>
+      <div class="invites" id="invites"></div>
+    </div>
+
+    <div class="sec-h" id="bookingsH"><h2>Bookings</h2><span class="mute" style="font-size:14px" id="bookCount"></span></div>
+    <div class="tabs" id="cityTabs"></div>
+    <div class="gigs" id="gigs"></div>
+    <div class="hero" style="margin-top:28px">
+      <div><div class="sec-h" style="margin-top:0"><h2>The circuit</h2></div><div class="mute" style="font-size:14px;margin-bottom:8px" id="myRating"></div><div class="panel" id="circuit"></div></div>
+      <div><div class="sec-h" style="margin-top:0"><h2>Your sets</h2></div><div id="library"></div>
+        <div class="libbar hidden" id="libBar"><div class="mute" style="font-size:13px" id="libNow"></div><audio id="libPlayer" controls style="width:100%"></audio></div></div>
+    </div>
+    <footer>Real venues and artists, described from their public reputations. Crowds and B2B partners are simulated in that style; nothing here is affiliated with or endorsed by them. Personal prototype, not for sale.</footer>
   </section>
 
   <section id="live" class="hidden">
@@ -528,68 +533,6 @@ h1,h2,h3,.sec-h h2,.panel h2,.modebar b,.res-head h2,.tc-title,.menu button b{ f
 
   <section id="school" class="hidden"></section>
 
-  <section id="career" class="hidden">
-    <div class="subhead"><button class="btn ghost small" data-go="home">Back to the lobby</button><h2>Career</h2></div>
-    <div id="proHome" class="prohome"></div>
-    <div class="modebar" id="modeBar" role="group" aria-label="Mode"></div>
-    <div id="eventWrap"></div>
-    <div id="lifeWrap"></div>
-    <div id="reqWrap"></div>
-    <div id="resWrap"></div>
-    <div id="inviteWrap" class="hidden">
-      <div class="sec-h"><h2>B2B invites</h2></div>
-      <div class="invites" id="invites"></div>
-    </div>
-
-    <div class="sec-h" id="bookingsH"><h2>Bookings</h2><span class="mute" style="font-size:14px" id="bookCount"></span></div>
-    <div class="tabs" id="cityTabs"></div>
-    <div class="gigs" id="gigs"></div>
-  </section>
-  <section id="profile" class="hidden">
-    <div class="subhead"><button class="btn ghost small" data-go="home">Back to the lobby</button><h2>Profile</h2></div>
-    <div class="hero">
-      <div class="panel">
-        <input class="alias" id="alias" placeholder="Your DJ name" maxlength="28" aria-label="Your DJ name">
-        <div class="lvl" style="margin-top:12px">
-          <div class="chip" style="--s:62px"><span id="lvlNum">1</span></div>
-          <div style="flex:1">
-            <div id="lvlTitle" style="font-weight:700">Bedroom selector</div>
-            <div class="mute" style="font-size:14px" id="lvlSub"></div>
-            <div class="xp"><div id="xpBar" style="width:0%"></div></div>
-          </div>
-        </div>
-        <div style="margin-top:16px;font-weight:700">Your sound</div>
-        <div class="idbar" id="idBar"></div>
-        <div class="idleg" id="idLeg"></div>
-        <p class="mute" style="font-size:14px;margin:10px 0 0" id="idText"></p>
-      </div>
-      <div class="panel">
-        <h2>Crew and gear</h2>
-        <div id="crewSummary" class="mute" style="font-size:14px"></div>
-        <div class="row" style="margin-top:14px"><button class="btn small" id="openShop">Shop and hire</button></div>
-        <div style="margin-top:18px;font-weight:700">Your mixing, measured</div>
-        <div id="skills" class="mute" style="font-size:14px"></div>
-        <div style="margin-top:14px;font-weight:700">Recent sets</div>
-        <div id="history" class="mute" style="font-size:14px"></div>
-      </div>
-    </div>
-
-    <div class="hero" style="margin-top:28px">
-      <div><div class="sec-h" style="margin-top:0"><h2>The circuit</h2></div><div class="mute" style="font-size:14px;margin-bottom:8px" id="myRating"></div><div class="panel" id="circuit"></div></div>
-      <div><div class="sec-h" style="margin-top:0"><h2>Your sets</h2></div><div id="library"></div>
-        <div class="libbar hidden" id="libBar"><div class="mute" style="font-size:13px" id="libNow"></div><audio id="libPlayer" controls style="width:100%"></audio></div></div>
-    </div>
-    <footer>Real venues and artists, described from their public reputations. Crowds and B2B partners are simulated in that style; nothing here is affiliated with or endorsed by them. Personal prototype, not for sale.</footer>  </section>
-  <section id="more" class="hidden">
-    <div class="sec-h" style="margin-top:0"><h2>More</h2><button class="btn ghost small" data-go="home">Back to the lobby</button></div>
-    <p class="vibe">( everything else in the game )</p>
-    <div class="menu morelist">
-      <button data-nav="jobs"><b>Jobs</b><span>(live openings at labels, clubs and parties)</span></button>
-      <button data-nav="shop"><b>Gear and crew</b><span>(upgrade your setup, hire your team)</span></button>
-      <button data-nav="avatar"><b>Your character</b><span>(build your DJ, pick the fit)</span></button>
-      <button data-nav="transfer" class="mini"><b>Move your career</b><span>(copy your save to another device)</span></button>
-    </div>
-  </section>
   <section id="shop" class="hidden">
     <div class="sec-h"><h2>Shop and hire</h2><button class="btn ghost small" data-go="home">Back to career</button></div>
     <h3 style="font-size:24px;margin:6px 0 10px">Gear</h3>
@@ -6521,9 +6464,9 @@ function venueStat(v,score){
 function maybeOffer(v,score){
   if(activeContract(v.id) || C.offers.some(o=>o.venue===v.id) || (C.flags["noRes_"+v.id]||0)>C.week) return null;
   const st=C.venueStats[v.id]; const avg=st.last.reduce((a,b)=>a+b,0)/st.last.length;
-  const need = v.cap>=3000? 78 : v.cap>=800? 74 : 66;
+  const need = v.cap>=3000? 82 : v.cap>=800? 78 : 70;
   const respectOK = L().respect>=(v.crowd.ears>.7? 30 : 10);
-  if(!respectOK || !((st.sets>=2 && avg>=need) || score>=need+6)) return null;
+  if(!respectOK || !((st.sets>=2 && avg>=need) || score>=need+8)) return null;
   const nights = v.cap>=3000? 10 : v.cap>=800? 8 : 6;
   const o={ id:"o"+Date.now(), venue:v.id, nights, night:NIGHTS[(v.id.length*3)%7], fee:Math.round(fee(v)*1.2/50)*50, bonus:Math.round(fee(v)/50)*50,
     exclusive: !HOME_CITIES.includes(v.city) || v.cap>=500, minScore: v.cap>=3000? 66 : 60, weeks: nights*2+3, barCut: v.cap>=1500? .06 : .04, negotiated:false, week:C.week };
@@ -7552,71 +7495,6 @@ const VENUES = [
   vibe:"Your home valley. The dark, air-conditioned Yuma tent, Coachella’s home for underground house and techno, while the desert bakes outside. Everyone you grew up with is here.",
   rig:"Mirror-ball ceiling, beam rig in a dark tent", fx:"Lasers, CO2, strobes", crowd:{energy:.84, patience:.55, dropLove:.65, monoTol:.55, ears:.6, g:{tech:.35,mini:.2,techno:.2,melo:.15,afro:.05,deep:.05}},
   scene:{outdoor:false, pal:["#ff9a3c","#ff3d9a","#2ad1ff"], lasers:true, smoke:.45, co2:true, strobe:true, truss:true, depth:30, confetti:true}},
- {id:"ibiza_ushuaia", mark:"USHU", name:"Ushuaïa", city:"Ibiza", kind:"festival", ibiza:true, cap:3500, fee:9000, rep:1000, phones:true, drink:18, agent:true,
-  vibe:"Open-air beach club on Playa d’en Bossa. Pool, sunset, then a big commercial and house crowd that dances until the lights go up.",
-  story:"Sunset on the beach. Hold a crowd that came to watch the sun go down, then keep them for the drop.",
-  rig:"Open-air stage, pool, LED towers", fx:"Confetti, CO2", crowd:{energy:.85, patience:.5, dropLove:.85, monoTol:.35, ears:.3, g:{tech:.3,melo:.25,afro:.15,bass:.15,techno:.1,mini:.05}},
-  scene:{outdoor:true, time:"sunset", pal:["#ff7a00","#ff2e9a","#ffe14d"], co2:true, confetti:true, depth:26}},
- {id:"ibiza_hi", mark:"HÏ", name:"Hï Ibiza", city:"Ibiza", kind:"club", ibiza:true, cap:3000, fee:12000, rep:1150, phones:true, drink:18, agent:true,
-  vibe:"Playa d’en Bossa. DJ Mag’s best club in the world from 2022 to 2025, a huge room with a house-first crowd and a production that fills the sky.",
-  story:"Hï wants a house set that sells the whole island. One shot to make the room look up.",
-  rig:"Mega LED wall, aerial rig", fx:"Lasers, CO2, strobes", crowd:{energy:.85, patience:.5, dropLove:.8, monoTol:.4, ears:.5, g:{tech:.35,deep:.2,melo:.15,mini:.15,afro:.1,techno:.05}},
-  scene:{outdoor:false, pal:["#ffffff","#ff2e63","#2ad1ff"], lasers:true, co2:true, strobe:true, truss:true, depth:28}},
- {id:"ibiza_pacha", mark:"PCHA", name:"Pacha Ibiza", city:"Ibiza", kind:"club", ibiza:true, cap:2500, fee:9000, rep:1000, phones:true, drink:18, agent:true,
-  vibe:"Ibiza Town, the room that redefined open-air clubbing on the island. Old-school glamour and a house crowd that dances like it’s always been 1990.",
-  story:"Pacha is where the island’s old guard still stands. Win them over and the rest of the island listens.",
-  rig:"Open terrace, lasers over the floor", fx:"Lasers, CO2", crowd:{energy:.8, patience:.6, dropLove:.6, monoTol:.5, ears:.45, g:{tech:.25,melo:.25,deep:.15,mini:.15,afro:.1,techno:.1}},
-  scene:{outdoor:true, time:"night", pal:["#ff3d6e","#ffd400","#ffffff"], lasers:true, co2:true, strobe:true, depth:24}},
- {id:"ibiza_musicon", mark:"MO", name:"Music On", city:"Ibiza", kind:"party", ibiza:true, host:"Pacha Ibiza", cap:2200, fee:11000, rep:980, phones:true, drink:12, agent:true,
-  vibe:"Marco Carola’s Friday party at Pacha. Techno and tech house, a crowd that came to work up a sweat with their hands in the air.",
-  story:"Carola’s Friday. He has played this room for years. Show him you can carry the floor without a warm-up.",
-  rig:"Pacha’s main rig, hard techno light", fx:"Strobes, CO2", crowd:{energy:.84, patience:.5, dropLove:.6, monoTol:.35, ears:.4, g:{techno:.35,tech:.35,mini:.1,deep:.1,melo:.1}},
-  scene:{outdoor:false, pal:["#ff6a00","#ffffff","#2ad1ff"], co2:true, strobe:true, truss:true, depth:24}},
- {id:"ibiza_chinois", mark:"CHIN", name:"Chinois Ibiza", city:"Ibiza", kind:"club", ibiza:true, cap:700, fee:6500, rep:950, phones:true, drink:22,
-  vibe:"Marina Botafoch, under the Ibiza Gran Hotel. Designed by the team behind London’s Park Chinois. Intimate, wraparound LED, and a crowd that dresses up for deep and groovy house.",
-  story:"Chinois books a DJ for a whole season. Earn the room with groove, then get asked back.",
-  rig:"Wraparound LED visuals, big subs", fx:"Haze", crowd:{energy:.75, patience:.7, dropLove:.4, monoTol:.6, ears:.6, g:{deep:.25,afro:.25,tech:.2,mini:.15,melo:.1,techno:.05}},
-  scene:{outdoor:false, pal:["#d4af37","#c40d2e","#ffffff"], smoke:.45, bulbs:true, depth:14}},
- {id:"ibiza_dc10", mark:"DC10", name:"DC-10", city:"Ibiza", kind:"club", ibiza:true, cap:1200, fee:10000, rep:1100, phones:false, drink:8, agent:true,
-  vibe:"A converted finca beside the airport runway near Salines. Raw, industrial and underground, for people who put the music first.",
-  story:"DC-10 is the room the industry comes to judge. No phones, no hiding. Play what you actually believe in.",
-  rig:"Raw industrial hangar, minimal light", fx:"Haze, strobes", crowd:{energy:.82, patience:.85, dropLove:.35, monoTol:.85, ears:.9, g:{techno:.35,tech:.3,mini:.2,deep:.1,melo:.05}},
-  scene:{outdoor:false, pal:["#ffffff","#8a8f99","#ff2a2a"], smoke:.7, strobe:true, truss:true, depth:24}},
- {id:"ibiza_circoloco", mark:"CLCO", name:"Circoloco", city:"Ibiza", kind:"party", ibiza:true, host:"DC-10", cap:1200, fee:7000, rep:880, phones:false, drink:8,
-  vibe:"DC-10’s Monday party. Dark red light, no phones, and a crowd that has been coming back for years.",
-  story:"Circoloco Mondays. Regulars notice when a new DJ is trying too hard. Be yourself and they’ll keep dancing.",
-  rig:"Dark red wash, low haze", fx:"Haze", crowd:{energy:.8, patience:.75, dropLove:.4, monoTol:.7, ears:.7, g:{tech:.3,techno:.3,mini:.2,deep:.2}},
-  scene:{outdoor:false, pal:["#b3001b","#ff2a2a","#ffffff"], smoke:.8, depth:18}},
- {id:"ibiza_solidgrooves", mark:"SG", name:"Solid Grooves", city:"Ibiza", kind:"party", ibiza:true, cap:1000, fee:6500, rep:850, phones:false, drink:10,
-  vibe:"Michael Bibi’s party series. Motel and casino vibes, deep grooves and house, and a crowd that came to dance rather than film.",
-  story:"Michael Bibi’s own party. Groove is the whole point here. He’ll know within two tracks if you have it.",
-  rig:"Motel neon, warm wash", fx:"Haze", crowd:{energy:.72, patience:.8, dropLove:.3, monoTol:.7, ears:.6, g:{deep:.3,mini:.25,tech:.2,afro:.15,melo:.1}},
-  scene:{outdoor:false, pal:["#f4c542","#c96f3a","#ffffff"], smoke:.5, bulbs:true, depth:12}},
- {id:"ibiza_amnesia", mark:"AMN", name:"Amnesia", city:"Ibiza", kind:"club", ibiza:true, cap:2200, fee:9500, rep:950, phones:true, drink:16, agent:true,
-  vibe:"San Rafael, the island’s long-running institution, marking its 50th anniversary in 2026. Techno-led with disco nights, a big floor and a crowd that has been coming for decades.",
-  story:"Amnesia’s 50th year. The room remembers every great set. Make this one something they tell people about.",
-  rig:"Open terraces, LED walls", fx:"Lasers, haze", crowd:{energy:.8, patience:.6, dropLove:.6, monoTol:.5, ears:.55, g:{techno:.35,tech:.25,melo:.15,mini:.1,deep:.1,afro:.05}},
-  scene:{outdoor:false, pal:["#ff3df2","#2ad1ff","#ffffff"], lasers:true, smoke:.55, strobe:true, depth:22}},
- {id:"ibiza_unvrs", mark:"UNVRS", name:"UNVRS", city:"Ibiza", kind:"club", ibiza:true, cap:4000, fee:15000, rep:1250, phones:true, drink:20, agent:true,
-  vibe:"San Rafael, the former Privilege reborn as a hyperclub. Tech-forward design, 3D visuals, and DJ Mag’s number one club in 2026.",
-  story:"The hyperclub. The whole island is watching. This is the set that decides whether you’re Ibiza-ready.",
-  rig:"3D visuals, immersive LED", fx:"Lasers, CO2, strobes", crowd:{energy:.86, patience:.5, dropLove:.75, monoTol:.45, ears:.5, g:{tech:.3,techno:.3,mini:.15,deep:.1,melo:.1,afro:.05}},
-  scene:{outdoor:false, pal:["#2ad1ff","#ffffff","#8a5cff"], lasers:true, co2:true, strobe:true, truss:true, depth:30}},
- {id:"ibiza_paradise", mark:"PRDS", name:"Paradise", city:"Ibiza", kind:"party", ibiza:true, host:"UNVRS", cap:4000, fee:9000, rep:1050, phones:true, drink:20,
-  vibe:"Jamie Jones’ Wednesday party at UNVRS. Starship Eden, a house and tech house journey with a strong British crowd and a love for Hot Creations.",
-  story:"Jamie Jones runs a family. Get in the family and you get asked back every Wednesday.",
-  rig:"Starship Eden: a full futuristic production", fx:"Lasers, CO2", crowd:{energy:.83, patience:.6, dropLove:.6, monoTol:.5, ears:.5, g:{tech:.35,deep:.2,melo:.15,mini:.15,afro:.1,techno:.05}},
-  scene:{outdoor:false, pal:["#7ad7ff","#ffb35c","#ffffff"], lasers:true, co2:true, truss:true, depth:26}},
- {id:"ibiza_528", mark:"528", name:"528 Ibiza", city:"Ibiza", kind:"club", ibiza:true, cap:1000, fee:6000, rep:820, phones:true, drink:14,
-  vibe:"A hidden gem in the hills, reborn as one of the island’s most immersive event spaces. Intimate, high energy, and a crowd happy to ride long sets.",
-  story:"528 is the room where island scenes start. Hold the hills and the word gets around.",
-  rig:"Hill space, immersive sound", fx:"Fog", crowd:{energy:.75, patience:.7, dropLove:.4, monoTol:.6, ears:.55, g:{deep:.25,afro:.2,tech:.2,mini:.2,melo:.15}},
-  scene:{outdoor:true, time:"sunset", pal:["#ff9a3c","#ff3d9a","#ffffff"], smoke:.4, trees:true, depth:16}},
- {id:"ibiza_rocks", mark:"IBR", name:"Ibiza Rocks", city:"Ibiza", kind:"festival", ibiza:true, cap:2000, fee:7000, rep:900, phones:true, drink:16,
-  vibe:"Ibiza Rocks Hotel in San Antonio. The pool party format that started the island’s live-music trend, big bass and big stars all afternoon.",
-  story:"Pool party, all day. Ibiza Rocks wants a DJ who can read a crowd that just got out of the water.",
-  rig:"Pool stage, live-band rig", fx:"Confetti, CO2, bubbles", crowd:{energy:.8, patience:.55, dropLove:.7, monoTol:.35, ears:.3, g:{bass:.25,melo:.25,tech:.2,afro:.15,mini:.1,deep:.05}},
-  scene:{outdoor:true, time:"day", pal:["#c6ff3d","#ffe14d","#ff2e9a"], confetti:true, trees:true, depth:18}},
 ];
 const CITIES = ["All", ...new Set(VENUES.map(v=>v.city))];
 
@@ -7671,7 +7549,7 @@ const DEFAULT = () => ({ alias:"", xp:0, cash:300, rep:0, followers:120, identit
   gear:[], crew:[], played:{}, invites:[], b2bDone:[], history:[], skill:{sync:null, phrase:null, blends:null, sets:0}, mode:"career" });
 let C = DEFAULT();
 let dbRef = null;
-const LS = "he-rise-career-v3";
+const LS = "he-rise-career-v2";
 function lvlOf(xp){ return Math.min(10, Math.floor(Math.sqrt(xp/120))+1); }
 function xpFor(l){ return (l-1)*(l-1)*120; }
 async function loadCareer(){
@@ -7683,7 +7561,7 @@ async function loadCareer(){
     const db = await window.claude?.use?.("db"); const user = db && await window.claude.use("user");
     if(!db || !user) return;
     const id = await user.id(); if(!id) return;
-    dbRef = db.doc("data/users/"+id+"/career-v3");
+    dbRef = db.doc("data/users/"+id+"/career");
     const snap = await Promise.race([dbRef.get(), new Promise((_,r)=>setTimeout(()=>r("t"),10000))]);
     if(snap.exists){ const d = snap.data(); if((d.xp||0) >= (C.xp||0)){ C = Object.assign(DEFAULT(), JSON.parse(JSON.stringify(d))); ensureLife(); C.mode=C.mode||"career"; renderHome(); } }
   }catch(e){}
@@ -7702,14 +7580,8 @@ const pct = v => v==null? "–" : Math.round(v*100)+"%";
 function gearEff(k){ return GEAR.filter(g=>has("gear",g.id)).reduce((a,g)=>a+(g.eff[k]||0),0); }
 function venueStrict(v){ return clamp(Math.sqrt(Math.max(0,v.rep||0)/2500)); }
 function strictLabel(v){ const d=venueStrict(v); return d<.2? "Easygoing. A solid groove gets a good grade" : d<.45? "Fair. The groove carries it, sloppy mixing shows" : d<.7? "Tough. Clean blends and a real journey" : "World class. Only great sets grade well"; }
-
-function venueMark(v){
-  const ab=(v.mark||v.name.replace(/[^A-Za-z0-9]/g,"")).slice(0,5).toUpperCase(), c=v.scene.pal[0];
-  return `<svg class="vmark" viewBox="0 0 160 48" role="img" aria-label="${esc(v.name)} mark"><rect x="1" y="1" width="158" height="46" rx="6" fill="#000" stroke="${c}" stroke-width="2"/><text x="80" y="31" text-anchor="middle" font-family="Courier New,Courier,monospace" font-size="20" letter-spacing="5" fill="${c}">${esc(ab)}</text></svg>`;
-}
 function locked(v){
   if(C.mode==="practice") return "";
-  if(v.ibiza && (story().chapter||1)<3) return "Unlocks in Chapter 3: Ibiza";
   if(C.rep < v.rep) return "Needs "+v.rep+" rep";
   if(v.agent && !has("crew","agent")) return "Needs a booking agent";
   return lifeLock(v);
@@ -7756,7 +7628,7 @@ function renderHome(){
   $("bookCount").textContent = `${VENUES.filter(v=>!locked(v)).length} of ${VENUES.length} venues open to you`;
   $("gigs").innerHTML = list.map(v=>{ const lk = locked(v); const p=v.scene.pal; const played=C.played[v.id];
     return `<button class="gig ${lk?"locked":""}" data-venue="${v.id}" style="--vc:${v.scene.pal[0]}" ${lk?'aria-disabled="true"':""}>
-      <div class="sw" style="background:linear-gradient(120deg,${p[0]},${p[1]} 60%,${p[2]})">${venueMark(v)}<span>${v.name}</span></div>
+      <div class="sw" style="background:linear-gradient(120deg,${p[0]},${p[1]} 60%,${p[2]})"><span>${v.name}</span></div>
       <div class="bd"><div class="meta">${v.city} · ${KINDS[v.kind]} · ~${v.cap.toLocaleString()} cap</div>
       <div>${v.phones?"":'<span class="tag np">No phones</span>'}<span class="tag">${topGenres(v)}</span></div>
       ${C.mode!=="practice"&&activeContract(v.id)?'<span class="tag res">Resident</span>':""}
@@ -7799,12 +7671,8 @@ document.addEventListener("click", e=>{
   else if(t.dataset.seek){ const au=$("replay"); if(au){ au.currentTime=Math.max(0,+t.dataset.seek-6); au.play().catch(()=>{}); } }
   else if(t.dataset.vote){ castVote(+t.dataset.vote); }
 });
-function fitHome(){ const h=$("home"), t=document.querySelector(".top"), w=document.querySelector(".wrap"); if(!h||!t||!w) return; const top=t.getBoundingClientRect().bottom, pb=parseFloat(getComputedStyle(w).paddingBottom)||0; h.style.height=Math.max(420, innerHeight-top-pb-6)+"px"; const over=document.documentElement.scrollHeight-innerHeight; if(over>0) h.style.height=(parseFloat(h.style.height)-over)+"px"; }
-addEventListener("resize", ()=>{ if(!$("home").classList.contains("hidden")) fitHome(); });
-addEventListener("load", fitHome);
-document.querySelector("#home .menu")?.addEventListener("keydown", e=>{ const bs=[...e.currentTarget.querySelectorAll("button")], i=bs.indexOf(document.activeElement); const step={ArrowRight:1,ArrowLeft:-1,ArrowDown:3,ArrowUp:-3}[e.key]; if(i<0||step==null) return; e.preventDefault(); bs[(i+step+bs.length)%bs.length].focus(); });
-function show(id){ if(id!=="live" && !camRecording()) camOff(); ["home","live","results","shop","school","more","career","profile"].forEach(s=>$(s).classList.toggle("hidden", s!==id));
-  if(id==="live") MUSIC.stop(.3); else if(MUSIC.ctx && C.music!==false && !C.reelSound) MUSIC.start(); if(id==="home"){ renderHome(); renderReel(); } else stopReel(); if(id==="career"||id==="profile") renderHome(); fitHome();
+function show(id){ if(id!=="live" && !camRecording()) camOff(); ["home","live","results","shop","school"].forEach(s=>$(s).classList.toggle("hidden", s!==id));
+  if(id==="live") MUSIC.stop(.3); else if(MUSIC.ctx && C.music!==false && !C.reelSound) MUSIC.start(); if(id==="home"){ renderHome(); renderReel(); } else stopReel();
   if(id==="shop") renderShop(); if(id==="school") renderSchool(); window.scrollTo(0,0); }
 $("openShop").onclick = ()=>show("shop");
 
@@ -7829,7 +7697,6 @@ function openSetup(v, legend){
       <button class="btn ghost small" id="closeSheet">Close</button></div>
     ${legend?`<p style="margin:8px 0 0"><b>B2B with ${legend.name}.</b> ${legend.style}. You trade turns. When the decks come back to you, pick up the energy where they left it.</p>`:""}
     <p class="vibe">${v.vibe}</p>
-    ${v.story? `<p class="newsline"><b>Ibiza story:</b> ${esc(v.story)}</p>` : ""}
     ${C.mode==="practice"? '<p class="newsline">Practice mode: honest feedback, nothing at stake.</p>' : C.mode==="real"? '<p class="newsline">Real mode: lose the floor for too long or train-wreck three times and you’re pulled off.</p>' : ""}
     ${C.mode!=="practice" && exclusiveConflict(v)? `<p class="err">Playing here breaks your exclusive residency at ${VENUES.find(x=>x.id===exclusiveConflict(v).venue).name}. Expect a fine and to lose that contract.</p>` : ""}
     <div class="specs">
@@ -8536,7 +8403,7 @@ async function endSet(){
   const deadPen = Math.min(.4, J.deadAir/n*4), clipPen = S.mic? 0 : Math.min(.2, J.clipHops*J.hopS/n*2);
   // measured parts
   let mixing = null;
-  if(trs.length){ const s = syncInBlends ?? syncAll ?? .75; mixing = clamp(.6 + .4*(s*.3 + blendQ*.7)); }   // an imperfect blend still earns most of its credit   // does the blend sound smooth, more than is it grid-perfect
+  if(trs.length){ const s = syncInBlends ?? syncAll ?? .75; mixing = clamp(s*.3 + blendQ*.7); }   // does the blend sound smooth, more than is it grid-perfect
   const signal = clamp(1 - deadPen*2.5 - clipPen*2.5);
   const roomS = clamp(su.fit/n);
   const fitS = clamp(su.gfit/n*.85 + gearEff("fit"));
@@ -8553,23 +8420,9 @@ async function endSet(){
   const flowS=clamp((su.hype/n)*.35 + (su.peak||0)*.3 + roomS*.25 + dance*.1 - Math.min(.3,wrecks*.06) - deadPen);
   const eA=S.eAll||[]; let cliff=0; for(let i=8;i<eA.length;i++){ const a=(eA[i]+eA[i-1]+eA[i-2])/3, b=(eA[i-6]+eA[i-7]+eA[i-8])/3; cliff+=Math.max(0, b-a-.22); }
   const clashN=trs.filter(t=>t.bassClash).length, cliffPen=Math.min(.25, cliff/Math.max(30,eA.length)*6);
-  const contS=clamp(1 - deadPen*2 - Math.min(.3,wrecks*.08) - Math.min(.1,clashN*.015) - cliffPen);
+  const contS=clamp(1 - deadPen*2 - Math.min(.3,wrecks*.08) - Math.min(.2,clashN*.04) - cliffPen);
   parts.push(["Continuity", contS, .16, "meas", "The set keeps flowing: no gaps, no bass clashes, no sudden cliffs in energy"]);
-  // harmonic flow: keys that agree, or move a step at a time. A rougher key change is noted, not punished hard
-  const keyTr = trs.filter(t=>t.keyOld && t.keyNew);
-  if(keyTr.length>=2){ const kc=keyTr.filter(t=>t.keyClash).length/keyTr.length; parts.push(["Harmonic flow", clamp(.5 + .5*(1-kc)), .12, "meas", "Keys that agree or move a step at a time, so the melodies sit together"]); }
-  // control of the room: you pick the path. Building, peaking, releasing or holding a level on purpose all count.
-  // A set that only ever drops bangers is not punished hard: it just earns less credit for control.
-  const BL=15, blk=[]; for(let i=0;i+BL<=eA.length;i+=BL){ let s=0; for(let j=i;j<i+BL;j++) s+=eA[j]; blk.push(s/BL); }
-  let controlS=.5;
-  if(blk.length>=3){
-    let moves=0, wall=0, hold=0; const pairs=blk.length-1;
-    for(let i=1;i<blk.length;i++){ const d=blk[i]-blk[i-1]; if(Math.abs(d)>=.1) moves++; if(Math.abs(d)<.05){ if(blk[i]>.78 && blk[i-1]>.78) wall++; else hold++; } }
-    const shape = clamp(moves/Math.max(2, blk.length*.45));
-    controlS = clamp(.35 + .45*shape + .2*(hold/pairs));
-  }
-  parts.push(["Control of the room", controlS, .22, "meas", "You pick the path: building, peaking, releasing or holding a level on purpose. Banger-only sets still score, with less control"]);
-  parts.push(["The feel of the set", flowS, .32, "meas", "The groove and the journey: the build, the peaks, how the room felt start to finish"]);
+  parts.push(["The feel of the set", flowS, .28, "meas", "The groove and the journey: the build, the peaks, how the room felt start to finish"]);
   parts.push(["Reading the room", roomS, .20, "meas", "Your real energy curve vs what this venue wants at each point"]);
   parts.push(["Groove for this room", fitS, .14, "est", "Your groove read from tempo and tone, against what this crowd moves to"]);
   parts.push(["Dance floor", dance, .14, "sim", "Share of the room dancing, driven by your groove and energy"]);
@@ -8587,9 +8440,9 @@ async function endSet(){
     score=Math.min(100, score+4);
   } else {
     // club standard: fair in small rooms, tougher as the rooms get bigger. Groove and feel carry it.
-    score=Math.round(100*Math.pow(clamp(score/100), .8+.2*dV));
-    score-=Math.round(wrecks*(1.5+2*dV)); score-=Math.round(Math.min(4+6*dV,(J.deadAir||0)*(1+1.5*dV)));
-    score-=Math.round(clashN*(.2+.3*dV));
+    score=Math.round(100*Math.pow(clamp(score/100), .8+.45*dV));
+    score-=Math.round(wrecks*(2+4*dV)); score-=Math.round(Math.min(4+8*dV,(J.deadAir||0)*(1+3*dV)));
+    score-=Math.round(clashN*(.5+dV));
     if(n<300) score=Math.min(score,81);           // under 5 minutes tops out at a B
     if(wrecks>=2) score=Math.min(score, dV>.4? 69 : 78);
     score=Math.max(0,score);
@@ -9075,11 +8928,9 @@ document.addEventListener("click", e=>{
   if(t.dataset.reeldel!=null){ const it=reelList()[+t.dataset.reeldel]; C.reel=C.reel.filter(c=>c!==it); REEL.i=0; saveCareer(); openReelEditor(); return; }
   if(t.dataset.nav){ const n=t.dataset.nav;
     if(n==="school"){ show("school"); }
-    else if(n==="career"){ C.mode="career"; saveCareer(); show("career"); }
-    else if(n==="practice"){ C.mode="practice"; saveCareer(); show("career"); }
-    else if(n==="profile"){ show("profile"); }
+    else if(n==="career"){ C.mode="career"; saveCareer(); renderHome(); $("bookingsH").scrollIntoView({behavior:"smooth"}); }
+    else if(n==="practice"){ C.mode="practice"; saveCareer(); renderHome(); $("bookingsH").scrollIntoView({behavior:"smooth"}); }
     else if(n==="shop"){ show("shop"); }
-    else if(n==="more"){ show("more"); }
     else if(n==="reel"){ openReelEditor(); }
     else if(n==="transfer"){ openTransfer(); }
     else if(n==="avatar"){ AVB.target=null; openAvatar(); }
@@ -9162,7 +9013,8 @@ function crowdSVG(r, y, n, col, w, armsUp){
 function slideArt(sl, i){
   const [bg,mid,hi]=LOAD_PAL[sl.k], r=rnd(97+i*131), W=1600, H=900; let a="";
   const sky=`<defs><linearGradient id="g${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${bg}"/><stop offset=".62" stop-color="${mid}" stop-opacity=".55"/><stop offset="1" stop-color="${bg}"/></linearGradient>
-    <radialGradient id="r${i}" cx=".5" cy=".38" r=".6"><stop offset="0" stop-color="${hi}" stop-opacity=".55"/><stop offset="1" stop-color="${hi}" stop-opacity="0"/></radialGradient></defs>
+    <radialGradient id="r${i}" cx=".5" cy=".38" r=".6"><stop offset="0" stop-color="${hi}" stop-opacity=".55"/><stop offset="1" stop-color="${hi}" stop-opacity="0"/></radialGradient>
+    <filter id="gr${i}"><feTurbulence baseFrequency=".9" numOctaves="2" seed="${i}"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .09 0"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs>
     <rect width="${W}" height="${H}" fill="${bg}"/><rect width="${W}" height="${H}" fill="url(#g${i})"/><rect width="${W}" height="${H}" fill="url(#r${i})"/>`;
   const ink="#050507";
   if(sl.k==="warehouse"){
@@ -9194,13 +9046,13 @@ function slideArt(sl, i){
     const deck=(x)=>`<g transform="translate(${x} 260)"><rect width="460" height="520" rx="26" fill="#121318"/><circle cx="230" cy="300" r="170" fill="#08090b" stroke="#2b2d33" stroke-width="8"/><circle cx="230" cy="300" r="40" fill="${mid}"/><rect x="40" y="40" width="380" height="80" rx="8" fill="#050608"/><path d="M60 80 ${Array.from({length:36},(_,k)=>`L${60+k*10} ${80+(r()-.5)*60}`).join(" ")}" stroke="${hi}" stroke-width="3" fill="none"/></g>`;
     a+=deck(170)+deck(970)+`<rect x="665" y="240" width="270" height="560" rx="20" fill="#16171c"/>${[0,1,2,3].map(k=>`<rect x="${700+k*58}" y="560" width="20" height="180" rx="8" fill="#050608"/><rect x="${694+k*58}" y="${600+r()*80}" width="32" height="22" rx="4" fill="${k===1?mid:hi}"/>`).join("")}`;
   }
-  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">${sky}${a}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">${sky}${a}<rect width="${W}" height="${H}" filter="url(#gr${i})"/></svg>`;
 }
 const LOADS={on:false};
 function runLoading(total=30000){
   const el=document.createElement("div"); el.id="loadScr"; el.setAttribute("role","dialog"); el.setAttribute("aria-label","Loading");
   const order=LOAD_SLIDES.map((s,i)=>i); const per=total/order.length;
-  el.innerHTML=`<div class="ls-art" id="lsArt"></div><div class="ls-grain"></div><div class="ls-shade"></div>
+  el.innerHTML=`<div class="ls-art" id="lsArt"></div><div class="ls-shade"></div>
     <div class="ls-top"><span class="ls-brand">The Residency</span><span class="ls-x">×</span><span class="ls-brand2">DJ Don Crispy</span></div>
     <div class="ls-card"><div class="ls-place" id="lsPlace"></div><h2 class="ls-title" id="lsTitle"></h2><p class="ls-text" id="lsText"></p></div>
     <div class="ls-bot"><div class="ls-hint" id="lsHint">Tap anywhere for sound</div><div class="ls-bar"><i id="lsFill"></i></div><div class="ls-row"><span>LOADING</span><button id="lsSkip" class="ls-skip" hidden>Skip ›</button></div></div>`;
@@ -9358,7 +9210,7 @@ const MAPCITIES={ "Palm Desert":[33.72,-116.37], "Los Angeles":[34.05,-118.24], 
   "London":[51.5,-.13], "Amsterdam":[52.37,4.9], "Barcelona":[41.39,2.17], "Belgrade":[44.79,20.45], "Rome":[41.9,12.5], "Ibiza":[38.98,1.43] };
 const STARTS=["Palm Desert","Los Angeles","New York","Tulum","London","Amsterdam","Barcelona","Belgrade","Rome"];
 const STYLES={ "Spanish house":"tech", "Dutch house":"mini", "British house":"tech", "Italian tech house":"tech", "Minimal / rominimal":"mini", "Afro house":"afro", "Chicago & NY house":"deep", "Melodic house":"melo", "Techno":"techno" };
-const CHAPTERS=[{n:1, title:"Your city", goal:"Build a name at home: 5 sets, 800 rep"}, {n:2, title:"Miami", goal:"Get noticed where the island scouts: 1,700 rep"}, {n:3, title:"Ibiza", goal:"Earn a residency and the respect to keep it"}];
+const CHAPTERS=[{n:1, title:"Your city", goal:"Build a name at home: 5 sets, 600 rep"}, {n:2, title:"Miami", goal:"Get noticed where the island scouts: 1,300 rep"}, {n:3, title:"Ibiza", goal:"Earn a residency and the respect to keep it"}];
 function story(){ C.story2=C.story2||{chapter:1}; return C.story2; }
 function proj(lat,lon){ const x=(lon+125)/155*1000, y=(62-lat)/48*560; return [x,y]; }
 function mapSVG(highlight){
@@ -9396,8 +9248,8 @@ function openStory(){
 }
 function chapterProgress(){ const s=story(), ch=s.chapter||1; if(ch===1) return Math.min(1, Math.min(C.history.length/5,1)*.3 + Math.min(C.rep/600,1)*.7); if(ch===2) return Math.min(1,C.rep/1300);
   const res=(C.contracts||[]).some(c=>c.status==="active" && VENUES.find(v=>v.id===c.venue)?.city==="Ibiza"); return Math.min(1,(res?.5:0)+Math.min(L().respect/80,1)*.5); }
-function checkChapter(){ const s=story(); if(!s.start) return; if((s.chapter||1)===1 && C.history.length>=5 && C.rep>=800){ s.chapter=2; saveCareer(); setTimeout(()=>cutscene(2),600); }
-  else if(s.chapter===2 && C.rep>=1700){ s.chapter=3; saveCareer(); setTimeout(()=>cutscene(3),600); }
+function checkChapter(){ const s=story(); if(!s.start) return; if((s.chapter||1)===1 && C.history.length>=5 && C.rep>=600){ s.chapter=2; saveCareer(); setTimeout(()=>cutscene(2),600); }
+  else if(s.chapter===2 && C.rep>=1300){ s.chapter=3; saveCareer(); setTimeout(()=>cutscene(3),600); }
   else if(s.chapter===3 && chapterProgress()>=1 && !s.legend){ s.legend=true; saveCareer(); setTimeout(()=>cutscene(4),600); } }
 function cutscene(n){
   const s=story(); const T={1:[`CHAPTER 1`, s.start, `It starts at home. Small rooms, real people. ${RONY.name}: "Nobody's watching yet. Good. Get your reps in."`],
@@ -9905,7 +9757,6 @@ $("reelSnd").onclick=e=>{ e.stopPropagation(); C.reelSound=!C.reelSound; saveCar
   if(C.reelSound){ MUSIC.stop(.3); if(f){ try{ f.contentWindow.postMessage(JSON.stringify({event:"command",func:"unMute",args:[]}),"*"); f.contentWindow.postMessage(JSON.stringify({event:"command",func:"setVolume",args:[90]}),"*"); }catch(err){} } else renderReel(); }
   else { if(f){ try{ f.contentWindow.postMessage(JSON.stringify({event:"command",func:"mute",args:[]}),"*"); }catch(err){} } if(C.music!==false) MUSIC.start(); } };
 const BGROT={i:0};
-
 function rotateBg(){ const el=$("bgRot"); if(!el || document.hidden) return; const k=BGROT.i++%LOAD_SLIDES.length, sl=LOAD_SLIDES[k];
   const lay=document.createElement("div"); lay.className="bl"; lay.innerHTML=slideArt(sl,k); el.append(lay); requestAnimationFrame(()=>lay.classList.add("in"));
   [...el.children].slice(0,-2).forEach(n=>n.remove()); const c=$("bgCap"); if(c) c.textContent=sl.place+" · "+sl.title; }
