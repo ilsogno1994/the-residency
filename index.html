@@ -6094,8 +6094,8 @@ function peopleGeos(){
   P.head=new THREE.SphereGeometry(.102,14,12); P.head.scale(1,1.14,1.02);
   P.cap=new THREE.SphereGeometry(.118,14,10,0,Math.PI*2,0,Math.PI*.6); P.cap.translate(0,.012,-.008);
   P.long=new THREE.BoxGeometry(.21,.34,.07); P.long.translate(0,-.12,-.075);
-  P.armF=new THREE.CylinderGeometry(.036,.03,.6,8); P.armF.translate(0,-.3,0);
-  P.armM=new THREE.CylinderGeometry(.052,.042,.63,8); P.armM.translate(0,-.315,0);
+  P.armF=new THREE.CylinderGeometry(.038,.031,.31,8); P.armF.translate(0,-.155,0); P.foreF=new THREE.CylinderGeometry(.031,.025,.29,8); P.foreF.translate(0,-.145,0);
+  P.armM=new THREE.CylinderGeometry(.055,.045,.32,8); P.armM.translate(0,-.16,0); P.foreM=new THREE.CylinderGeometry(.044,.032,.31,8); P.foreM.translate(0,-.155,0);
   P.legF=new THREE.CylinderGeometry(.06,.04,.92,8); P.legF.translate(0,-.46,0);
   P.legM=new THREE.CylinderGeometry(.078,.062,.9,8); P.legM.translate(0,-.45,0);
   P.neck=new THREE.CylinderGeometry(.042,.05,.13,10);
@@ -6133,6 +6133,7 @@ function buildCrowd(v,scene,maxW,D){
     head:im(P.head,skinMat(),n), cap:im(P.cap,lam(),n), phone:im(R3.G.phone,new THREE.MeshBasicMaterial({color:0xe6f0ff}),n),
     neck:im(P.neck,skinMat(),n), hand:im(P.hand,skinMat(),n*2), shoe:im(P.shoe,glam(),n*2), bun:im(P.bun,lam(),n),
     bust:im(P.bust,glam(),nf), stix:im(P.stix,new THREE.MeshBasicMaterial({color:0xff6fbf}),n), puff:im(P.puff,new THREE.MeshBasicMaterial({color:0xff9ad5, transparent:true, opacity:.6, depthWrite:false}),n) };
+  C3fore: { R3.C.foreF=im(P.foreF,skinMat(),nf*2); R3.C.foreM=im(P.foreM,skinMat(),nm*2); }
   R3.kidsRoom = v.id==="school";
   const dark=["berghain","blindtiger","fabric","stereo","sound","caposile"].includes(v.id), male=outfitColors(v), c=new THREE.Color(), C3=R3.C;
   ppl.forEach((p,i)=>{
@@ -6144,9 +6145,10 @@ function buildCrowd(v,scene,maxW,D){
       C3.torsoF.setColorAt(g,c.set(dress)); C3.bust.setColorAt(g,c.set(dress)); C3.skirt.setColorAt(g,c.set(p.dress? dress : pick(["#0b0b0d","#1f2430","#e8e2d6","#c0c4cc"])));
       C3.longH.setColorAt(g,c.set(hair)); p.longHair=!p.bun && Math.random()<.9;
       C3.armF.setColorAt(g*2,c.set(skin)); C3.armF.setColorAt(g*2+1,c.set(skin));
+      C3.foreF.setColorAt(g*2,c.set(skin)); C3.foreF.setColorAt(g*2+1,c.set(skin));
       const leg=Math.random()<.25? "#0b0b0d" : skin; C3.legF.setColorAt(g*2,c.set(leg)); C3.legF.setColorAt(g*2+1,c.set(leg));
     } else { const g=p.gi, shirt=pick(male), sleeve=Math.random()<.4? shirt : skin, legc=pick(LEGC);
-      C3.torsoM.setColorAt(g,c.set(shirt)); C3.armM.setColorAt(g*2,c.set(sleeve)); C3.armM.setColorAt(g*2+1,c.set(sleeve));
+      C3.foreM.setColorAt(g*2,c.set(skin)); C3.foreM.setColorAt(g*2+1,c.set(skin)); C3.torsoM.setColorAt(g,c.set(shirt)); C3.armM.setColorAt(g*2,c.set(sleeve)); C3.armM.setColorAt(g*2+1,c.set(sleeve));
       C3.legM.setColorAt(g*2,c.set(legc)); C3.legM.setColorAt(g*2+1,c.set(legc)); }
   });
   Object.values(C3).forEach(m=>{ if(m.instanceColor) m.instanceColor.needsUpdate=true; });
@@ -6170,6 +6172,12 @@ function posePerson2(x,y,z,yaw,scale,q,fem){
   const ll=fem? -.93 : -.91; a.makeTranslation(0,ll,0); r.makeRotationX(-q.leg); o.shoeL.copy(o.legL).multiply(a).multiply(r); M3.tmpR=M3.tmpR||new THREE.Matrix4(); M3.tmpR.makeRotationX(q.leg); o.shoeR.copy(o.legR).multiply(a).multiply(M3.tmpR);
   return o;
 }
+const EL={};
+function elbow(arm,rz,rx,fem){ if(!EL.fore) Object.assign(EL,{fore:new THREE.Matrix4(),hand:new THREE.Matrix4(),t:new THREE.Matrix4(),r:new THREE.Matrix4()});
+  const up=fem?.31:.32, low=fem?.29:.31, raised=Math.abs(rz)>1.4;
+  EL.fore.copy(arm).multiply(EL.t.makeTranslation(0,-up,0));
+  EL.fore.multiply(raised? EL.r.makeRotationZ(rz<0? -.55 : .55) : EL.r.makeRotationX(rx<-.25? -.95 : -.15));
+  EL.hand.copy(EL.fore).multiply(EL.t.makeTranslation(0,-low-.03,0)); }
 function poseCrowd(){
   if(!R3.C) return;
   const C3=R3.C, Z=M3.zero, shown=Math.min(R3.crowdCap||1e9, Math.round(R3.ppl.length*S.crowd)), bp0=S.J.beatPos, E=S.E, hype=S.hype;
@@ -6179,6 +6187,7 @@ function poseCrowd(){
     const hide = p.real || p.rank>=shown || (floorCam && Math.abs(p.x-cp.x)<1.3 && Math.abs(p.z-cp.z)<1.5);
     if(hide){ C3.head.setMatrixAt(i,Z); C3.cap.setMatrixAt(i,Z); C3.phone.setMatrixAt(i,Z); C3.neck.setMatrixAt(i,Z); C3.bun.setMatrixAt(i,Z);
       C3.hand.setMatrixAt(i*2,Z); C3.hand.setMatrixAt(i*2+1,Z); C3.shoe.setMatrixAt(i*2,Z); C3.shoe.setMatrixAt(i*2+1,Z); C3.stix.setMatrixAt(i,Z); C3.puff.setMatrixAt(i,Z);
+      (F?C3.foreF:C3.foreM).setMatrixAt(g*2,Z); (F?C3.foreF:C3.foreM).setMatrixAt(g*2+1,Z);
       if(F){ C3.torsoF.setMatrixAt(g,Z); C3.bust.setMatrixAt(g,Z); C3.skirt.setMatrixAt(g,Z); C3.longH.setMatrixAt(g,Z); C3.armF.setMatrixAt(g*2,Z); C3.armF.setMatrixAt(g*2+1,Z); C3.legF.setMatrixAt(g*2,Z); C3.legF.setMatrixAt(g*2+1,Z); }
       else { C3.torsoM.setMatrixAt(g,Z); C3.armM.setMatrixAt(g*2,Z); C3.armM.setMatrixAt(g*2+1,Z); C3.legM.setMatrixAt(g*2,Z); C3.legM.setMatrixAt(g*2+1,Z); }
       continue; }
@@ -6197,8 +6206,9 @@ function poseCrowd(){
       const bp=bp0+(wreck? p.ph*.4 : p.ph*.02), bounce=Math.abs(Math.sin(Math.PI*bp)), sw=Math.sin(Math.PI*bp*.5+p.ph);
       Q.sway=sw*(F?.1:.07)*a; Q.nod=-bounce*.18*a; Q.leg=Math.sin(Math.PI*bp)*.1*a; Q.tilt=F? sw*.12*a : 0;
       Q.hipSway=F? Math.sin(Math.PI*bp+p.ph)*.035*a : 0; Q.twist=F? Math.sin(Math.PI*bp*.5)*.25*a : sw*.08*a;
-      const up=handsUp && p.hand<hype;
-      if(up){ Q.rzL=-(2.7-.15*bounce); Q.rxL=-.2; Q.rzR=2.7-.15*bounce; Q.rxR=-.2; }
+      const up=handsUp && p.hand<hype*.7;
+      if(up && p.style===1){ Q.rzL=-.3; Q.rxL=-(.5+.5*bounce); Q.rzR=2.5-.35*bounce; Q.rxR=-.4; }
+      else if(up){ Q.rzL=-(2.45-.3*bounce-.3*p.hand); Q.rxL=-.35; Q.rzR=2.3+.3*sw; Q.rxR=-.35; }
       else if(F && p.style===0 && a>.3){ Q.rzL=-(1.6+.5*sw); Q.rxL=-.6; Q.rzR=1.6-.5*sw; Q.rxR=-.6; }
       else if(a>.3){ const k=Math.min(1,a*1.5); Q.rzL=-.3; Q.rxL=-(.4+.6*bounce)*k; Q.rzR=.3; Q.rxR=-(.4+.6*(1-bounce))*k; }
       else { Q.rzL=-.1; Q.rxL=-.08; Q.rzR=.1; Q.rxR=-.08; }
@@ -6212,11 +6222,13 @@ function poseCrowd(){
       if(k>.02){ MP.s.makeTranslation(0,-.035,.13); MP.x.copy(o.head).multiply(MP.s); MP.s.makeScale(k,k,k); MP.x.multiply(MP.s); C3.puff.setMatrixAt(i,MP.x); } else C3.puff.setMatrixAt(i,Z); }
     else { C3.stix.setMatrixAt(i,Z); C3.puff.setMatrixAt(i,Z); }
     C3.head.setMatrixAt(i,o.head); C3.cap.setMatrixAt(i,o.cap); C3.phone.setMatrixAt(i, snK<1? Z : o.phone); C3.neck.setMatrixAt(i,o.neck); C3.bun.setMatrixAt(i, p.bun? o.cap : Z);
-    C3.hand.setMatrixAt(i*2,o.handL); C3.hand.setMatrixAt(i*2+1,o.handR); C3.shoe.setMatrixAt(i*2,o.shoeL); C3.shoe.setMatrixAt(i*2+1,o.shoeR);
+    const armC=F?C3.armF:C3.armM, foreC=F?C3.foreF:C3.foreM;
+    [[o.armL,o.handL,Q.rzL,Q.rxL,0],[o.armR,o.handR,Q.rzR,Q.rxR,1]].forEach(([arm,hand,rz,rx,k])=>{ elbow(arm,rz,rx,F); armC.setMatrixAt(g*2+k,arm); foreC.setMatrixAt(g*2+k,EL.fore); C3.hand.setMatrixAt(i*2+k,EL.hand); });
+    C3.shoe.setMatrixAt(i*2,o.shoeL); C3.shoe.setMatrixAt(i*2+1,o.shoeR);
     if(F){ C3.torsoF.setMatrixAt(g,o.torso); C3.bust.setMatrixAt(g, R3.kidsRoom? Z : o.torso); C3.skirt.setMatrixAt(g, p.dress? o.skirt : (MP.s.makeScale(1,.45,1), MP.x.copy(o.skirt).multiply(MP.s)));
       C3.longH.setMatrixAt(g, p.longHair? o.longH : Z);
-      C3.armF.setMatrixAt(g*2,o.armL); C3.armF.setMatrixAt(g*2+1,o.armR); C3.legF.setMatrixAt(g*2,o.legL); C3.legF.setMatrixAt(g*2+1,o.legR); }
-    else { C3.torsoM.setMatrixAt(g,o.torso); C3.armM.setMatrixAt(g*2,o.armL); C3.armM.setMatrixAt(g*2+1,o.armR); C3.legM.setMatrixAt(g*2,o.legL); C3.legM.setMatrixAt(g*2+1,o.legR); }
+      C3.legF.setMatrixAt(g*2,o.legL); C3.legF.setMatrixAt(g*2+1,o.legR); }
+    else { C3.torsoM.setMatrixAt(g,o.torso); C3.legM.setMatrixAt(g*2,o.legL); C3.legM.setMatrixAt(g*2+1,o.legR); }
   }
   Object.values(C3).forEach(m=>m.instanceMatrix.needsUpdate=true);
 }
@@ -6834,7 +6846,7 @@ function lifePanelHTML(){
   const bar=(k,v,bad)=>`<div class="lb"><span>${k}</span><div class="tr"><div style="width:${Math.round(v)}%;background:${bad?(v>50?"var(--bad)":"var(--warn)"):"var(--gold-hi)"}"></div></div><b>${Math.round(v)}</b></div>`;
   const inf=C.influences.map(id=>INFL[id]).filter(Boolean);
   return `<div class="panel lifep"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="mute" style="font-size:13px">Week ${C.week} · Who you’re becoming</div><h2 style="font-size:28px;margin:2px 0 2px">${esc(arch)}</h2><div class="mute" style="font-size:14px">${esc(archSub)}</div></div>
-    <button class="btn ghost small" id="weekOff">Take a week off</button></div>
+    <button class="btn ghost small" id="weekOff">Rest today</button></div>
     <div class="lbars">${bar("Fame",fame()*100)}${bar("Respect",l.respect)}${bar("Discipline",l.discipline)}${bar("Health",l.health)}${bar("Police heat",l.heat,true)}${l.habit>5?bar("Habit",l.habit,true):""}</div>
     <div style="margin-top:10px;font-weight:700;font-size:14px">People around you</div>
     <div class="infl">${inf.length? inf.map(g=>`<span class="flag ${g.good?"ok":"bad"}" title="${esc(g.desc)}">${g.name}</span>`).join("") : '<span class="mute" style="font-size:13px">Nobody yet.</span>'}</div>
@@ -7526,11 +7538,11 @@ const LEGENDS = [
 ];
 
 const GEAR = [
- {id:"phones", name:"Pro headphones", cost:300, desc:"Cleaner cueing. Tiny boost to how blends land with the crowd.", eff:{trans:.15}},
- {id:"fx", name:"Remix FX unit", cost:1200, desc:"Bigger builds. Drops hit the crowd a little harder.", eff:{drop:.2}},
- {id:"mixer", name:"Club mixer", cost:2500, desc:"Better crowd forgiveness when you red-line.", eff:{health:.4}},
- {id:"crate", name:"Rare record crate", cost:3000, desc:"Deeper digging. Small venue-fit bonus everywhere.", eff:{fit:.08}},
- {id:"players", name:"Club media players", cost:6000, desc:"Crowd hype builds steadier between drops.", eff:{hype:.08}},
+ {id:"phones", name:"Pro headphones", cost:300, desc:"Cleaner cueing in style. +5% XP.", eff:{xp:.05}},
+ {id:"fx", name:"Remix FX unit", cost:1200, desc:"Bigger shows get clipped and shared. Popularity +5% faster.", eff:{pop:.05}},
+ {id:"mixer", name:"Club mixer", cost:2500, desc:"Your own mixer on the rider. +5% XP.", eff:{xp:.05}},
+ {id:"crate", name:"Rare record crate", cost:3000, desc:"Deeper digging. +5% XP.", eff:{xp:.05}},
+ {id:"players", name:"Club media players", cost:6000, desc:"Tour-ready players. Popularity +5% faster.", eff:{pop:.05}},
  {id:"monitors", name:"Studio monitors", cost:9000, desc:"Better edits. More press stars.", eff:{stars:.4}},
 ];
 const CREW = [
@@ -7538,7 +7550,7 @@ const CREW = [
  {id:"agent", name:"Booking agent", cost:4000, cut:.05, desc:"Unlocks international bookings. Takes 5%."},
  {id:"content", name:"Content creator", cost:3000, cut:.03, desc:"Clips your sets: followers ×1.6 where filming is allowed."},
  {id:"publicist", name:"Publicist", cost:6000, cut:.03, desc:"Better press. Rep gains +25%."},
- {id:"ld", name:"Lighting designer", cost:10000, cut:.04, desc:"Brings your own show. Crowd hype builds 12% faster."},
+ {id:"ld", name:"Lighting designer", cost:10000, cut:.04, desc:"Brings your own show. Popularity builds 15% faster."},
  {id:"tm", name:"Tour manager", cost:15000, cut:.04, desc:"Smoother travel. +20% rep at international gigs."},
 ];
 const TITLES = ["Bedroom selector","House party regular","Local opener","Resident in the making","Club resident","Touring DJ","International act","Festival headliner","Island regular","Global party icon"];
@@ -7550,7 +7562,7 @@ const DEFAULT = () => ({ alias:"", xp:0, cash:300, rep:0, followers:120, identit
 let C = DEFAULT();
 let dbRef = null;
 const LS = "he-rise-career-v2";
-function lvlOf(xp){ return Math.min(10, Math.floor(Math.sqrt(xp/120))+1); }
+function lvlOf(xp){ return Math.floor(Math.sqrt(xp/120))+1; }
 function xpFor(l){ return (l-1)*(l-1)*120; }
 async function loadCareer(){
   try{ const s = localStorage.getItem(LS); if(s) C = Object.assign(DEFAULT(), JSON.parse(s)); }catch(e){}
@@ -7602,7 +7614,7 @@ function fee(v){ let f=v.fee*(has("crew","manager")?1.3:1); const tot=Object.val
 function renderHome(){
   renderTop(); try{ renderProHome(); }catch(e){}
   $("alias").value = C.alias || "";
-  const l = lvlOf(C.xp); $("lvlNum").textContent = l; $("lvlTitle").textContent = TITLES[l-1];
+  const l = lvlOf(C.xp); $("lvlNum").textContent = l; $("lvlTitle").textContent = TITLES[Math.min(l,TITLES.length)-1];
   const a = xpFor(l), b = xpFor(l+1);
   $("lvlSub").textContent = l<10 ? `${Math.round(C.xp-a)} / ${b-a} XP to level ${l+1}` : "Max level";
   $("xpBar").style.width = (l<10 ? clamp((C.xp-a)/(b-a))*100 : 100)+"%";
@@ -7652,7 +7664,7 @@ document.addEventListener("click", e=>{
   const act=e.target.closest("[data-act]"); if(act){ crowdAction(act.dataset.act); return; }
   const t = e.target.closest("[data-city],[data-venue],[data-b2b],[data-go],[data-buy],[data-seek],[data-vote],[data-mode],[data-sign],[data-nego],[data-decline],[data-choice],[data-dlg],[data-rclip],[data-rclipdl],[data-libplay],[data-libdl],[data-libdel],[data-b2breq],#weekOff,#skipArr"); if(!t) return;
   if(t.id==="skipArr"){ skipArrival(); return; }
-  if(t.id==="weekOff"){ advanceWeek(1); lifeFx({health:6, discipline:1}); logStory("Took a week off."); const ev=rollEvent({venue:"home", venueId:"home", kind:"home", city:"Palm Desert", intl:false, score:0, ears:0, phones:false, filming:0, wrecks:0, legend:"", week:C.week}); if(ev && !["afterparty","raid","customs","villa","viralfail","viralwin","fan","mentor","permit"].includes(ev.id)) C.pendingEvent={id:ev.id, x:{venue:"home", city:"Palm Desert", kind:"home"}}; saveCareer(); renderHome(); window.scrollTo(0,0); return; }
+  if(t.id==="weekOff"){ if(C.restDay===today()){ toast2("You already rested today."); return; } C.restDay=today(); lifeFx({health:6, discipline:1}); logStory("Took a rest day."); const ev=rollEvent({venue:"home", venueId:"home", kind:"home", city:"Palm Desert", intl:false, score:0, ears:0, phones:false, filming:0, wrecks:0, legend:"", week:C.week}); if(ev && !["afterparty","raid","customs","villa","viralfail","viralwin","fan","mentor","permit"].includes(ev.id)) C.pendingEvent={id:ev.id, x:{venue:"home", city:"Palm Desert", kind:"home"}}; saveCareer(); renderHome(); window.scrollTo(0,0); return; }
   if(t.dataset.mode){ C.mode=t.dataset.mode; saveCareer(); renderHome(); return; }
   if(t.dataset.sign){ signOffer(t.dataset.sign); return; } if(t.dataset.nego){ negotiate(t.dataset.nego); return; } if(t.dataset.decline){ declineOffer(t.dataset.decline); return; }
   if(t.dataset.choice!=null){ resolveEvent(+t.dataset.choice); return; }
@@ -7680,7 +7692,7 @@ function renderShop(){
   renderTop();
   const card = (it,kind)=>{ const own=has(kind,it.id);
     return `<div class="item"><h3>${it.name}</h3><p>${it.desc}</p>${own?'<div class="owned">'+(kind==="crew"?"Hired":"Owned")+'</div>':`<button class="btn small" data-buy="${kind}:${it.id}" ${C.cash<it.cost?"disabled":""}>${kind==="crew"?"Hire":"Buy"} for ${money(it.cost)}</button>`}</div>`; };
-  $("gearGrid").innerHTML = `<p class="mute" style="grid-column:1/-1;margin:0 0 4px;font-size:14px">Gear and crew help with the crowd, money and reach. They never change your measured mixing scores; only your hands do.</p>`+GEAR.map(g=>card(g,"gear")).join("");
+  $("gearGrid").innerHTML = `<p class="mute" style="grid-column:1/-1;margin:0 0 4px;font-size:14px">Gear and crew help with the crowd, money and reach. They never change your scores; only your playing does.</p>`+GEAR.map(g=>card(g,"gear")).join("");
   $("crewGrid").innerHTML = CREW.map(c=>card(c,"crew")).join("");
 }
 function buy(key){ const [kind,id]=key.split(":"); const it=(kind==="gear"?GEAR:CREW).find(x=>x.id===id);
@@ -7791,7 +7803,10 @@ function testInput(){
   return askMic().then(async st=>{
     micStatus();
     try{ const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="audioinput");
-      const sel=$("dev"); if(sel){ const cur=setup.deviceId; sel.innerHTML='<option value="">Default input</option>'+devs.map(d=>`<option value="${esc(d.deviceId)}">${esc(d.label||"Audio input")}</option>`).join(""); sel.value=cur; } }catch(e){}
+      const sel=$("dev"); if(sel){ const cur=setup.deviceId; sel.innerHTML='<option value="">Default input</option>'+devs.map(d=>`<option value="${esc(d.deviceId)}">${esc(d.label||"Audio input")}</option>`).join(""); sel.value=cur;
+        // a plugged-in mixer or controller is judged from its own audio, which beats the mic
+        const gear=!cur && !setup.pickedInput && devs.find(d=>/djm|ddj|xdj|cdj|pioneer|alphatheta|traktor|serato|rane|numark|hercules|denon|allen ?& ?heath|xone|blackhole|scarlett|usb audio/i.test(d.label||""));
+        if(gear){ setup.deviceId=gear.deviceId; sel.value=gear.deviceId; const b=document.querySelector('[data-input="line"]'); toast2(`Found ${gear.label}. Judging from your gear.`); if(b){ b.click(); return true; } } } }catch(e){}
     testCtx = new (window.AudioContext||window.webkitAudioContext)(); try{ await testCtx.resume(); }catch(e){}
     const an=testCtx.createAnalyser(); an.fftSize=2048; testCtx.createMediaStreamSource(st).connect(an);
     const buf=new Float32Array(an.fftSize); let hold=0;
@@ -8071,7 +8086,7 @@ function groove(){
 }
 function simStep(dt){
   const v=S.v, p=S.t/S.len, J=S.J;
-  const ld = has("crew","ld")?1.12:1;
+  const ld = 1;
   if(S.legend){
     S.turnT += dt; const yourLen = S.len<=600?75:150, theirLen = S.len<=600?40:75;
     if(S.turn==="you" && S.turnT>yourLen){ S.turn="legend"; S.turnT=0; S.legendE=clamp(target(p)+S.legend.lean+(Math.random()-.5)*.06); later(()=>toast(`${S.legend.name} takes the decks. Cue your next record.`)); }
@@ -8459,15 +8474,16 @@ async function endSet(){
   rep = Math.round(rep*(score<45?.2:1));
   const followers = Math.round((v.phones? su.film/n*v.cap*.25*(has("crew","content")?1.6:1) : v.cap*.04) * (.4+score/100));
   const xp = Math.round(score*1.5 + n/60*4);
-  const res = { v, score, grade, parts, cash, rep, followers, xp, avgH:su.hype/n, peak:su.peak, film:su.film/n, drinks:Math.round(S.drinks), bar:S.bar, groove:gr,
-    moments:S.moments.slice(), legend:S.legend, dur:n, mic:S.mic, src:S.src, trs, syncInBlends, syncAll, blendQ, phrase, phraseN:J.phraseN, phraseOK:J.phraseOK,
+  const rm=repeatMult(); cash=Math.round(cash*rm); rep=Math.round(rep*rm); const fol=Math.round(followers*rm*(.85+(C.pop||0)/250)), xpN=Math.round(xp*rm*(1+gearEff("xp")));
+  const res = { v, score, grade, parts, cash, rep, followers:fol, xp:xpN, avgH:su.hype/n, peak:su.peak, film:su.film/n, drinks:Math.round(S.drinks), bar:S.bar, groove:gr,
+    moments:S.moments.slice(), wave:J.wave||[], legend:S.legend, dur:n, mic:S.mic, src:S.src, trs, syncInBlends, syncAll, blendQ, phrase, phraseN:J.phraseN, phraseOK:J.phraseOK,
     deadAir:J.deadAir, clip:J.clipHops*J.hopS, secs:J.secs.map(s=>({t:s.t, e:s.energy, h:s.hype, k:s.kick})), realVotes, real, blob, bpm:J.bpm, events:J.events.length,
     clips, sacked:!!S.sacked, dance, sneakAvg:su.sneak/n, news:[] };
   if(camRec && camRec.blob && camRec.blob.size>20000){ camRec.picks=camPicks(clips, camRec.hy, camRec.dur); camRec.grade=grade; res.cam=camRec; }
   const practice = C.mode==="practice";
   const beforeOpen = VENUES.filter(x=>!locked(x)).map(x=>x.id);
   if(practice){ res.cash=0; res.rep=0; res.followers=0; res.xp=0; }
-  else { C.cash+=cash; C.rep+=rep; C.followers+=followers; C.xp+=xp; }
+  else { C.cash+=cash; C.rep+=rep; C.followers+=fol; C.xp+=xpN; }
   for(const k in C.identity) C.identity[k] = C.identity[k]*.75 + (gr.r[k]||0)*.25;
   const sk=C.skill, a=sk.sets? .7 : 0; const mix=(o,nv)=> nv==null? o : o==null? nv : o*a+nv*(1-a);
   sk.sync=mix(sk.sync, syncInBlends); sk.phrase=mix(sk.phrase, phrase); sk.blends=mix(sk.blends, blendQ); sk.sets++;
@@ -8490,7 +8506,7 @@ async function endSet(){
     res.news.push(...(C.news||[])); C.news=[];
   }
   res.unlocked = practice? [] : VENUES.filter(x=>!locked(x) && !beforeOpen.includes(x.id)).map(x=>x.name);
-  res.lessonRes=gradeLesson(res); lessonRestore(); try{ djScoreUpdate(res); recordHalf(res); checkChapter(); }catch(e){}
+  res.lessonRes=gradeLesson(res); lessonRestore(); try{ djScoreUpdate(res); if(!practice) afterSetCareer(res); recordHalf(res); checkChapter(); }catch(e){ console.log(e); }
   saveCareer(); LAST_RES=res; renderResults(res); show("results"); drawTimeline(res); S=null; aiReview(res);
   if(res.cam) camKeep(res.cam, v).then(ok=>{ const nt=$("camSaveNote"); if(!ok && nt) nt.textContent="Your browser is out of storage, so this one won’t stay on the home page. Download it now."; if(ok && !$("home").classList.contains("hidden")) renderReel(); });
   saveSetRecord(res).then(()=>{}); publishProfile();
@@ -8855,7 +8871,7 @@ function lessonsForResult(r){
   if(r.deadAir>1) add("w1d5","Dead air between tracks");
   if(r.trs.some(t=>t.keyClash)) add("w3d1","Keys clashed");
   if(P["Reading the room"]!=null && P["Reading the room"]<.6) add("w3d3","The energy didn’t match the room");
-  if(P["The set as a whole"]!=null && P["The set as a whole"]<.6) add("w3d4","The set needed a stronger arc");
+  if(P["The feel of the set"]!=null && P["The feel of the set"]<.6) add("w3d4","The set needed a stronger arc");
   if(r.phrase!=null && r.phrase<.6) add("w2d3","Changes landed off the phrase");
   return out.slice(0,3);
 }
@@ -9290,7 +9306,7 @@ function djScoreUpdate(res){
     phrase: res.phrase!=null? res.phrase : null,
     eq: clamp(1 - trs.filter(t=>t.bassClash).length/nT*.6 - trs.filter(t=>Math.abs(t.levelJump)>4).length/nT*.3 - (res.mic?0:Math.min(.3,(res.clip||0)*.1))),
     key: trs.length? clamp(1 - trs.filter(t=>t.keyClash).length/nT) : null,
-    room: P["Reading the room"]??null, flow: P["The set as a whole"]??null, sound: P["Sound for this venue"]??null,
+    room: P["Reading the room"]??null, flow: P["The feel of the set"]??null, sound: P["Groove for this room"]??null,
     cons: clamp(1 - Math.min(.5,wr*.12) - Math.min(.4,(res.deadAir||0)*.1)),
     pro: clamp((L().discipline*.6+L().respect*.4)/100) };
   for(const k in m){ if(m[k]==null) continue; const v=m[k]*100, o=D.a[k]; D.a[k]= o==null? v : o*.7+v*.3; }
@@ -9305,7 +9321,7 @@ function djScore(){ const D=C.djs; if(!D||!D.n) return null; let w=0,s=0; for(co
   const skill=s/w;                                                     // measured from your audio, same in every mode
   const sets=D.sets||[], perf= sets.length? sets.reduce((a,b)=>a+b,0)/sets.length : skill;   // your results on the strict scale
   const b2b=(D.b2b&&D.b2b.length)? D.b2b.reduce((a,b)=>a+b,0)/D.b2b.length : null;
-  const career=Math.min(100, 20*Math.log10(1+(C.rep||0))+ (L().respect||0)*.45 + ((C.contracts||[]).filter(c=>c.status==="active"||c.status==="done").length*4));
+  const career=achievementScore();
   let overall = skill*.55 + perf*.25 + (b2b!=null? b2b*.1 : perf*.1) + career*.1;
   overall=Math.round(Math.max(1,Math.min(99, overall)));
   const known=ATTRS.filter(([k])=>D.a[k]!=null); const weak=known.slice().sort((a,b)=>D.a[a[0]]-D.a[b[0]])[0];
@@ -9517,7 +9533,9 @@ function addRealDancers(scene,D){
   const pick=R3.ppl.filter(p=>p.fem).sort((a,b)=>a.rank-b.rank).slice(0,K);
   const myScene=scene;
   loadDancer().then(g=>{ if(R3.scene!==myScene) return;
-    const box=new THREE.Box3().setFromObject(g.scene), h=box.max.y-box.min.y||1, base=1.66/h;
+    // measure by the skeleton: a skinned mesh's bind-pose box is in different units and made the dancers 400x too big
+    g.scene.updateMatrixWorld(true); const bv=new THREE.Vector3(); let lo=1e9, hi=-1e9; g.scene.traverse(n=>{ if(n.isBone){ n.getWorldPosition(bv); lo=Math.min(lo,bv.y); hi=Math.max(hi,bv.y); } });
+    const h=(hi-lo)||1, base=1.66/h;
     const clip=g.animations.find(a=>/samba/i.test(a.name))||g.animations[0];
     pick.forEach((p,k)=>{ const o=THREE.SkeletonUtils.clone(g.scene); const sc=base*(p.h*1.02);
       o.scale.setScalar(sc); o.position.set(p.x,0,p.z); o.rotation.y=Math.PI+p.yaw;
@@ -9764,6 +9782,523 @@ rotateBg(); setInterval(()=>{ if($("live").classList.contains("hidden")) rotateB
 loadCareer(); updReelSnd(); renderReel(); runLoading(30000);
 initRoom();
 initSocial();
+</script>
+<script>
+/* ===================== LIVING CAREER: real days, popularity, track record, legend ===================== */
+const DAY_MS=864e5;
+function dayNum(t){ const d=new Date(t); return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAY_MS); }
+function today(){ return dayNum(Date.now()); }
+function gameDay(){ return today()-C.startDay+1; }
+function typeOf(v){ return v.kind==="home"?"party":v.kind; }
+function venueByName(n){ return VENUES.find(v=>v.name===n); }
+function ensureCareer2(){
+  if(C.startDay==null){ C.startDay=today(); C.weekBase=C.week||0; }
+  if(C.pop==null){ C.pop=Math.min(60,(C.history||[]).length*4); C.popPeak=C.pop; C.popDay=today(); C.lastSetDay=today(); }
+  if(!C.record){ C.record=(C.history||[]).filter(h=>h.mode!=="practice").map(h=>{ const v=venueByName(h.venue)||{}; return {d:dayNum(h.at||Date.now()), v:h.venue, id:v.id, kind:v.id?typeOf(v):"club", city:v.city||"", cap:v.cap||100, score:h.score, grade:h.grade, mins:0, b2b:h.b2b||"", p:{}}; }); }
+  C.owned=C.owned||[]; C.missions=C.missions||{day:0,done:[]}; C.contests=C.contests||{};
+}
+function syncClock(){
+  if(!C || (typeof S!=="undefined" && S && !S.done)) return;
+  ensureCareer2(); let changed=false;
+  const target=C.weekBase+Math.floor((gameDay()-1)/7), gap=target-(C.week||0);
+  if(gap===1){ tickWeek(1); changed=true; }
+  else if(gap>1){
+    // you were away: nothing you built drains. Open deals simply lapse, with no penalty.
+    C.week=target; (C.contracts||[]).forEach(c=>{ if(c.status==="active" && C.week>c.expires){ c.status="lapsed"; const v=VENUES.find(x=>x.id===c.venue); logStory(`Your ${v.name} residency ran out while you were away. No hard feelings.`); } });
+    C.offers=[]; C.requests=[]; C.pendingEvent=null; changed=true; }
+  const now=today();
+  if(now>C.popDay){
+    const floor=C.legend? 40 : Math.min(25,(C.popPeak||0)*.25);
+    for(let d=C.popDay+1; d<=now && d<=C.popDay+400; d++) if(d-C.lastSetDay>2 && C.pop>floor) C.pop=Math.max(floor,C.pop*.98);
+    C.popDay=now; changed=true; }
+  if(changed) saveCareer();
+}
+const tickWeek=advanceWeek;
+advanceWeek=function(){};   // time now moves with the real calendar, not with sets
+const baseEnsureLife=ensureLife;
+ensureLife=function(){ baseEnsureLife(); ensureCareer2(); };
+function setsToday(){ return (C.record||[]).filter(r=>r.d===today()).length; }
+function repeatMult(){ const n=setsToday(); return n===0?1: n===1?.5 : .2; }
+function popLabel(p){ return p>=80?"Everywhere": p>=60?"In demand": p>=40?"Buzzing": p>=20?"Known locally":"Under the radar"; }
+const baseFee=fee; fee=function(v){ return baseFee(v)*(.85+(C.pop||0)/250); };
+
+function recordStats(){
+  const R=C.record||[], venues={}, by={party:0,club:0,festival:0,afters:0};
+  R.forEach(r=>{ by[r.kind]=(by[r.kind]||0)+1; const x=venues[r.v]||(venues[r.v]={n:0,best:0,cap:r.cap||100}); x.n++; x.best=Math.max(x.best,r.score); });
+  const done=(C.contracts||[]).filter(c=>c.status==="completed").length;
+  return {sets:R.length, venues, by, solo:R.filter(r=>!r.b2b).length, b2b:R.filter(r=>r.b2b).length,
+    avg:R.length? Math.round(R.reduce((a,r)=>a+r.score,0)/R.length) : null, best:R.length? Math.max(...R.map(r=>r.score)) : null,
+    hours:R.reduce((a,r)=>a+(r.mins||0),0)/60, aVenues:Object.values(venues).filter(v=>v.best>=82).length, residencies:done};
+}
+/* the career part of the DJ score: only places you played and how you played them */
+function achievementScore(){
+  const s=recordStats(); let pts=0; Object.values(s.venues).forEach(v=>{ if(v.best>=58) pts+=(1+Math.log10(v.cap))*(v.best>=82?1.6:1); });
+  return Math.min(100, pts*1.6 + s.residencies*8 + s.aVenues*2);
+}
+function checkLegend(){
+  const sc=djScore(), s=recordStats();
+  if(!C.legend && sc && sc.overall>=80 && s.sets>=50 && s.aVenues>=5 && s.residencies>=1){ C.legend={day:gameDay(), at:Date.now()}; logStory("You became a legend. That name stays."); toast2("You are now a legend."); }
+}
+function afterSetCareer(res){
+  if(C.mode==="practice" || !res || res.src==="demo") return;
+  const mult=repeatMult(), v=res.v;
+  let gain=Math.max(0,res.score-50)/50*(2+Math.log10(v.cap)*3)*mult*(has("crew","ld")?1.15:1)*(1+gearEff("pop"));
+  if(res.score<45) gain=-5;
+  C.pop=Math.max(0,Math.min(100,C.pop+gain)); C.popPeak=Math.max(C.popPeak||0,C.pop);
+  C.lastSetDay=today(); C.popDay=today();
+  C.record.push({d:today(), v:v.name, id:v.id, kind:typeOf(v), city:v.city, cap:v.cap, score:res.score, grade:res.grade, mins:Math.round(res.dur/60), b2b:res.legend?res.legend.name:"",
+    p:Object.fromEntries(res.parts.map(p=>[p[0],Math.round(p[1]*100)])), dead:Math.round(res.deadAir||0)});
+  if(C.record.length>1500) C.record.shift();
+  const m=today(), key=monthKey(), ct=contest(); if(v.id===ct.v.id) C.contests[key]={best:Math.max((C.contests[key]||{}).best||0,res.score), venue:v.name};
+  if(mult<1 && res.news) res.news.push("Not your first set today, so fame, money and XP count for less. Your score and record count in full.");
+  claimMissions(); checkLegend();
+}
+/* one resident night per real day */
+const baseContractAfter=contractAfterSet;
+contractAfterSet=function(v,score){
+  const c=activeContract(v.id); if(c && c.lastDay===today()) return [`Tonight’s residency slot at ${v.name} is already played. Your next one opens tomorrow.`];
+  if(c) c.lastDay=today(); return baseContractAfter(v,score);
+};
+
+/* ---- monthly contest and daily missions ---- */
+function monthKey(){ const d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1); }
+function contest(){
+  const d=new Date(), pool=VENUES.filter(v=>v.kind!=="home" && !locked(v)); const list=pool.length?pool:[VENUES[0]];
+  const key=monthKey(); C.contestVenue=C.contestVenue||{}; if(!C.contestVenue[key]) C.contestVenue[key]=list[(d.getFullYear()*12+d.getMonth())%list.length].id;
+  const v=VENUES.find(x=>x.id===C.contestVenue[key])||list[0];
+  const left=new Date(d.getFullYear(),d.getMonth()+1,0).getDate()-d.getDate();
+  return {v, left, name:d.toLocaleString("en-US",{month:"long"})+" Challenge", best:(C.contests[key]||{}).best||null};
+}
+function nextContestText(){ const c=contest(); return `${c.name}: best set at ${c.v.name}, ${c.v.city}. ${c.left} day${c.left===1?"":"s"} left. ${c.best!=null?"Your best so far is "+c.best+".":"You haven’t entered yet."}`; }
+const MISSIONS=[
+  {id:"play", name:"Play a set today", xp:60, cash:50, ok:r=>r.length>0},
+  {id:"clean", name:"Finish a set with no dead air", xp:80, cash:80, ok:r=>r.some(x=>x.mins>=5 && x.dead===0)},
+  {id:"flow", name:"Score 75+ on the feel of a set", xp:100, cash:100, ok:r=>r.some(x=>(x.p["The feel of the set"]||0)>=75)},
+];
+function claimMissions(){
+  if(C.missions.day!==today()) C.missions={day:today(),done:[]};
+  const r=C.record.filter(x=>x.d===today());
+  MISSIONS.forEach(m=>{ if(!C.missions.done.includes(m.id) && m.ok(r)){ C.missions.done.push(m.id); C.xp+=m.xp; C.cash+=m.cash; toast2(`Mission done: ${m.name} (+${m.xp} XP)`); } });
+}
+
+/* ---- coach: reads your recent shows ---- */
+const COACH_MAP={"Smooth blends":["w2d2","Blend for 16 bars or more, swapping the bass once, on a phrase."],"Clean signal":["w1d4","Set gains before the fader comes up and keep the next track loaded."],
+  "Continuity":["w1d5","Always have the next track cued a full minute early."],"The feel of the set":["w3d4","Write three energy stages before you press play: warm, build, peak."],
+  "Reading the room":["w3d3","Hold the energy one notch under where you want it, then lift on a drop."],"Groove for this room":["w3d3","Pull six tracks that match this venue before the set."]};
+function coachReport(){
+  const R=(C.record||[]).filter(r=>r.p&&Object.keys(r.p).length).slice(-5);
+  if(!R.length){ const n=nextLesson(); return {head:"Play one scored set and I’ll coach you off the real numbers.", fix:"", lesson:n}; }
+  const avg={}; Object.keys(COACH_MAP).forEach(k=>{ const a=R.map(r=>r.p[k]).filter(x=>x!=null); if(a.length) avg[k]=Math.round(a.reduce((x,y)=>x+y,0)/a.length); });
+  const k=Object.keys(avg).sort((a,b)=>avg[a]-avg[b])[0];
+  if(!k){ return {head:"Not enough detail yet. Play another set.", fix:"", lesson:nextLesson()}; }
+  return {head:`Over your last ${R.length} set${R.length>1?"s":""}, work on “${k}” (${avg[k]}/100).`, fix:COACH_MAP[k][1], lesson:CURR.find(l=>l.id===COACH_MAP[k][0])};
+}
+const baseSchool=renderSchool;
+renderSchool=function(){
+  baseSchool();
+  const c=coachReport(), hero=$("school").querySelector(".schoolhero"); if(!hero) return;
+  const l=c.lesson;
+  hero.insertAdjacentHTML("beforebegin",`<div class="panel coach"><b>Coach Billy</b><p>${esc(c.head)}${c.fix?" "+esc(c.fix):""}</p>
+    <ol class="tips"><li>Warm up: 5 minutes of beatmatching by ear.</li><li>${l?"Lesson: "+esc(l.title):"Free mix"}.</li><li>Play one scored set and compare.</li></ol>
+    ${l?`<button class="btn small" data-lesson="${l.id}">Start today’s lesson</button>`:""}</div>`);
+};
+
+/* ---- lobby career card ---- */
+function careerCardHTML(){
+  const s=recordStats(), ct=contest(); if(C.missions.day!==today()) C.missions={day:today(),done:[]};
+  const venues=Object.entries(s.venues).sort((a,b)=>b[1].best-a[1].best);
+  return `<div class="panel career2"><div class="row" style="justify-content:space-between"><h2>Day ${gameDay()}${C.legend?" · ★ Legend":""}</h2><span class="mute">${popLabel(C.pop)} · popularity ${Math.round(C.pop)}</span></div>
+    <div class="terms"><div><b>${s.sets}</b>shows</div><div><b>${s.by.party||0}</b>parties</div><div><b>${(s.by.club||0)+(s.by.afters||0)}</b>club nights</div><div><b>${s.by.festival||0}</b>festivals</div><div><b>${s.solo}</b>solo</div><div><b>${s.avg??"–"}</b>average</div><div><b>${s.best??"–"}</b>best</div><div><b>${s.residencies}</b>residencies</div></div>
+    <p style="margin:10px 0 4px"><b>${esc(ct.name)}</b></p><p class="mute" style="margin:0">${esc(nextContestText())}</p>
+    <p style="margin:10px 0 4px"><b>Today’s missions</b></p><ul class="tips">${MISSIONS.map(m=>`<li>${C.missions.done.includes(m.id)?"✓ ":""}${m.name} · ${m.xp} XP</li>`).join("")}</ul>
+    ${venues.length?`<details><summary>Track record: ${venues.length} venue${venues.length>1?"s":""}</summary><ul class="tips">${venues.map(([n,v])=>`<li>${esc(n)}: ${v.n} show${v.n>1?"s":""}, best ${v.best}</li>`).join("")}</ul></details>`:""}</div>`;
+}
+const baseHome=renderHome;
+renderHome=function(){ ensureCareer2(); baseHome(); let el=$("career2"); if(!el){ el=document.createElement("div"); el.id="career2"; $("proHome").after(el); } el.innerHTML=careerCardHTML(); };
+renderTop=function(){ const rt=djRating(), sc=djScore();
+  $("topStats").innerHTML=`<div>Day<b>${gameDay()}</b></div><div>DJ Score<b>${sc?sc.overall:"–"}</b></div><div>Rating<b>${rt??"–"}</b></div><div>Popularity<b>${Math.round(C.pop||0)}</b></div><div>Cash<b>${money(C.cash)}</b></div><div>Rep<b>${Math.round(C.rep)}</b></div><div>Followers<b>${Math.round(C.followers).toLocaleString()}</b></div>`; };
+
+/* ===================== STORE: looks, booth, level-ups (none of it touches your DJ Score) ===================== */
+const SHOP=[
+  {g:"Looks",id:"fit_white",name:"Ibiza whites",cost:400,desc:"Open white shirt, linen shorts, loafers.",look:{top:"shirt",topCol:"#f4f1ea",top2:"#ffffff",bottom:"shorts",botCol:"#e8d3a8",shoes:"loafer",shoeCol:"#b38b59",hat:"none",glasses:true}},
+  {g:"Looks",id:"fit_black",name:"Berlin blackout",cost:600,desc:"Black on black, boots, shades.",look:{top:"tank",topCol:"#0f0f11",bottom:"cargo",botCol:"#0f0f11",shoes:"boot",shoeCol:"#0f0f11",hat:"none",glasses:true,chain:true}},
+  {g:"Looks",id:"fit_chi",name:"Chicago throwback",cost:800,desc:"Red jacket, cap, clean sneakers.",look:{top:"jacket",topCol:"#e2412b",bottom:"trackies",botCol:"#0f0f11",shoes:"sneaker",shoeCol:"#f4f1ea",hat:"cap",hatCol:"#e2412b",chain:true}},
+  {g:"Looks",id:"fit_head",name:"Headliner fit",cost:2500,desc:"Jacket, shades, chain, watch, headphones.",look:{top:"jacket",topCol:"#c9ccd2",bottom:"jeans",botCol:"#0f0f11",shoes:"boot",shoeCol:"#0f0f11",glasses:true,chain:true,watch:true,phones:true}},
+  {g:"Booth",id:"neon",name:"Neon name sign",cost:900,desc:"Your DJ name glowing behind the booth."},
+  {g:"Booth",id:"leds",name:"Colour-cycle booth LEDs",cost:700,desc:"The booth edge changes colour on the beat."},
+  {g:"Booth",id:"billy",name:"Billy booth mascot",cost:500,desc:"Billy from the logo rides on your booth and bobs to the beat."},
+  {g:"Booth",id:"merch",name:"Merch drop",cost:1500,desc:"Fans in the crowd wear your colour. More as your popularity grows."},
+  {g:"Level up",id:"xp1",name:"Record pool pass",cost:1000,desc:"+10% XP from every set.",xp:.1},
+  {g:"Level up",id:"xp2",name:"Masterclass series",cost:4000,desc:"+15% XP from every set.",xp:.15},
+  {g:"Level up",id:"flyers",name:"Street team",cost:2000,desc:"Popularity builds 20% faster.",pop:.2},
+];
+const owns=id=>(C.owned||[]).includes(id);
+const baseGearEff=gearEff;
+gearEff=function(k){ return baseGearEff(k)+SHOP.filter(i=>owns(i.id)).reduce((a,i)=>a+(i[k]||0),0); };
+function shopCard(i){ const own=owns(i.id);
+  const btn=!own? `<button class="btn small" data-shop="${i.id}" ${C.cash<i.cost?"disabled":""}>Buy for ${money(i.cost)}</button>`
+    : i.look? `<button class="btn small" data-wear="${i.id}">Wear it</button>` : `<div class="owned">Owned</div>`;
+  return `<div class="item"><h3>${i.name}</h3><p>${i.desc}</p>${btn}</div>`; }
+const baseShop=renderShop;
+renderShop=function(){ baseShop(); let box=$("shop2"); if(!box){ box=document.createElement("div"); box.id="shop2"; $("shop").append(box); }
+  box.innerHTML=["Looks","Booth","Level up"].map(g=>`<div class="sec-h"><h2>${g}</h2></div><div class="shopgrid">${SHOP.filter(i=>i.g===g).map(shopCard).join("")}</div>`).join(""); };
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-shop]"); if(b){ const i=SHOP.find(x=>x.id===b.dataset.shop); if(i && !owns(i.id) && C.cash>=i.cost){ C.cash-=i.cost; C.owned.push(i.id); saveCareer(); renderShop(); toast2(`${i.name} is yours.`); } return; }
+  const w=e.target.closest("[data-wear]"); if(w){ const i=SHOP.find(x=>x.id===w.dataset.wear); avSet(Object.assign({},avLook(),i.look)); saveCareer(); toast2(`Wearing ${i.name}.`); }
+});
+const baseBuild3D=build3D;
+build3D=function(v){
+  baseBuild3D(v); if(!R3.ok || !R3.scene) return; const scene=R3.scene, SH=R3.SH;
+  if(owns("neon")){ const s=nameSprite((C.alias||"RESIDENT").toUpperCase()); s.position.set(0,SH+2.9,-1.1); s.scale.multiplyScalar(2.2); scene.add(s); }
+  R3.mascot=null;
+  if(owns("billy")){ const cv=document.createElement("canvas"); cv.width=cv.height=256; const g=cv.getContext("2d"); g.beginPath(); g.arc(128,128,126,0,7); g.clip();
+    const img=document.querySelector("img.logo"), k=img.naturalWidth/760, [x,y,w,h]=BILLY_CROP; g.drawImage(img,x*k,y*k,w*k,h*k,0,0,256,256);
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:texFromCanvas(cv), transparent:true})); sp.scale.set(.34,.34,1); sp.position.set(1.08,SH+1.2,.5); scene.add(sp); R3.mascot=sp; }
+  if(owns("merch") && R3.C){ const col=new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue("--acc").trim()||"#2f6bff"), share=.05+(C.pop||0)/400;
+    R3.ppl.forEach(p=>{ if(Math.random()<share){ const m=p.fem?R3.C.torsoF:R3.C.torsoM; m.setColorAt(p.gi,col); if(p.fem) R3.C.bust.setColorAt(p.gi,col); m.instanceColor.needsUpdate=true; } });
+    R3.C.bust.instanceColor.needsUpdate=true; }
+};
+const baseDraw3D=draw3D;
+draw3D=function(dt,camOv,hideYou){
+  if(R3.boothEdge && owns("leds") && S) R3.boothEdge.material.color.setHSL(((S.J.beatPos||0)/16)%1,.9,.55);
+  if(R3.mascot && S) R3.mascot.position.y=R3.SH+1.2+Math.abs(Math.sin(Math.PI*(S.J.beatPos||0)))*.03;
+  baseDraw3D(dt,camOv,hideYou);
+};
+
+/* ===================== BILLY: the built-in assistant ===================== */
+function nextGigText(){
+  const c=(C.contracts||[]).find(c=>c.status==="active");
+  if(c){ const v=VENUES.find(x=>x.id===c.venue); return `Your next gig is your residency at ${v.name}: night ${c.played+1} of ${c.nights}, ${c.lastDay===today()?"opens tomorrow":"ready today"}. ${Math.max(0,c.expires-C.week)} weeks left.`; }
+  const q=(C.requests||[]).find(q=>q.expires>C.week); if(q){ return `${VENUES.find(x=>x.id===q.venue).name} asked to book you, with a bonus on the fee.`; }
+  const open=VENUES.filter(v=>v.kind!=="home" && !locked(v)); const v=open[open.length-1];
+  return v? `Nothing booked yet. The biggest room open to you is ${v.name} in ${v.city}.` : "Nothing booked yet. Start at the garage party.";
+}
+function go(nav){ $("sheet").classList.add("hidden"); if(nav==="home"){ show("home"); return; } show("home"); const b=document.querySelector(`[data-nav="${nav}"]`); if(b) b.click(); }
+const NAV=[["school",/school|academy|lesson/],["shop",/shop|store|gear|crew/],["practice",/practice/],["career",/career|booking/],["story",/story|map/],["b2b",/b2b|back to back/],["score",/score card|dj score|my score/],["jobs",/jobs?\b/],["avatar",/character|outfit|avatar|wardrobe/],["home",/home|lobby/]];
+function billyAnswer(raw){
+  const q=raw.toLowerCase().replace(/^(hey|hi|yo|ok)?[\s,]*bill(y|ie)?\b[\s,.!?]*/,"").trim();
+  const verb=/\b(open|go to|take me|show me)\b/.test(q);
+  if(verb){ const n=NAV.find(x=>x[1].test(q)); if(n){ go(n[0]); return `Here’s ${n[0]==="home"?"the lobby":n[0]}.`; } }
+  const venue=VENUES.find(v=>q.includes(v.name.toLowerCase()) || q.includes(v.id));
+  if(venue && /\b(play|book|set up|start)\b/.test(q)){ const why=locked(venue); if(why) return `${venue.name} is locked: ${why}.`; openSetup(venue,null); return `Setting up ${venue.name}.`; }
+  if(/next (gig|show|booking|set)|my gigs?|where.*playing/.test(q)) return nextGigText();
+  if(/contest|conest|competition|challenge/.test(q)) return nextContestText();
+  if(/mission|today|daily/.test(q)) return "Today: "+MISSIONS.map(m=>(C.missions.done.includes(m.id)?"done, ":"")+m.name).join("; ")+".";
+  if(/work on|coach|improve|weak|feedback|better/.test(q)){ const c=coachReport(); return c.head+" "+c.fix+(c.lesson?` Lesson: ${c.lesson.title}.`:""); }
+  if(/score/.test(q)){ const s=djScore(); return s? `Your DJ Score is ${s.overall}, ${s.tier}. Weakest area: ${s.weakest}.` : "No DJ Score yet. Play a set of 5 minutes or more."; }
+  if(/stat|record|history|how many/.test(q)){ const s=recordStats(); return `Shows: ${s.sets}. Venues: ${Object.keys(s.venues).length}. Parties: ${s.by.party||0}. Festivals: ${s.by.festival||0}. Average ${s.avg??"none yet"}, best ${s.best??"none yet"}.`; }
+  if(/popular|buzz|follower|fame/.test(q)) return `Popularity ${Math.round(C.pop)} (${popLabel(C.pop)}), ${Math.round(C.followers).toLocaleString()} followers. It slips after two days off. Your score and record don’t.`;
+  if(/money|cash|broke/.test(q)) return `You have ${money(C.cash)}.`;
+  if(/what day|which day|level/.test(q)) return `Day ${gameDay()}, level ${lvlOf(C.xp)}.`;
+  const n=NAV.find(x=>x[1].test(q)); if(n){ go(n[0]); return `Here’s ${n[0]==="home"?"the lobby":n[0]}.`; }
+  return "Try: what’s my next gig, when’s the next contest, what should I work on, my stats, today’s missions, open school, or play a venue by name.";
+}
+const BILLY={rec:null, wake:false, awaitUntil:0};
+function billySay(who,text){ const log=$("billyLog"); const p=document.createElement("p"); p.className=who; p.textContent=text; log.append(p); log.scrollTop=log.scrollHeight; }
+function billyAsk(text, spoken){
+  if(!text.trim()) return; $("billyBox").classList.remove("hidden"); billySay("me",text);
+  if(S && !S.done){ billySay("him","You’re live. Ask me after the set."); return; }
+  const a=billyAnswer(text); billySay("him",a);
+  if(spoken && window.speechSynthesis){ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(a); u.onstart=()=>{ BILLY.talking=true; $("billyBig").classList.add("talk"); }; u.onend=()=>{ $("billyBig").classList.remove("talk"); setTimeout(()=>BILLY.talking=false,300); }; speechSynthesis.speak(u); }
+}
+function billyListen(on){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){ billySay("him","This browser can’t hear me. Type to me instead, or use Chrome or Safari."); return; }
+  BILLY.wake=on; $("billyMic").setAttribute("aria-pressed",on);
+  if(!on){ if(BILLY.rec) BILLY.rec.stop(); return; }
+  if(!BILLY.rec){ const r=BILLY.rec=new SR(); r.continuous=true; r.lang="en-US";
+    r.onresult=e=>{ if(BILLY.talking) return; const t=e.results[e.results.length-1][0].transcript.trim(); const m=t.match(/\b(?:hey|hay|hi|yo)[\s,]+bill(?:y|ie)?\b[\s,.!?]*(.*)$/i);
+      if(m){ if(m[1]) billyAsk(m[1],true); else { BILLY.awaitUntil=Date.now()+8000; $("billyBox").classList.remove("hidden"); billySay("him","I’m listening."); } }
+      else if(Date.now()<BILLY.awaitUntil){ BILLY.awaitUntil=0; billyAsk(t,true); } };
+    r.onerror=e=>{ if(e.error==="not-allowed"||e.error==="service-not-allowed"){ BILLY.wake=false; $("billyMic").setAttribute("aria-pressed",false); billySay("him","The mic is blocked. Allow it in your browser, then tap Hey Billy again."); } };
+    r.onend=()=>{ if(BILLY.wake) setTimeout(()=>{ if(BILLY.wake && !(S&&!S.done)) try{ r.start(); }catch(e){} },400); }; }
+  try{ BILLY.rec.start(); billySay("him","Say “Hey Billy” and ask me."); }catch(e){}
+}
+/* Billy is the dog from the logo, cut straight from it so he always matches */
+const BILLY_CROP=[482,17,134,134];   // head and headphones, in the logo's own pixels
+function billyDraw(c){
+  const img=document.querySelector("img.logo"); if(!img||!c) return;
+  const draw=()=>{ const g=c.getContext("2d"), k=img.naturalWidth/760, [x,y,w,h]=BILLY_CROP; g.fillStyle="#000"; g.fillRect(0,0,c.width,c.height); g.drawImage(img,x*k,y*k,w*k,h*k,0,0,c.width,c.height); };
+  img.complete&&img.naturalWidth? draw() : img.addEventListener("load",draw,{once:true});
+}
+function billyFace(){ billyDraw($("billyFace")); billyDraw($("billyBig")); }
+(function mountBilly(){
+  document.head.insertAdjacentHTML("beforeend",`<style>
+  #billyBtn{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;width:62px;height:62px;border-radius:50%;padding:0;border:2px solid #f6e7c1;background:#000;overflow:hidden;cursor:pointer}
+  #billyBtn canvas{width:100%;height:100%;display:block}
+  #billyBox{position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;width:min(340px,calc(100vw - 24px));background:#121216;color:#f4f1ea;border:1px solid #3a3a44;border-radius:14px;padding:12px}
+  #billyLog{max-height:40vh;overflow:auto;font-size:14px}#billyLog p{margin:6px 0}#billyLog p.me{text-align:right;color:#9db8ff}
+  #billyForm{display:flex;gap:6px;margin-top:8px}#billyIn{flex:1;min-width:0;background:#1d1d24;color:inherit;border:1px solid #3a3a44;border-radius:10px;padding:8px;font-size:16px}
+  #billyBig{width:96px;height:96px;display:block;margin:6px auto;border-radius:50%;border:2px solid #f6e7c1}#billyBig.talk{animation:billyTalk .35s infinite alternate}@keyframes billyTalk{to{transform:translateY(-4px) rotate(-4deg)}}
+  .career2,.coach{margin:14px 0}.career2 .terms{display:flex;flex-wrap:wrap;gap:14px}
+  .shopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+  </style>`);
+  document.body.insertAdjacentHTML("beforeend",`<button id="billyBtn" aria-label="Ask Billy"><canvas id="billyFace" width="124" height="124"></canvas></button>
+  <div id="billyBox" class="hidden" role="dialog" aria-label="Billy"><div class="row" style="justify-content:space-between"><b>Billy</b>
+    <span><button class="btn ghost small" id="billyMic" aria-pressed="false">🎙 Hey Billy</button> <button class="btn ghost small" id="billyX">Close</button></span></div>
+    <canvas id="billyBig" width="268" height="268" aria-label="Billy"></canvas><div id="billyLog" aria-live="polite"><p class="him">What do you need? Ask about your next gig, the contest, your stats or what to work on.</p></div>
+    <form id="billyForm"><input id="billyIn" autocomplete="off" placeholder="Ask Billy"><button class="btn small">Send</button></form>
+    <div class="mute" style="font-size:11px;margin-top:6px">Voice uses your browser’s speech service and only listens after you turn it on.</div></div>`);
+  billyFace();
+  $("billyBtn").onclick=()=>$("billyBox").classList.toggle("hidden");
+  $("billyX").onclick=()=>$("billyBox").classList.add("hidden");
+  $("billyMic").onclick=()=>billyListen(!BILLY.wake);
+  $("billyForm").onsubmit=e=>{ e.preventDefault(); const i=$("billyIn"); billyAsk(i.value); i.value=""; };
+  setInterval(()=>{ const live=!!(S&&!S.done); $("billyBtn").style.display=live?"none":""; if(live){ $("billyBox").classList.add("hidden"); if(BILLY.rec&&BILLY.wake) BILLY.rec.abort(); }
+    else if(BILLY.wake&&BILLY.rec){ try{ BILLY.rec.start(); }catch(e){} } }, 2000);
+})();
+
+ensureCareer2(); syncClock(); renderHome(); setInterval(()=>{ const d=C.popDay; syncClock(); if(C.popDay!==d && !$("home").classList.contains("hidden")) renderHome(); }, 60000);
+
+/* ===================== WAVEFORM: live from your gear or mic, then the whole set with every fix marked ===================== */
+const WAVE_HOPS=19;   // about ten points a second
+const baseJudge=createJudge;
+createJudge=function(opts){
+  const J=baseJudge(opts), hop=J.hop; let n=0, pk=0, lo=0;
+  J.wave=[];
+  J.hop=function(lowE,rms,clipN){ if(rms>pk) pk=rms; lo+=Math.sqrt(lowE); if(++n>=WAVE_HOPS){ J.wave.push([J.t,pk,lo/n, clipN>=3?1:0]); n=0; pk=0; lo=0; } return hop(lowE,rms,clipN); };
+  return J;
+};
+function paintWave(c, pts, t0, t1, marks){
+  const w=c.clientWidth, h=c.clientHeight, d=Math.min(2,devicePixelRatio||1); if(!w) return;
+  if(c.width!==Math.round(w*d)){ c.width=Math.round(w*d); c.height=Math.round(h*d); }
+  const g=c.getContext("2d"); g.setTransform(d,0,0,d,0,0); g.clearRect(0,0,w,h);
+  if(!pts.length) return;
+  let max=1e-4, maxL=1e-4; for(const p of pts){ if(p[1]>max) max=p[1]; if(p[2]>maxL) maxL=p[2]; }
+  const span=Math.max(1,t1-t0), col=new Array(Math.ceil(w)).fill(null);
+  for(const p of pts){ const x=Math.floor((p[0]-t0)/span*w); if(x<0||x>=col.length) continue; const q=col[x]||(col[x]=[0,0,0]); q[0]=Math.max(q[0],p[1]); q[1]=Math.max(q[1],p[2]); q[2]|=p[3]; }
+  col.forEach((q,x)=>{ if(!q) return; const a=Math.max(1,q[0]/max*(h-4)), b=Math.max(0,q[1]/maxL*(h-4)*.6);
+    g.fillStyle=q[2]?"#ff4d4d":"#4aa8ff"; g.fillRect(x,(h-a)/2,1,a); g.fillStyle="#ff9d2e"; g.fillRect(x,(h-b)/2,1,b); });
+  (marks||[]).forEach(m=>{ const x=(m.t-t0)/span*w; g.fillStyle=m.good?"#5fbf86":"#ff4d4d"; g.fillRect(x-1,0,2,h); });
+}
+function setIssues(r){
+  const out=[], add=(t,text,id)=>out.push({t,text,id});
+  r.moments.filter(m=>m.pts<0).forEach(m=>add(m.t, m.text, m.kind==="wreck"?"w1d3": m.kind==="clip"?"w1d4": m.kind==="fx"?"w2d4":"w3d3"));
+  r.trs.forEach(t=>{ if(t.bassClash) add(t.start,"Two basslines ran together","w2d1"); if(t.keyClash) add(t.start,"Keys clashed","w3d1"); if(Math.abs(t.levelJump)>4) add(t.start,"Volume jumped between tracks","w1d4"); if(t.syncPct!=null && t.syncPct<.6) add(t.start,"Beats drifted in this blend","w1d3"); });
+  let gap=0; (r.wave||[]).forEach(p=>{ if(p[1]<.004){ if(!gap) gap=p[0]; } else { if(gap && p[0]-gap>2) add(gap,`Dead air for ${Math.round(p[0]-gap)} seconds`,"w1d5"); gap=0; } });
+  return out.filter(i=>CURR.some(l=>l.id===i.id)).sort((a,b)=>a.t-b.t).slice(0,20);
+}
+const baseResults=renderResults;
+renderResults=function(r){
+  baseResults(r); if(!r.wave||!r.wave.length) return;
+  const issues=setIssues(r), source=r.src==="file"?"your recorded mix": r.mic?"your room mic (less precise)":"your direct audio feed";
+  const marks=issues.map(i=>({t:i.t})).concat(r.moments.filter(m=>m.pts>0).map(m=>({t:m.t,good:true})));
+  const el=document.createElement("div"); el.className="panel"; el.style.margin="0 0 16px";
+  el.innerHTML=`<h2>Your waveform</h2><div class="mute" style="font-size:13px">Judged from ${source}. Red marks are things to fix, green are your moments.</div>
+    <canvas class="fullwave" aria-label="Waveform of the whole set"></canvas>
+    ${issues.length? `<ul class="fixlist">${issues.map(i=>`<li>${r.blob?`<button class="t" data-seek="${Math.max(0,i.t-8).toFixed(1)}">${fmtT(i.t)}</button>`:`<span class="t">${fmtT(i.t)}</span>`}<span>${esc(i.text)}</span><button class="btn small" data-fix="${i.id}">Practice this</button></li>`).join("")}</ul>` : `<p class="newsline">Nothing flagged on the waveform. Clean set.</p>`}`;
+  const head=$("results").querySelector(".res-head"); head? head.after(el) : $("results").prepend(el);
+  const draw=()=>paintWave(el.querySelector("canvas"), r.wave, 0, r.wave[r.wave.length-1][0], marks); requestAnimationFrame(()=>requestAnimationFrame(draw));
+};
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-fix]"); if(!b) return; show("school"); openLesson(b.dataset.fix,"decks"); });
+(function liveWave(){
+  const c=document.createElement("canvas"); c.id="liveWave"; c.setAttribute("aria-label","Live waveform"); $("stage").after(c);
+  setInterval(()=>{ const on=!!(S && !S.done && S.J && S.J.wave); c.style.display=on?"block":"none"; if(!on) return;
+    const t=S.J.t; paintWave(c, S.J.wave.slice(-130), t-12, t); }, 100);
+  document.head.insertAdjacentHTML("beforeend",`<style>
+  #liveWave{display:none;width:100%;height:56px;background:#08080b;border-radius:10px;margin-top:6px}
+  .fullwave{width:100%;height:110px;display:block;margin:8px 0;background:#08080b;border-radius:10px}
+  .fixlist{list-style:none;padding:0;margin:0}.fixlist li{display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--rule)}.fixlist li span:nth-child(2){flex:1}
+  </style>`);
+})();
+
+/* ===================== ACHIEVEMENTS: lifetime badges, competitions, opportunities ===================== */
+const MAJOR=["fabric","berghain","dc10","solidgrooves","amnesia","pacha","ushuaia","unvrs","space","pachany","academy","sound","stereo","cocorico","room26","gashouder","exit","zamna","brunchbcn","yuma","splash"];
+const BADGES=[
+  ...MAJOR.map(id=>{ const v=VENUES.find(x=>x.id===id); return v&&{id:"v_"+id, group:"Venues", name:v.name, how:`Play a set at ${v.name}`, ok:s=>s.ids.has(id)}; }).filter(Boolean),
+  {id:"res1",group:"Residencies",name:"Resident",how:"Complete a residency",ok:s=>s.residencies>=1},
+  {id:"res3",group:"Residencies",name:"Three-time resident",how:"Complete 3 residencies",ok:s=>s.residencies>=3},
+  {id:"first",group:"Milestones",name:"First show",how:"Play your first scored set",ok:s=>s.sets>=1},
+  {id:"s25",group:"Milestones",name:"25 shows",how:"Play 25 shows",ok:s=>s.sets>=25},
+  {id:"s100",group:"Milestones",name:"100 shows",how:"Play 100 shows",ok:s=>s.sets>=100},
+  {id:"s500",group:"Milestones",name:"Lifer",how:"Play 500 shows",ok:s=>s.sets>=500},
+  {id:"a",group:"Performance",name:"A-grade night",how:"Score 82 or more",ok:s=>s.best>=82},
+  {id:"s",group:"Performance",name:"Perfect storm",how:"Score 92 or more",ok:s=>s.best>=92},
+  {id:"a5",group:"Performance",name:"Five great rooms",how:"A grades at 5 different venues",ok:s=>s.aVenues>=5},
+  {id:"fest",group:"Performance",name:"Festival proven",how:"Score 75 or more at a festival",ok:s=>s.R.some(r=>r.kind==="festival"&&r.score>=75)},
+  {id:"b2b",group:"Performance",name:"Good partner",how:"Score 75 or more back to back",ok:s=>s.R.some(r=>r.b2b&&r.score>=75)},
+];
+function badgeStats(){ const s=recordStats(); s.R=C.record||[]; s.ids=new Set(s.R.map(r=>r.id)); return s; }
+function checkBadges(quiet){
+  C.badges=C.badges||{}; const s=badgeStats();
+  BADGES.forEach(b=>{ if(!C.badges[b.id] && b.ok(s)){ C.badges[b.id]={day:gameDay()}; if(!quiet) toast2(`Badge earned: ${b.name}`); } });
+  if((C.contracts||[]).length) C.contracts.filter(c=>c.status==="completed").forEach(c=>{ const v=VENUES.find(x=>x.id===c.venue); C.badges["r_"+c.venue]=C.badges["r_"+c.venue]||{day:gameDay(), name:"Resident: "+v.name}; });
+}
+const has_=id=>!!(C.badges||{})[id];
+const COMPS=[
+  {id:"c_local",name:"Desert Bedroom Cup",need:["first"],venue:"duneroom",min:70},
+  {id:"c_club",name:"Club Open",need:["a","res1"],venue:"academy",min:78},
+  {id:"c_fest",name:"Festival Slot Battle",need:["fest","a5"],venue:"exit",min:82},
+  {id:"c_island",name:"Island Invitational",need:["res3","s","s25"],venue:"amnesia",min:88},
+];
+const compOpen=c=>c.need.every(has_);
+const compWon=c=>(C.record||[]).some(r=>r.id===c.venue && r.score>=c.min && r.d>=((C.compSince||{})[c.id]||Infinity));
+const badgeName=id=>(BADGES.find(b=>b.id===id)||{}).name||id;
+function updateComps(){ C.compSince=C.compSince||{}; C.compWins=C.compWins||{};
+  COMPS.forEach(c=>{ if(compOpen(c) && !C.compSince[c.id]) C.compSince[c.id]=today(); if(!C.compWins[c.id] && compWon(c)){ C.compWins[c.id]=gameDay(); C.cash+=c.min*20; toast2(`You won the ${c.name}!`); } }); }
+function compText(){ const open=COMPS.filter(c=>compOpen(c)&&!(C.compWins||{})[c.id]); return open.length? "Competitions open to you: "+open.map(c=>`${c.name} (score ${c.min}+ at ${VENUES.find(v=>v.id===c.venue).name})`).join("; ")+"." : ""; }
+function resumeText(){ const s=badgeStats(), sc=djScore();
+  return [`${C.alias||"DJ"} · The Residency record (in-game)`, `DJ Score ${sc?sc.overall:"–"} · ${s.sets} shows · average ${s.avg??"–"} · best ${s.best??"–"} · ${s.residencies} residencies`,
+    "Venues: "+(Object.keys(s.venues).join(", ")||"none yet"), "Badges: "+(Object.keys(C.badges||{}).map(k=>C.badges[k].name||badgeName(k)).join(", ")||"none yet")].join("\n"); }
+function openAchievements(){
+  checkBadges(true); updateComps(); const s=badgeStats(); const venues=Object.entries(s.venues).sort((a,b)=>b[1].best-a[1].best);
+  const res=Object.keys(C.badges).filter(k=>k.startsWith("r_")).map(k=>C.badges[k]);
+  const tile=(n,sub,got)=>`<div class="badge ${got?"got":""}"><b>${got?"★ ":"🔒 "}${esc(n)}</b><span>${esc(sub)}</span></div>`;
+  const n=Object.keys(C.badges).length, sc=djScore();
+  $("sheetCard").innerHTML=`<div class="row" style="justify-content:space-between"><div><div class="mute">Kept for life</div><h2>Achievements</h2></div><button class="btn ghost small" id="closeSheet">Close</button></div>
+    <div class="terms stats2"><div><b>${n}</b>badges</div><div><b>${s.sets}</b>shows</div><div><b>${s.best??"–"}</b>best score</div><div><b>${s.avg??"–"}</b>average</div><div><b>${s.hours.toFixed(1)}</b>hours played</div><div><b>${sc?sc.overall:"–"}</b>DJ Score</div></div>
+    <h3>Competitions</h3><div class="badges">${COMPS.map(c=>{ const won=C.compWins[c.id]; return tile(c.name, won? "Won on day "+won : compOpen(c)? `Open: score ${c.min}+ at ${VENUES.find(v=>v.id===c.venue).name}` : "Needs "+c.need.filter(x=>!has_(x)).map(badgeName).join(", "), !!won||compOpen(c)); }).join("")}</div>
+    ${res.length?`<h3>Residencies held</h3><div class="badges">${res.map(b=>tile(b.name,"Day "+b.day,true)).join("")}</div>`:""}
+    ${["Venues","Residencies","Performance","Milestones"].map(g=>`<h3>${g}</h3><div class="badges">${BADGES.filter(b=>b.group===g).map(b=>tile(b.name, has_(b.id)?"Earned day "+C.badges[b.id].day : b.how, has_(b.id))).join("")}</div>`).join("")}
+    <h3>Everywhere you’ve played</h3>${venues.length? `<ul class="tips">${venues.map(([name,v])=>`<li>${esc(name)}: ${v.n} show${v.n>1?"s":""}, best ${v.best}</li>`).join("")}</ul>` : `<p class="mute">Nowhere yet.</p>`}
+    <h3>Real-world opportunities</h3><p class="mute" style="font-size:14px">Badges don’t book real gigs on their own. Copy your record to send with a mix, and check the jobs board.</p>
+    <button class="btn small" id="copyResume">Copy my DJ record</button> <button class="btn ghost small" data-nav="jobs">Jobs board</button>`;
+  $("sheet").classList.remove("hidden"); $("closeSheet").onclick=()=>$("sheet").classList.add("hidden");
+  $("copyResume").onclick=async()=>{ try{ await navigator.clipboard.writeText(resumeText()); toast2("Record copied."); }catch(e){ toast2("Couldn’t copy in this browser."); } };
+}
+const baseAfterSet=afterSetCareer;
+afterSetCareer=function(res){ baseAfterSet(res); if(C.mode!=="practice" && res && res.src!=="demo"){ checkBadges(); updateComps(); } };
+/* badges open doors: a better fee for every major room you have proven yourself in */
+const fee2=fee; fee=function(v){ const majors=MAJOR.filter(id=>has_("v_"+id)).length; return fee2(v)*(1+Math.min(.3,majors*.02)+(has_("res1")?.05:0)); };
+const contestLine=nextContestText; nextContestText=function(){ const x=compText(); return contestLine()+(x?" "+x:""); };
+const billyBase=billyAnswer;
+billyAnswer=function(raw){ if(/achievement|badge|trophy/i.test(raw)){ openAchievements(); return `You have ${Object.keys(C.badges||{}).length} badges. Opening your achievements.`; } return billyBase(raw); };
+document.querySelector('[data-nav="score"]').insertAdjacentHTML("afterend",'<button data-nav="achievements"><b>Achievements</b><span>Badges, best stats, competitions.</span></button>');
+document.addEventListener("click",e=>{ if(e.target.closest('[data-nav="achievements"]')) openAchievements(); });
+document.head.insertAdjacentHTML("beforeend",`<style>.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.badge{border:1px solid var(--rule);border-radius:12px;padding:10px;opacity:.55;font-size:13px}.badge.got{opacity:1;border-color:#e8b65a}.badge span{display:block;opacity:.75}.stats2{display:flex;flex-wrap:wrap;gap:14px;margin:10px 0}</style>`);
+checkBadges(true); updateComps(); saveCareer();
+
+/* ===================== CONSOLE HOME: one screen, no scrolling ===================== */
+let HUB=true;
+function hubBar(label,val,max,col){ return `<div class="hb"><span>${label}</span><i><u style="width:${Math.max(0,Math.min(100,val/max*100))}%;background:${col}"></u></i><b>${Math.round(val)}</b></div>`; }
+function paintHub(){
+  const el=$("hub"); if(!el) return; ensureCareer2(); const l=lvlOf(C.xp), a=xpFor(l), b=xpFor(l+1), sc=djScore(), life=L(), s=recordStats();
+  if(C.missions.day!==today()) C.missions={day:today(),done:[]};
+  $("hubId").innerHTML=`<div class="hub-name"><b>${esc(C.alias||"New DJ")}</b>${C.legend?" ★":""}<small>${TITLES[Math.min(l,TITLES.length)-1]}</small></div>
+    <dl><div><dt>Day</dt><dd>${gameDay()}</dd></div><div><dt>Level</dt><dd>${l}</dd></div><div><dt>Money</dt><dd class="cash">${money(C.cash)}</dd></div><div><dt>DJ Score</dt><dd>${sc?sc.overall:"–"}</dd></div><div><dt>Shows</dt><dd>${s.sets}</dd></div><div><dt>Badges</dt><dd>${Object.keys(C.badges||{}).length}</dd></div></dl>
+    <div class="hub-bars">${hubBar("XP",C.xp-a,b-a,"#4aa8ff")}${hubBar("Popularity",C.pop||0,100,"#ff9d2e")}${hubBar("Respect",life.respect,100,"#e8c65a")}${hubBar("Discipline",life.discipline,100,"#8fd16a")}${hubBar("Health",life.health,100,"#e2675d")}</div>`;
+  $("hubNow").innerHTML=`${C.pendingEvent?`<button class="hub-alert" data-hub="career">Something happened. Tap to decide.</button>`:""}
+    <p><b>Next gig</b>${esc(nextGigText())}</p><p><b>Contest</b>${esc(nextContestText())}</p><p><b>Missions</b>${MISSIONS.map(m=>(C.missions.done.includes(m.id)?"✓ ":"○ ")+m.name).join(" · ")}</p>`;
+}
+function goHub(on){
+  HUB=on; const home=!$("home").classList.contains("hidden");
+  document.body.classList.toggle("hubon", on&&home); $("hub").classList.toggle("hidden", !(on&&home)); $("hubBack").classList.toggle("hidden", on||!home);
+  const reel=document.querySelector(".reelwrap"), dest=on&&home? $("hubReel") : document.querySelector(".lobby");
+  if(reel && reel.parentElement!==dest){ dest.prepend(reel); if(home) renderReel(); }
+  if(on&&home) paintHub();
+}
+const HUB_MENU=[["career","Career","▶"],["school","School","🎓"],["practice","Practice","🎧"],["story","Map","🗺"],["b2b","B2B","🤝"],["score","DJ Score","◎"],["achievements","Awards","🏆"],["jobs","Jobs","💼"],["shop","Store","🛍"],["avatar","Character","🧍"],["circuit","Bookings","📅"],["transfer","Save","💾"]];
+(function mountHub(){
+  document.head.insertAdjacentHTML("beforeend",`<style>
+  body.hubon{overflow:hidden}
+  #hub{position:fixed;inset:0;z-index:20;height:100dvh;overflow:hidden;box-sizing:border-box;display:grid;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 8px calc(82px + env(safe-area-inset-bottom));
+    background:linear-gradient(#15161a,#08080a);color:#e9e7e0;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"id" "stage" "now" "menu";font-size:13px}
+  #hub.hidden{display:none}
+  .hp{background:#1c1d22;border:1px solid #34363e;border-radius:10px;overflow:hidden;min-height:0;display:flex;flex-direction:column}
+  .hp>h4{margin:0;padding:4px 10px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;background:linear-gradient(#34363d,#222329);border-bottom:1px solid #000}
+  #hubIdP{grid-area:id}#hubStageP{grid-area:stage}#hubNowP{grid-area:now}#hubNav{grid-area:menu}
+  #hubId{padding:6px 10px}.hub-name b{font-size:16px}.hub-name small{margin-left:8px;opacity:.65}
+  #hubId dl{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 8px;margin:4px 0}#hubId dl div{display:flex;justify-content:space-between;gap:4px}#hubId dt{opacity:.6}#hubId dd{margin:0;font-weight:700}#hubId .cash{color:#8fd16a}
+  .hub-bars{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px}.hb{display:grid;grid-template-columns:62px 1fr 26px;gap:5px;align-items:center;font-size:11px}.hb i{display:block;height:5px;background:#0a0a0c;border-radius:3px;overflow:hidden}.hb u{display:block;height:100%}.hb b{text-align:right}
+  #hubReel{flex:1;min-height:0;position:relative}#hubReel .reelwrap{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;border:0;border-radius:0;overflow:hidden}
+  #hubReel #reel{height:100%;min-height:0}#hubReel #reel>*{width:100%;height:100%}
+  #hubLogo{display:block;width:100%;height:auto;max-height:11vh;object-fit:contain;background:#000}
+  #hubNow{padding:4px 10px;overflow:hidden}#hubNow p{margin:2px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#hubNow p b{margin-right:6px;color:#e8c65a}
+  .hub-alert{width:100%;background:#7a1f1f;color:#fff;border:0;border-radius:6px;padding:5px;font-weight:700}
+  #hubNav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  #hubNav button{background:linear-gradient(#2a2c33,#1a1b20);color:inherit;border:1px solid #3a3c45;border-radius:9px;padding:6px 2px;font:600 12px/1.2 inherit;cursor:pointer}
+  #hubNav button span{display:block;font-size:18px}#hubNav button:hover,#hubNav button:focus-visible{border-color:#e8c65a;outline:none;background:#33353d}
+  @media (orientation:landscape) and (min-width:700px){ #hub{grid-template-columns:260px minmax(0,1fr) 230px;grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"id stage menu" "id now menu"}
+    #hubId dl{grid-template-columns:1fr}.hub-bars{grid-template-columns:1fr;margin-top:8px}#hubNav{grid-template-columns:1fr 1fr;grid-auto-rows:1fr} }
+  @media (orientation:portrait){ #hubReel .reelbtns,#hubReel .reel-you{display:none} #hubReel #reel *{font-size:12px} #hubReel #reel p,#hubReel #reel .note{display:none} #hubLogo{max-height:8vh} }
+  @media (max-height:700px){ #hubLogo{display:none}#hubNow p:last-child{display:none} }
+  #hubBack{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:25}
+  </style>`);
+  const logo=document.querySelector("img.logo");
+  document.body.insertAdjacentHTML("beforeend",`<div id="hub"><section class="hp" id="hubIdP"><h4>Information</h4><div id="hubId"></div></section>
+    <section class="hp" id="hubStageP"><img id="hubLogo" alt="The Residency" src="${logo?logo.src:""}"><div id="hubReel"></div></section>
+    <section class="hp" id="hubNowP"><h4>Today</h4><div id="hubNow"></div></section>
+    <nav id="hubNav" aria-label="Main menu">${HUB_MENU.map(m=>`<button data-hub="${m[0]}"><span aria-hidden="true">${m[2]}</span>${m[1]}</button>`).join("")}</nav></div>
+    <button class="btn hidden" id="hubBack">⌂ Home</button>`);
+  document.addEventListener("click",e=>{
+    const b=e.target.closest("[data-hub]"); if(!b) return; const n=b.dataset.hub;
+    if(n==="career"||n==="practice"||n==="circuit"){ if(n==="career") C.mode="career"; if(n==="practice") C.mode="practice"; saveCareer(); goHub(false); renderHome();
+      if(n==="career") window.scrollTo(0,0); else $("bookingsH")?.scrollIntoView(); return; }
+    const real=document.querySelector(`#home [data-nav="${n}"]`); if(real) real.click(); });
+  $("hubBack").onclick=()=>{ goHub(true); window.scrollTo(0,0); };
+})();
+const showBase=show;
+show=function(id){ if(id==="home") HUB=true; showBase(id); goHub(HUB); };
+const homeHub=renderHome;
+renderHome=function(){ homeHub(); if(HUB) paintHub(); };
+const goBase=go;
+go=function(nav){ if(nav==="career"||nav==="practice"){ $("sheet").classList.add("hidden"); show("home"); document.querySelector(`[data-hub="${nav}"]`).click(); return; } goBase(nav); };
+goHub(true);
+
+/* ===================== WHAT THE BENCHMARK HAS, IN OUR OWN STYLE: more rooms, readable crowd, fans ===================== */
+VENUES.push(
+ {id:"ember", name:"The Ember (smoking pub)", city:"Palm Desert", kind:"club", cap:90, fee:100, rep:40, phones:true, drink:9,
+  vibe:"Low ceiling, red booths, a haze you could lean on. Regulars nod before they dance. Warm and deep beats loud.", rig:"Two amber washes", fx:"Haze",
+  crowd:{energy:.6,patience:.75,dropLove:.35,monoTol:.6,ears:.45,g:{deep:.35,tech:.2,melo:.15,afro:.2,mini:.08,techno:.02}}, scene:{outdoor:false, pal:["#ff5a36","#ffb85c","#7a1f1f"], smoke:1, bulbs:true, depth:8}},
+ {id:"openair", name:"Open Air Main Stage (by ear)", city:"Indio", kind:"festival", cap:8000, fee:2000, rep:900, phones:true, drink:12, byEar:true,
+  vibe:"Headline slot under open sky with the screens off: no waveform, just your ears.", rig:"Full truss and lasers", fx:"CO2, flames, confetti",
+  crowd:{energy:.82,patience:.5,dropLove:.8,monoTol:.3,ears:.5,g:{tech:.3,melo:.25,afro:.2,techno:.15,deep:.05,mini:.05}}, scene:{outdoor:true, time:"sunset", pal:["#ff3d9a","#3aa0ff","#ffd23f"], truss:true, lasers:true, strobe:true, depth:34}});
+/* crowd tastes: a soft aura over dancers, coloured by what they came to hear; your fans wear your logo */
+const TASTE={tech:"#4aa8ff",afro:"#ffb23f",melo:"#c77dff",deep:"#3fd6a8",mini:"#f4f1ea",techno:"#ff4d4d"};
+const build2=build3D;
+build3D=function(v){
+  build2(v); R3.aura=null; R3.fans=null; if(!R3.ok || !R3.scene || !R3.ppl) return;
+  const mix=Object.entries(v.crowd.g), pickTaste=()=>{ let r=Math.random(); for(const [k,w] of mix){ if((r-=w)<=0) return k; } return mix[0][0]; };
+  const front=R3.ppl.slice().sort((a,b)=>a.z-b.z).slice(0,70);
+  const geo=new THREE.BufferGeometry(), pos=new Float32Array(front.length*3), col=new Float32Array(front.length*3), c=new THREE.Color();
+  front.forEach((p,i)=>{ p.taste=pickTaste(); c.set(TASTE[p.taste]||"#ffffff"); col.set([c.r,c.g,c.b],i*3); });
+  geo.setAttribute("position",new THREE.BufferAttribute(pos,3)); geo.setAttribute("color",new THREE.BufferAttribute(col,3));
+  const pts=new THREE.Points(geo,new THREE.PointsMaterial({size:.16,map:R3.soft,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+  pts.frustumCulled=false; R3.scene.add(pts); R3.aura={pts,front};
+  const n=Math.min(24, Math.round((C.pop||0)/100*24)*(owns("merch")?2:1));
+  if(n){ const cv=document.createElement("canvas"); cv.width=cv.height=128; const img=document.querySelector("img.logo"), k=img.naturalWidth/760, [x,y,w,h]=BILLY_CROP; cv.getContext("2d").drawImage(img,x*k,y*k,w*k,h*k,0,0,128,128);
+    const mat=new THREE.MeshBasicMaterial({map:texFromCanvas(cv)}), plane=new THREE.PlaneGeometry(.2,.2);
+    R3.fans=R3.ppl.filter(p=>!p.real).sort((a,b)=>a.z-b.z).slice(0,60).filter(()=>Math.random()<.5).slice(0,n).map(p=>{ const m=new THREE.Mesh(plane,mat); R3.scene.add(m); return {m,p}; }); }
+};
+const draw2=draw3D;
+draw3D=function(dt,camOv,hideYou){
+  if(S && R3.aura){ const a=R3.aura.pts.geometry.attributes.position, shown=Math.round(R3.ppl.length*S.crowd);
+    R3.aura.front.forEach((p,i)=>{ const on=p.rank<shown && p.dz<(S.dance||0); a.setXYZ(i,p.x, on? 2.05*p.h+Math.abs(Math.sin(Math.PI*(S.J.beatPos||0)))*.05 : -5, p.z); }); a.needsUpdate=true; }
+  if(S && R3.fans){ const shown=Math.round(R3.ppl.length*S.crowd); R3.fans.forEach(({m,p})=>{ m.visible=p.rank<shown; m.position.set(p.x, 1.3*p.h, p.z-.16); m.rotation.y=Math.PI; }); }
+  draw2(dt,camOv,hideYou);
+  const lw=$("liveWave"); if(lw && S) lw.style.visibility=S.v.byEar?"hidden":"visible";
+};
+
+/* ===================== CROWD UPGRADE: real animated people fill the front, each dressed differently ===================== */
+const LOOKS=[[0,1],[200,1],[320,1],[110,.8],[0,0],[255,1],[170,.9],[0,.15]];   // [hue turn, colour strength]
+let lookMaps=null;
+function dancerMaps(src){
+  if(lookMaps) return lookMaps; const img=src.image; if(!img) return lookMaps=[src];
+  lookMaps=LOOKS.map(([turn,sat],i)=>{ if(i===0) return src;
+    const c=document.createElement("canvas"); c.width=c.height=512; const g=c.getContext("2d"); g.drawImage(img,0,0,512,512);
+    const d=g.getImageData(0,0,512,512), a=d.data, hsl={}, col=new THREE.Color();
+    for(let p=0;p<a.length;p+=4){ col.setRGB(a[p]/255,a[p+1]/255,a[p+2]/255); col.getHSL(hsl);
+      if(hsl.s>.55 && hsl.l>.32){ col.setHSL((hsl.h+turn/360)%1, hsl.s*sat, sat<.2? (i%2? hsl.l*.25 : Math.min(.92,hsl.l*1.35)) : hsl.l); a[p]=col.r*255; a[p+1]=col.g*255; a[p+2]=col.b*255; } }
+    g.putImageData(d,0,0); const t=new THREE.CanvasTexture(c); t.flipY=src.flipY; t.encoding=src.encoding; return t; });
+  return lookMaps;
+}
+addRealDancers=function(scene,D){
+  R3.real=[]; if(!R3.ppl || !THREE.SkeletonUtils) return;
+  const phone=Math.min(innerWidth,innerHeight)<700, K=R3.kidsRoom? 0 : (phone? 18 : 64);
+  const front=R3.ppl.slice().sort((a,b)=>a.z-b.z).slice(0,K);
+  loadDancer().then(g=>{ if(R3.scene!==scene) return;
+    g.scene.updateMatrixWorld(true); const bv=new THREE.Vector3(); let lo=1e9, hi=-1e9; g.scene.traverse(n=>{ if(n.isBone){ n.getWorldPosition(bv); lo=Math.min(lo,bv.y); hi=Math.max(hi,bv.y); } });
+    const base=1.66/((hi-lo)||1), clip=g.animations.find(a=>/samba/i.test(a.name))||g.animations[0];
+    front.forEach((p,k)=>{ const o=THREE.SkeletonUtils.clone(g.scene), sc=base*p.h*1.02, wide=p.fem?1:1.16;
+      o.scale.set(sc*wide,sc,sc*wide); o.position.set(p.x,0,p.z); o.rotation.y=Math.PI+p.yaw+(Math.random()-.5)*.6;
+      o.traverse(n=>{ if(n.isMesh){ n.frustumCulled=false; n.material=n.material.clone(); if(n.material.map){ const m=dancerMaps(n.material.map); n.material.map=m[k%m.length]; } const t=.8+Math.random()*.45; n.material.color.setScalar(t); } });
+      const mx=new THREE.AnimationMixer(o), act=mx.clipAction(clip); act.play(); act.time=Math.random()*clip.duration; mx.update(0);
+      scene.add(o); p.real=true; R3.real.push({o,mx,act,p,rate:.8+Math.random()*.4}); });
+  }).catch(e=>console.log("dancer load",e));
+};
+/* darker rooms so the lighting rig reads */
+const build4=build3D;
+build3D=function(v){ lookMaps=null; build4(v); if(R3.ok && R3.hemi && !R3.day){ R3.hemiBase*=.7; } };
 </script>
 </body>
 </html>
