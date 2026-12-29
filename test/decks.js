@@ -310,7 +310,9 @@ function update(dt,o={}){
   const k=o.pulse||0, h=o.hype||0; D.rimL.intensity=D.rimR.intensity=(.3+k*.55+h*.35)*(.3+.7*u); D.key.intensity=(o.day?1.3:.62); D.hemi.intensity=o.day?.5:.14;
 }
 const bl0=()=>performance.now()%900<450;
-function render(){ D.R.shadowMap.enabled=true; D.R.shadowMap.type=T.PCFSoftShadowMap; D.R.autoClear=false; D.R.clearDepth(); D.R.render(D.scene,D.cam); }
+/* the decks sit over the 3D room, so every part of them has to be solid */
+function solid(){ D.scene.traverse(o=>{ for(const m of [].concat(o.material||[])) if(!m.transparent&&!m.userData.sol){ m.userData.sol=1; const b=m.onBeforeCompile; m.onBeforeCompile=(s,r)=>{ b&&b.call(m,s,r); s.fragmentShader=s.fragmentShader.replace('vec4( outgoingLight, diffuseColor.a )','vec4( outgoingLight, 1.0 )'); }; m.needsUpdate=true; } }); }
+function render(){ if(!D.sol){ D.sol=1; solid(); } D.R.shadowMap.enabled=true; D.R.shadowMap.type=T.PCFSoftShadowMap; D.R.autoClear=false; D.R.clearDepth(); D.R.render(D.scene,D.cam); }
 function stop(){ D.decks.forEach(d=>{ d.playing=false; d.loop=null; if(d.node) d.node.port.postMessage({t:0,k:.02,lp:null}); }); D.fx.on=false; applyAll(); }
 function key(e,dn){ if(!D.on||D.live||e.repeat&&dn||e.metaKey||e.ctrlKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||"")) return false; const k=e.key.toLowerCase(), M={q:["cue",0],w:["play",0],e:["sync",0],r:["loop",0],u:["cue",1],i:["play",1],o:["sync",1],p:["loop",1]}[k]; if(M){ press({k:M[0],d:M[1]},dn); return true; } return false; }
 Object.assign(D,{build,setRoom,update,render,audio,load,press,down,move,up,wheel,reset,analyse,fromFile,feedLive,stop,key,applyAll,now_:now,bpmOf,beatOf,audible,lead,masterBpm,play,seek,setV,getV,posAt,tm}); return D;

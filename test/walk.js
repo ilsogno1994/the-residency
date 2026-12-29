@@ -95,6 +95,8 @@ const e0=endSet; endSet=async function(){ const v=S&&S.v, n=C.history.length; aw
 async function back2(){ open(); if(K.home){ const h=K.home; K.home=null; await yours(h); return; } const id=K.place; await venue(id); const b=(W.h.A.booth||[])[0]; const c=W.h.A.chat&&W.h.A.chat[W.h.A.chat.length-1]; if(c) W.put(c.p[0],c.p[2],c.r); const p=K.tonight; K.bill(p?`${p.n} is on now. You’ve done your bit. Go and be in the crowd.`:"You’ve done your bit. Go and be in the crowd."); }
 /* every set moves you: the room, the city, and the slot itself */
 function after(v,h){ const x=w(), c=V2C[v.id], s=x.slots[v.id]=x.slots[v.id]||{n:0,good:0}, sc=h.score, a0=K.tier(); s.n++; s.last=sc; if(sc>=68) s.good++; x.night.got["set"+v.id]=1; x.last={v:v.id,s:sc,d:Date.now()}; x.fame[c]=cl((x.fame[c]||0)+(sc>=82?9:sc>=68?6:sc>=50?2:-2),0,100); x.aura=cl(x.aura+(sc>=85?1.6:sc>=70?.9:sc>=50?.2:-.3),0,30); K.gig=null; if(s.good>=3&&!x.res[v.id]) x.offer=v.id; if(K.tier()>a0) setTimeout(()=>toast2(`${WCITY[c].n} is talking. You’re “${TIER[K.tier()].toLowerCase()}” now.`),1500); saveCareer(); }
+/* story moments happen face to face now, so they never close the decks */
+{ const k0=lifeLock; lifeLock=function(v){ const p=C.pendingEvent; C.pendingEvent=null; try{ return k0(v); }finally{ C.pendingEvent=p; } }; }
 { const l0=ensureLife; ensureLife=function(){ const r=l0(); C.identity=C.identity||{}; for(const k in GENRES) if(C.identity[k]==null) C.identity[k]=.1; return r; }; const o1=openSetup; openSetup=function(v,l){ o1(v,l); if(K.active&&K.place===v.id){ const g=$('goLive'); if(g) g.textContent='Start playing'; } }; }
 const f0=fee; fee=function(v){ return Math.round(f0(v)*(C.w&&C.w.res&&C.w.res[v.id]?1.5:1)); };
 /* ---------- conversations ---------- */
