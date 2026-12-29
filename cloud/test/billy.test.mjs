@@ -1,0 +1,15 @@
+import assert from "node:assert"; import test from "node:test";
+const E={ANTHROPIC_API_KEY:"sk-test",SUPABASE_URL:"http://sb",SUPABASE_PUBLISHABLE_KEYS:'{"default":"pub"}'}; globalThis.Deno={env:{get:k=>E[k]}};
+const {handler}=await import("../functions/billy/index.ts"); let calls, take, claude;
+globalThis.fetch=async(u,o)=>{ calls.push([u,o]); return u.includes("billy_take")? take() : claude(); };
+const ask=(body,h={authorization:"Bearer jwt"},method="POST")=>{ calls=[]; return handler(new Request("http://f",{method,headers:h,body:method==="POST"?(typeof body==="string"?body:JSON.stringify(body)):undefined})); };
+const ok=t=>()=>Response.json({stop_reason:"end_turn",content:[{type:"thinking",thinking:""},{type:"text",text:t}]});
+take=()=>Response.json(true); claude=ok(" Woof. Tighten your blends. ");
+test("answers, right model, key stays on the server",async()=>{ const r=await ask({question:"how am I doing?",state:{level:2,secret:"x",recentSets:[{venue:"Spotlight",grade:"B",score:81}]}}); const t=await r.text(); assert.deepEqual(JSON.parse(t),{answer:"Woof. Tighten your blends."});
+  const b=JSON.parse(calls[1][1].body); assert.equal(b.model,"claude-haiku-5-5"); assert.deepEqual(b.thinking,{type:"disabled"}); assert(!("temperature" in b)); assert(b.messages[0].content.includes("Spotlight")&&!b.messages[0].content.includes("secret")); assert(!t.includes("sk-test")); assert.equal(calls[0][1].headers.authorization,"Bearer jwt"); assert.equal(calls[0][1].headers.apikey,"pub"); });
+test("no token: refused before anything is spent",async()=>{ assert.equal((await ask({question:"x"},{})).status,401); assert.equal(calls.length,0); });
+test("bad token: database refuses, Claude not called",async()=>{ take=()=>new Response("{}",{status:401}); assert.equal((await ask({question:"x"})).status,401); assert.equal(calls.length,1); });
+test("daily limit",async()=>{ take=()=>Response.json(false); assert.equal((await ask({question:"x"})).status,429); assert.equal(calls.length,1); take=()=>Response.json(true); });
+test("junk input",async()=>{ assert.equal((await ask("nope")).status,400); assert.equal((await ask({question:" "})).status,400); assert.equal((await ask({question:"x",state:"y".repeat(9000)})).status,413); });
+test("refusal and outage",async()=>{ claude=()=>Response.json({stop_reason:"refusal",content:[]}); assert.deepEqual(await (await ask({question:"x"})).json(),{answer:""}); claude=()=>new Response("overloaded",{status:529}); assert.equal((await ask({question:"x"})).status,502); });
+test("preflight and missing key",async()=>{ const r=await ask(null,{},"OPTIONS"); assert.equal(r.status,200); assert(r.headers.get("access-control-allow-headers").includes("apikey")); delete E.ANTHROPIC_API_KEY; assert.equal((await ask({question:"x"})).status,503); });
