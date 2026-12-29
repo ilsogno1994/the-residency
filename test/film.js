@@ -85,7 +85,7 @@ F.draw=function(dt,shot){
     const lazy=J.isReal? Math.max(.42,Math.min(1,.4+dance*1.15)) : 1; [F.a,F.b].forEach(s=>{ if(s&&(s.n===g||s.n===pk)) lazy<.97? playV(s,beatRate(s,bpm)*lazy) : lock(s,bp,bpm); });
     amp=(.0035+.0125*dance)*(J.kick===false?.35:1)*(S.wreckT>0?.15:1); let r;
     if(shot==="cine"||shot==="floor"){ const k=shot==="floor"? 4 : Math.floor(S.cineT/8)%4, u=(S.cineT%8)/8, e=[[1.02+u*.1,.5,.45,.5,.5],[1.75,.3+u*.12,.42,.5,.5],[1.75,.7-u*.12,.42,.5,.5],[1.45-u*.2,.5,.6,.5,.62],[1.5,.5+(S.yaw||0)*.22,F.L-.17+(S.pitch||0)*-.1,.5,.6]][k]; r=e; bars=shot==="cine"?.05:0; if(F.ck!==k){ F.ck=k; } }
-    else { const u=DK.view*DK.view*(3-2*DK.view), rv=shot==="reveal"&&typeof ARR!=="undefined"&&ARR.on? smooth(18.2,22.6,ARR.t) : 1; if(shot==="reveal"&&typeof ARR!=="undefined"&&ARR.on){ DK.viewT=ARR.t<20? 1 : 0; ex=.02+.98*smooth(18.3,21.2,ARR.t); } r=[1.12+u*.2,.5+(S.yaw||0)*.045,F.L,.5,(asp<1?.715:.742)-u*(asp<1?.36:.475)]; dk=1; }
+    else { const u=DK.view*DK.view*(3-2*DK.view), rv=shot==="reveal"&&typeof ARR!=="undefined"&&ARR.on? smooth(18.2,22.6,ARR.t) : 1; if(shot==="reveal"&&typeof ARR!=="undefined"&&ARR.on){ DK.viewT=ARR.t<20? 1 : 0; ex=.02+.98*smooth(18.3,21.2,ARR.t); } r=[1.12+u*.2,.5+(S.yaw||0)*.045,F.L,.5,(asp<1?.715:.742)-u*(asp<1?.2:.23)]; dk=1; }
     [F.ka,F.kb].forEach((k,i)=>{ const s=i?F.b:F.a; if(k&&s&&(s.n===g||s.n===pk)){ k.r=r; k.warp=true; } });
     if(J.isReal){ sat=.8+.2*Math.min(1,dance*2.2); ex*=.86+.18*Math.min(1,hype*1.3); }
   }
