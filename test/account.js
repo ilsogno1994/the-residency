@@ -21,6 +21,7 @@ A2.gate=function(){ if(!$("gate")){ const d=document.createElement("div"); d.id=
     else if(up){ C.alias=$("gtN").value.trim(); r=await CLOUD.signUp($("gtE").value.trim(),$("gtP").value,C.alias); if(r.ok&&r.needsEmailConfirm){ b.disabled=false; msg("Welcome in. Open the email we just sent and tap the link, then sign in.",true); A2.mode="in"; return; } if(r.ok){ A2.close(); A2.look(true); return; } }
     else { r=await CLOUD.signIn($("gtE").value.trim(),$("gtP").value); if(r.ok){ A2.close(); return; } } b.disabled=false; msg(nice(r.error)); };
   setTimeout(()=>{ const f=g.querySelector("input"); if(f&&matchMedia("(pointer:fine)").matches) f.focus(); },80); };
+A2.art=()=>{ const v=document.querySelector('#gate:not(.hidden) .hb-bg'); if(!v) return; const h=FILM.url('home'), l=FILM.url('home_loop'); if(h) v.poster=h; if(l&&!v.src){ v.src=l; v.play().catch(()=>{}); } };
 const nice=e=>/invalid login/i.test(e)?"That email and password don’t match.":/already/i.test(e)?"There’s already an account with that email. Sign in instead.":/rate|too many/i.test(e)?"Too many tries. Wait a minute and try again.":/confirm/i.test(e)?"Open the link in your welcome email first, then sign in.":/fetch|network|reach/i.test(e||"")?"Can’t reach the server. Check your connection.":e||"That didn’t work. Try again.";
 A2.close=()=>{ const g=$("gate"); if(g){ g.classList.add("hidden"); g.innerHTML=""; } renderHome(); };
 

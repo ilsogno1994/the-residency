@@ -96,3 +96,4 @@ body.playing #live.arriving #meters,body.playing #live.arriving .livegrid,body.p
 .lb{margin:14px 0 20px;padding:16px;border:1px solid var(--ln);border-radius:12px;background:rgba(255,255,255,.04)}.lb h3{margin:0;font-size:22px}.lb-r{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--ln)}.lb-r small{display:block;color:var(--dim)}
 .inv{position:fixed;z-index:130;left:50%;top:calc(18px + env(safe-area-inset-top));transform:translateX(-50%);display:flex;gap:12px;align-items:center;background:rgba(12,13,18,.96);border:1px solid var(--ln);border-radius:12px;padding:12px 16px;color:#fff;width:min(560px,calc(100vw - 24px));box-shadow:0 20px 60px rgba(0,0,0,.5)}.inv.top{top:auto;bottom:calc(70px + env(safe-area-inset-bottom))}
 [data-lookedit]{display:none!important}
+body:has(#billy:not(.hidden)) .hb-billy{visibility:hidden}.hb-top{text-shadow:0 1px 10px rgba(0,0,0,.85),0 0 3px rgba(0,0,0,.7)}

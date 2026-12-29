@@ -75,4 +75,4 @@ document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&S&&!S.do
 
 filmOn=function(){ return C.filmMe===true&&camOK(); };   // the camera only comes on for people who ask for it
 /* ---------- start ---------- */
-(function(){ if(localStorage.getItem(LS)==null){ const old=localStorage.getItem("he-rise-career-v2"); if(old) try{ localStorage.setItem(LS,old); }catch(e){} } HUB.mount(); CRATE.restore(); window.BOOT(); FILM.pack("core").then(()=>{ HUB.art(); if(!LOADS.on) runLoading(9000); renderHome(); }).catch(e=>{ console.log("core",e); HUB.art(); }); show("home"); ACCOUNT.start(); setTimeout(()=>FILM.pack("billy").catch(()=>{}),1500); })();
+(function(){ if(localStorage.getItem(LS)==null){ const old=localStorage.getItem("he-rise-career-v2"); if(old) try{ localStorage.setItem(LS,old); }catch(e){} } HUB.mount(); CRATE.restore(); window.BOOT(); FILM.pack("core").then(()=>{ HUB.art(); ACCOUNT.art(); if(!LOADS.on) runLoading(9000); renderHome(); }).catch(e=>{ console.log("core",e); HUB.art(); }); show("home"); ACCOUNT.start(); setTimeout(()=>FILM.pack("billy").catch(()=>{}),1500); })();
