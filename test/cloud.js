@@ -106,7 +106,7 @@ function save(c){
     }catch(e){ return fail(e); } finally{ saving=null; again=null; } })();
   return saving;
 }
-async function publishProfile(p){ if(!user) return off; const o={}; for(const k of ["alias","rating","djscore","momentum","level","sound","sets"]) if(p[k]!=null) o[k]= k==="alias"? String(p[k]).trim().slice(0,28)||"DJ" : k==="sound"? String(p[k]).slice(0,40) : Math.round(p[k]);
+async function publishProfile(p){ if(!user) return off; const o={}; for(const k of ["alias","rating","djscore","momentum","level","sound","sets","look"]) if(p[k]!=null) o[k]= k==="alias"? String(p[k]).trim().slice(0,28)||"DJ" : k==="sound"? String(p[k]).slice(0,40) : Math.round(p[k]);
   try{ const {error}=await sb.from("profiles").update(o).eq("id",user.id); if(error) throw error; return {ok:true}; }catch(e){ return fail(e); } }
 
 /* ---------- metrics ---------- */
@@ -139,7 +139,7 @@ function gotInvite(i){
   invites=invites.filter(x=>x.id!==i.id); if(!open) return emit("invites",invites.slice());
   const inv=Object.assign({from:{id:i.from_id,alias:"DJ"}},i); invites.push(inv); announce(inv);
 }
-async function announce(i){ const {data}=await sb.from("public_players").select("id,alias,rating,level,sound").eq("id",i.from_id).maybeSingle(); if(data) i.from=data; if(!invites.includes(i)) return; emit("invites",invites.slice()); emit("invite",i); setTimeout(()=>{ if(invites.includes(i)) drop(i.id); },Math.max(0,Date.parse(i.expires_at)-Date.now())); }
+async function announce(i){ const {data}=await sb.from("public_players").select("id,alias,rating,level,sound,look").eq("id",i.from_id).maybeSingle(); if(data) i.from=data; if(!invites.includes(i)) return; emit("invites",invites.slice()); emit("invite",i); setTimeout(()=>{ if(invites.includes(i)) drop(i.id); },Math.max(0,Date.parse(i.expires_at)-Date.now())); }
 async function invite(id,venue){ if(!user) return off; try{ sentId=await rpc("send_invite",{p_to:id,p_venue:venue||""}); return {ok:true,id:sentId}; }catch(e){ return fail(e); } }
 async function cancelInvite(){ if(!user||!sentId) return off; const id=sentId; sentId=null; try{ await rpc("cancel_invite",{p_invite:id}); return {ok:true}; }catch(e){ return fail(e); } }
 async function accept(id){ if(!user) return off; try{ const m=await rpc("respond_invite",{p_invite:id,p_accept:true}); drop(id); await openMatch(m,true); return {ok:true,match:m}; }catch(e){ drop(id); return fail(e); } }
