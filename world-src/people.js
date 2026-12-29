@@ -1,5 +1,6 @@
 // people.js: everybody in the world. 24-bone bodies skinned on the GPU, so a full dance floor costs a handful of draw calls.
 import * as T from 'three';
+import { Wear, print } from './wear.js';
 export const gunzip=async u=>{ const r=await fetch(u); if(!r.ok) throw new Error(u+' '+r.status); return new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); };
 const hdr=b=>{ const n=new DataView(b.buffer,b.byteOffset).getUint32(0,true); return [JSON.parse(new TextDecoder().decode(b.subarray(4,4+n))),4+n]; };
 export const L={ /* shared light uniforms: a baked light map of the floor plan, so people sit in the light of the room they stand in */
@@ -22,17 +23,18 @@ function bake(g,rest){ if(tex[g]) return tex[g]; const list=[...Object.values(CL
 
 /* ---------- bodies ---------- */
 const bodies={}, loader=new T.TextureLoader(); const tx=(u,srgb)=>new Promise(r=>loader.load(u,t=>{ t.flipY=false; t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace; t.anisotropy=4; r(t); },undefined,()=>r(null)));
-export function body(n){ return bodies[n]||(bodies[n]=(async()=>{ const b=await gunzip(BASE+n+'.bin'); const [h,o]=hdr(b), buf=b.slice().buffer; REST[h.g]=REST[h.g]||h.rest; const geo=h.lod.map(e=>{ const g=new T.BufferGeometry(), at=(k,C,n,s,nz)=>new T.BufferAttribute(new C(buf,o+e[k],e.nv*s),s,nz);
+export const EXTRA={}; const src=(n,k)=>EXTRA[n]?EXTRA[n][k]:BASE+n+({b:'.bin',c:'.webp',s:'_s.webp',n:'_n.webp'})[k];
+export function body(n){ return bodies[n]||(bodies[n]=(async()=>{ const b=await gunzip(src(n,'b')); const [h,o]=hdr(b), buf=b.slice().buffer; REST[h.g]=REST[h.g]||h.rest; const geo=h.lod.map(e=>{ const g=new T.BufferGeometry(), at=(k,C,n,s,nz)=>new T.BufferAttribute(new C(buf,o+e[k],e.nv*s),s,nz);
       const pp=new Int16Array(buf,o+e.p,e.nv*3), f=new Float32Array(e.nv*3), sk=new Uint8Array(buf,o+e.s,e.nv*4), pt=new Float32Array(e.nv); for(let i=0;i<f.length;i++) f[i]=pp[i]/8000; for(let i=0;i<e.nv;i++){ const s=sk[i*4]; pt[i]=(s>=14&&s<22)||s<4?Math.max(-1,Math.min(1,(h.rest[0][1]-.015-f[i*3+1])*4)):-1; }
       g.setAttribute('position',new T.BufferAttribute(f,3)); g.setAttribute('normal',at('n',Int8Array,0,3,true)); g.setAttribute('uv',at('u',Uint16Array,0,2,true)); g.setAttribute('aS',new T.BufferAttribute(sk,4)); g.setAttribute('aW',at('w',Uint8Array,0,4,true)); g.setAttribute('aP',new T.BufferAttribute(pt,1)); g.setIndex(new T.BufferAttribute(new (e.nv<65536?Uint16Array:Uint32Array)(buf,o+e.i,e.ni),1)); g.boundingSphere=new T.Sphere(new T.Vector3(0,.95,0),1.6); return g; });
     return {n,g:h.g,geo,rest:h.rest,mats:{}}; })()); }
-async function maps(b,hi){ const k=hi?'hi':'lo'; return b[k]||(b[k]=Promise.all([tx(BASE+b.n+(hi?'':'_s')+'.webp',true),tx(BASE+b.n+'_n.webp',false)])); }
+async function maps(b,hi){ const k=hi?'hi':'lo'; return b[k]||(b[k]=Promise.all([tx(src(b.n,hi?'c':'s'),true),tx(src(b.n,'n'),false)])); }
 const SKIN=`
 uniform highp sampler2D uBones; attribute vec4 aS; attribute vec4 aW; attribute float aP; varying float vP; varying vec3 vWp;
 #ifdef CROWD
 attribute vec4 aA; attribute vec4 aC; attribute vec4 aT1; attribute vec4 aT2; varying vec4 vT1; varying vec4 vT2; uniform float uBeat; uniform float uTime;
 #else
-uniform float uRow; uniform vec4 uT1; uniform vec4 uT2;
+uniform float uRow; uniform vec4 uT1; uniform vec4 uT2; varying vec3 vRp; varying float vRn;
 #endif
 void addM(inout mat4 M,ivec2 o,int b,float w){ vec4 r0=texelFetch(uBones,ivec2(o.x+b*3,o.y),0), r1=texelFetch(uBones,ivec2(o.x+b*3+1,o.y),0), r2=texelFetch(uBones,ivec2(o.x+b*3+2,o.y),0); M[0]+=w*vec4(r0.x,r1.x,r2.x,0.); M[1]+=w*vec4(r0.y,r1.y,r2.y,0.); M[2]+=w*vec4(r0.z,r1.z,r2.z,0.); M[3]+=w*vec4(r0.w,r1.w,r2.w,0.); }
 #ifdef CROWD
@@ -56,6 +58,8 @@ vec3 objectTangent=vec3(tangent.xyz);
 #endif`).replace('#include <begin_vertex>',`${m.isMeshDepthMaterial?'mat4 SM=skinM();':''} vec3 transformed=(SM*vec4(position,1.)).xyz; vP=aP;
 #ifdef CROWD
 vT1=aT1; vT2=aT2;
+#else
+vRp=position; vRn=normal.z;
 #endif`).replace('#include <project_vertex>',`#include <project_vertex>
  { vec4 wq=vec4(transformed,1.);
 #ifdef USE_INSTANCING
@@ -70,21 +74,27 @@ varying vec4 vT1; varying vec4 vT2;
 #define TT1 vT1
 #define TT2 vT2
 #else
-uniform vec4 uT1; uniform vec4 uT2;
+uniform vec4 uT1; uniform vec4 uT2; uniform sampler2D uPr; uniform vec4 uPb; varying vec3 vRp; varying float vRn;
 #define TT1 uT1
 #define TT2 uT2
-#endif`).replace('#include <map_fragment>',`vec4 tc=texture2D(map,vMapUv); vec4 nt=texture2D(uNm,vMapUv); gMask=vMapUv.x<.4?nt.b:0.; vec4 tn=vP>0.?TT2:TT1; float lu=dot(tc.rgb,vec3(.3,.59,.11)); tc.rgb=mix(tc.rgb,tn.rgb*(.22+lu*1.5),smoothstep(.35,.8,gMask)*tn.a); diffuseColor*=tc;`)
+#endif`).replace('#include <map_fragment>',`vec4 tc=texture2D(map,vMapUv); vec4 nt=texture2D(uNm,vMapUv); gMask=vMapUv.x<.4?nt.b:0.; vec4 tn=vP>0.?TT2:TT1; float lu=dot(tc.rgb,vec3(.3,.59,.11)); tc.rgb=mix(tc.rgb,tn.rgb*(.22+lu*1.5),smoothstep(.35,.8,gMask)*tn.a);
+#ifndef CROWD
+ if(uPb.w>0.&&abs(vRn)>.18&&gMask>.4&&vP<0.6){ vec2 q=vec2((vRp.x*sign(vRn)-uPb.x)/uPb.z+.5,(uPb.y-vRp.y)/(uPb.z)); if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){ vec4 pr=texture2D(uPr,vec2(q.x*.5+(vRn<0.?.5:0.),q.y)); tc.rgb=mix(tc.rgb,pr.rgb*(.42+lu*1.25+(1.-tn.a)*.2),pr.a*smoothstep(.4,.8,gMask)*smoothstep(.18,.4,abs(vRn))); } }
+#endif
+ diffuseColor*=tc;`)
     .replace('#include <normal_fragment_maps>',`{ vec3 q0=dFdx(-vViewPosition), q1=dFdy(-vViewPosition); vec2 st0=dFdx(vMapUv), st1=dFdy(vMapUv); vec3 Nn=normal; vec3 q1p=cross(q1,Nn), q0p=cross(Nn,q0); vec3 TN=q1p*st0.x+q0p*st1.x, BN_=q1p*st0.y+q0p*st1.y; float dt=max(dot(TN,TN),dot(BN_,BN_)); float sc=dt==0.?0.:inversesqrt(dt); vec2 nn=vMapUv.x<.8? nt.xy*2.-1. : vec2(0.); normal=normalize(TN*sc*nn.x-BN_*sc*nn.y+Nn*sqrt(max(.05,1.-dot(nn,nn)))); }`)
     .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(vMapUv.x>.8?.6:.52,.82,gMask);')
     .replace('#include <lights_fragment_begin>',`#include <lights_fragment_begin>
  { vec3 lg=texture2D(uLG,(vWp.xz-uLGb.xy)*uLGb.zw).rgb*uLGk; vec3 wn=inverseTransformDirection(normal,viewMatrix); float up=wn.y*.5+.5; vec2 mb=smoothstep(vec2(-1.),vec2(.6),vWp.xz-uMb.xy)*smoothstep(vec2(-1.),vec2(.6),uMb.zw-vWp.xz); vec3 wa=uWa*mb.x*mb.y; irradiance+=(lg*(.45+.75*up)+uFill+wa*(.35+.5*abs(wn.x)+.5*max(wn.z*-1.,0.)))*PI; float rim=pow(1.-max(dot(normal,normalize(vViewPosition)),0.),3.); irradiance+=(lg*2.2+wa*5.)*rim; }`); };
   m.customProgramCacheKey=()=>(crowd?'c'+crowd:'d')+(m.isMeshDepthMaterial?'z':''); return m; }
-async function mat(b,crowd,hi){ const [map,nm]=await maps(b,hi); const u={uBones:{value:crowd?bake(b.g,b.rest):dynTex},uNm:{value:nm}}; if(!crowd){ u.uRow={value:0}; u.uT1={value:new T.Vector4(1,1,1,0)}; u.uT2={value:new T.Vector4(1,1,1,0)}; } const m=patch(new T.MeshStandardMaterial({map,roughness:.8,metalness:0,alphaTest:.45,side:T.FrontSide}),u,crowd); m.userData.u=u; m.alphaToCoverage=true; const d=patch(new T.MeshDepthMaterial({map}),u,crowd); d.alphaTest=0; m.userData.depth=d; return m; }
+async function mat(b,crowd,hi){ const [map,nm]=await maps(b,hi); const u={uBones:{value:crowd?bake(b.g,b.rest):dynTex},uNm:{value:nm}}; if(!crowd){ u.uRow={value:0}; u.uT1={value:new T.Vector4(1,1,1,0)}; u.uT2={value:new T.Vector4(1,1,1,0)}; u.uPr={value:null}; u.uPb={value:new T.Vector4(0,0,1,0)}; } const m=patch(new T.MeshStandardMaterial({map,roughness:.8,metalness:0,alphaTest:.45,side:T.FrontSide}),u,crowd); m.userData.u=u; m.alphaToCoverage=true; const d=patch(new T.MeshDepthMaterial({map}),u,crowd); d.alphaTest=0; m.userData.depth=d; return m; }
 
 /* ---------- a person with their own mind: blends between clips, looks at you, talks and blinks ---------- */
 export class Person{ constructor(){ this.obj=new T.Group(); this.cur=null; this.prev=null; this.k=1; this.t=0; this.pt=0; this.q=new Float32Array(NB*4); this.q2=new Float32Array(NB*4); this.pos=[0,0,0]; this.talk=0; this.look=0; this.lookT=0; this.bl=Math.random()*3; this.rate=1; }
-  async load(name,o={}){ const b=await body(name); this.b=b; this.name=name; const m=await mat(b,0,o.hi!==false); this.m=m; if(this.row==null){ this.row=free.pop(); if(this.row==null) this.row=0; } m.userData.u.uRow.value=this.row; if(this.mesh) this.obj.remove(this.mesh); this.mesh=new T.Mesh(b.geo[o.lod||0],m); this.mesh.frustumCulled=false; this.mesh.customDepthMaterial=m.userData.depth; this.mesh.castShadow=true; this.obj.add(this.mesh); this.tint(o.t1,o.t2); this.play(o.clip||'idle',0); this.update(0); return this; }
+  async load(name,o={}){ const b=await body(name); this.b=b; this.name=name; const m=await mat(b,0,o.hi!==false); this.m=m; if(this.row==null){ this.row=free.pop(); if(this.row==null) this.row=0; } m.userData.u.uRow.value=this.row; if(this.mesh) this.obj.remove(this.mesh); this.mesh=new T.Mesh(b.geo[o.lod||0],m); this.mesh.frustumCulled=false; this.mesh.customDepthMaterial=m.userData.depth; this.mesh.castShadow=true; this.obj.add(this.mesh); this.tint(o.t1,o.t2); this.dress(o.pr,o.acc); this.play(o.clip||'idle',0); this.update(0); return this; }
   tint(a,b){ const u=this.m.userData.u; const s=(v,c)=>{ if(c){ const x=new T.Color(c); v.set(x.r,x.g,x.b,1); } else v.w=0; }; s(u.uT1.value,a); s(u.uT2.value,b); }
+  /* print: {t,c,s}. acc: [{k:'glasses'|'cap'|'phones'|'chain'|'bag',...}] */
+  dress(pr,acc){ const u=this.m.userData.u, t=print(pr), m=this.b.g==='m'; if(t){ u.uPr.value=t; u.uPb.value.set(0,m?1.46:1.39,m?.3:.26,1); } else u.uPb.value.w=0; if(!this.w&&acc&&acc.length) this.w=new Wear(); if(this.w){ this.w.set(this.b,this.obj,acc); if(this.cur) this.update(0); } }
   play(n,fade=.25,rate=1){ const c=clip(this.b.g,n); if(!c||(this.cur===c)) { this.rate=rate; return; } this.prev=fade?this.cur:null; this.pt=this.t; this.prevRate=this.rate; this.cur=c; this.t=c.beats?0:0; this.k=fade?0:1; this.fade=fade; this.rate=rate; }
   sample(c,t,q,pw){ const n=c.f; let fr=c.beats? (L.uBeat.value*12+(this.phase||0)*12)%n : t*c.fps%n; if(fr<0) fr+=n; const i=Math.floor(fr), f=fr-i, e=(i+1)%n; for(let k=0;k<NB;k++){ const a=(i*NB+k)*4,b=(e*NB+k)*4; let d=0; for(let x=0;x<4;x++) d+=c.q[a+x]*c.q[b+x]; const s=d<0?-1:1; for(let x=0;x<4;x++) q[k*4+x]=(c.q[a+x]*(1-f)+c.q[b+x]*f*s)/32767; norm(q,k*4); } const a=i*3,b=e*3; for(let x=0;x<3;x++) pw[x]=(c.p[a+x]*(1-f)+c.p[b+x]*f)/8000; }
   update(dt){ if(!this.b) return; this.t+=dt*this.rate; this.sample(this.cur,this.t,this.q,this.pos); if(this.k<1&&this.prev){ this.k=Math.min(1,this.k+dt/this.fade); this.pt+=dt*this.prevRate; const p2=[0,0,0]; this.sample(this.prev,this.pt,this.q2,p2); const k=this.k*this.k*(3-2*this.k); for(let j=0;j<NB;j++){ let d=0; for(let x=0;x<4;x++) d+=this.q[j*4+x]*this.q2[j*4+x]; const s=d<0?-1:1; for(let x=0;x<4;x++) this.q[j*4+x]=this.q[j*4+x]*k+this.q2[j*4+x]*(1-k)*s; norm(this.q,j*4); } for(let x=0;x<3;x++) this.pos[x]=this.pos[x]*k+p2[x]*(1-k); }
@@ -92,7 +102,7 @@ export class Person{ constructor(){ this.obj=new T.Group(); this.cur=null; this.
     this.look+=(this.lookT-this.look)*Math.min(1,dt*5); const yaw=(j,a)=>{ const s=Math.sin(a/2),c=Math.cos(a/2),q=this.q,o=j*4,x=q[o],y=q[o+1],z=q[o+2],w=q[o+3]; q[o]=c*x+s*z; q[o+1]=c*y+s*w; q[o+2]=c*z-s*x; q[o+3]=c*w-s*y; }; if(Math.abs(this.look)>.01){ yaw(3,this.look*.2); yaw(4,this.look*.4); yaw(5,this.look*.75); }
     const hd=5*4, cp=(j,a)=>{ const s=Math.sin(a/2),c=Math.cos(a/2),q=this.q,x=q[hd],y=q[hd+1],z=q[hd+2],w=q[hd+3],o=j*4; q[o]=x*c+w*s; q[o+1]=y*c+z*s; q[o+2]=z*c-y*s; q[o+3]=w*c-x*s; };
     this.bl-=dt; if(this.bl<-.14) this.bl=1.6+Math.random()*3.4; cp(23,this.bl<0?.55*Math.sin(-this.bl/.14*Math.PI):0); const tt=this.t*1; cp(22,this.talk?Math.max(0,.045+.055*Math.sin(tt*13)+.035*Math.sin(tt*21+1)):0);
-    if(this.squash) this.pos[1]+=this.squash; fk(this.q,this.pos[0],this.pos[1],this.pos[2],this.b.rest,dyn,this.row*NB*12); dynTex.needsUpdate=true; }
+    if(this.squash) this.pos[1]+=this.squash; fk(this.q,this.pos[0],this.pos[1],this.pos[2],this.b.rest,dyn,this.row*NB*12); dynTex.needsUpdate=true; if(this.w&&this.w.g.length) this.w.pose(dyn,this.row*NB*12); }
   dispose(){ if(this.row!=null) free.push(this.row); this.row=null; this.obj.removeFromParent(); } }
 
 /* ---------- a dance floor ---------- */
