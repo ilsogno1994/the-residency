@@ -17,7 +17,7 @@ F.pack=function(id){ if(F.packs[id]) return F.packs[id]; const u=(window.PACKS||
     const d=new DataView(b), td=new TextDecoder(); let o=0; while(o+30<b.byteLength&&d.getUint32(o,true)===0x04034b50){ const sz=d.getUint32(o+18,true), n=d.getUint16(o+26,true), s=o+30+n+d.getUint16(o+28,true), nm=td.decode(new Uint8Array(b,o+30,n)); F.src[nm.replace(/\.\w+$/,"")]={url:URL.createObjectURL(new Blob([new Uint8Array(b,s,sz)],{type:/mp4$/.test(nm)?"video/mp4":"image/jpeg"})),vid:/mp4$/.test(nm)}; o=s+sz; } return true; })();
   p.catch(()=>{ delete F.packs[id]; }); return F.packs[id]=p; };
 F.url=n=>F.src[n]&&F.src[n].url;
-function clip(n){ const s=F.src[n]; if(!s) return null; if(s.tex) return s; s.n=n;
+function clip(n){ let s=F.src[n]; if(!s&&/~2$/.test(n)){ const o=F.src[n.slice(0,-2)]; if(o) s=F.src[n]={url:o.url,vid:o.vid}; } if(!s) return null; if(s.tex) return s; s.n=n;
   if(s.vid){ const v=document.createElement("video"); v.src=s.url; v.muted=true; v.loop=true; v.playsInline=true; v.setAttribute("playsinline",""); v.preload="auto"; s.el=v; s.tex=new THREE.Texture(v); s.w=1280; s.h=720; v.addEventListener("loadeddata",()=>{ s.ready=true; s.w=v.videoWidth; s.h=v.videoHeight; s.tex.needsUpdate=true; }); }
   else { const i=new Image(); i.onload=()=>{ s.ready=true; s.w=i.naturalWidth; s.h=i.naturalHeight; s.tex.needsUpdate=true; }; i.src=s.url; s.el=i; s.tex=new THREE.Texture(i); }
   s.tex.minFilter=s.tex.magFilter=THREE.LinearFilter; s.tex.generateMipmaps=false; return s; }
@@ -62,9 +62,9 @@ function rect(u,s,asp,scale,px,py,sx,sy){ if(!s) return; const ia=s.w/s.h; let z
 
 F.enter=async function(v){ F.v=v; F.fx={}; F.conf.length=0; F.a=F.b=null; F.m=1; F.shot=""; F.day=v.scene.outdoor&&(v.scene.time==="day"||v.scene.time==="sunset"||v.scene.time==="sunrise"); const p=v.scene.pal; F.U.c0.value.set(p[0]); F.U.c1.value.set(p[1]||p[0]); DK.setRoom(null,p); DK.view=DK.viewT=0; DK.live=null; DK.on=false;
   F.L=LEDGE[v.id]||.8; F.H=HEAD[v.id]||.44;
-  const q=[F.pack("shared"),F.pack(v.id)]; try{ await Promise.all(q); }catch(e){ console.log("film",e.message); } if(F.v!==v) return; [v.id+"_g",v.id+"_p","x_"+v.id,DOOR[v.id]||"d_club",HALL[v.id]||"c_club"].forEach(clip);
+  F.pack("talk").catch(()=>{}); try{ await F.pack(v.id); }catch(e){ console.log("film",e.message); } if(F.v!==v) return; [v.id+"_g",v.id+"_p","x_"+v.id,DOOR[v.id]||"d_club",HALL[v.id]||"c_club"].forEach(clip);
   const g=clip(v.id+"_g"); if(g){ const go=()=>{ if(F.v!==v) return; const c=document.createElement("canvas"); c.width=640; c.height=360; c.getContext("2d").drawImage(g.el,0,0,640,360); DK.setRoom(c,p); }; if(g.el.readyState>=2) go(); else g.el.addEventListener("loadeddata",go,{once:true}); } };
-F.ready=v=>!!(F.src[v.id+"_g"]&&F.src["d_club"]);
+F.ready=v=>!!(F.src[v.id+"_g"]&&F.src["x_"+v.id]);
 const beatRate=(s,bpm)=>{ const beats=Math.max(1,Math.round((s.el.duration||4)*2)); return bpm/60*(s.el.duration||4)/beats; };   // clips are filmed at 120 BPM
 /* hold the loop to the beat: the dancers bounce on your kick, not near it */
 function lock(s,bp,bpm){ if(!s||!s.vid||!s.el.duration) return playV(s); const D=s.el.duration, n=Math.max(1,Math.round(D*2)), want=(((bp%n)+n)%n)/n*D; let e=want-s.el.currentTime; if(e>D/2) e-=D; if(e<-D/2) e+=D; const base=beatRate(s,bpm); const fr=((e/D*n)%1+1.5)%1-.5; playV(s,base*(1+Math.max(-.12,Math.min(.12,fr*.35)))); }
@@ -77,7 +77,9 @@ F.draw=function(dt,shot){
   if(shot==="drive"){ to("x_"+v.id,.01); const u=(typeof ARR!=="undefined"?ARR.t:0)/7; F.kb.r=[1.02+u*.34,.5,.56-u*.02,.5,.52]; bars=.055; sweep=F.day?0:.6; ex=.98+.02*Math.sin(t*2.3); }
   else if(shot==="door"){ to(DOOR[v.id]||"d_club",.45); F.kb.r=[1.04,.5,.45,.5,.46]; bars=.055; playV(F.b,1); }
   else if(shot==="backstage"){ to(HALL[v.id]||"c_club",.45); const u=Math.max(0,((typeof ARR!=="undefined"?ARR.t:0)-12.6)/5.6); F.kb.r=[1.02+u*u*.75,.5,.5,.5,.5]; bars=.055; ex=1+u*u*.5; playV(F.b,1); }
-  else if(shot==="talk"){ to(F.src[F.talker]? F.talker : "t_promoter",.35); const q=asp<1; F.kb.r=[q?1:1.06,.5,.4,q?.5:.42,q?.34:.42]; F.talkT=(F.talkT||0)+dt; playV(F.b,F.talking?1:.5); }
+  else if(shot==="talk"){ const nm=F.src[F.talker]? F.talker : F.src.t_promoter? "t_promoter" : DOOR[v.id]||"d_club", q=asp<1, R=[q?1:1.06,.5,.4,q?.5:.4,q?.34:.42]; F.tq=F.tq||{}; if(F.tq.n!==nm){ F.tq={n:nm,k:0,w:0}; const s=to(nm,.35); if(s&&s.vid) s.el.currentTime=.25; } F.tq.w-=dt;
+    const seg=F.talking? [.25,1.72] : [1.95,2.95], cur=F.b; if(cur&&cur.vid&&nm[0]==="t"&&cur.el.readyState>=2&&F.tq.w<=0&&(cur.el.currentTime>seg[1]-.2||cur.el.currentTime<seg[0]-.15)){ F.tq.k^=1; const o=clip(nm+(F.tq.k?"~2":"")); if(o){ o.el.currentTime=seg[0]; to(o.n,.2); F.tq.w=.35; } }
+    F.kb.r=R; if(F.ka) F.ka.r=F.ka.r||R; playV(F.b,F.talking?1:.7); }
   else { // the room
     const peak=S.burst>.35||F.hands>0||(hype>.8&&dance>.7&&Math.floor(bp/16)%2===1); F.hands=Math.max(0,F.hands-dt); F.pkT=peak? 1.2 : Math.max(0,(F.pkT||0)-dt); to(F.pkT>0&&F.src[pk]? pk : g, peak?.28:.7);
     const lazy=J.isReal? Math.max(.42,Math.min(1,.4+dance*1.15)) : 1; [F.a,F.b].forEach(s=>{ if(s&&(s.n===g||s.n===pk)) lazy<.97? playV(s,beatRate(s,bpm)*lazy) : lock(s,bp,bpm); });
@@ -100,7 +102,7 @@ F.draw=function(dt,shot){
   if(J&&J.isReal) updBubbles();
 };
 function confetti(dt,asp){ const L=S.confetti; if(!L.length){ if(F.cn){ F.cm.count=0; F.cn=0; } return; } S.confetti=L.filter(f=>(f.y+=f.vy*dt*1.4)>-1); const n=F.cn=Math.min(260,S.confetti.length), o=F.o; F.cm.count=n; for(let i=0;i<n;i++){ const f=S.confetti[i]; f.r+=dt*5; const z=6/(3+f.z*.55); o.position.set((f.x+Math.sin(f.r*.6)*.4)*z*.075/asp*1.2,(f.y*.19-.75)*Math.min(1.4,z),0); o.rotation.set(f.r,f.r*.7,f.r*.4); const q=.017*z; o.scale.set(q/asp*1.1,q*1.7,1); o.updateMatrix(); F.cm.setMatrixAt(i,o.matrix); F.cm.setColorAt(i,F.col.set(f.c)); } F.cm.instanceMatrix.needsUpdate=true; F.cm.instanceColor.needsUpdate=true; F.R.render(F.cs,F.cc); }
-F.stop=()=>{ Object.values(F.src).forEach(s=>stopV(s)); F.v=null; };
+F.reset=()=>{ F.tq=null; }; F.stop=()=>{ Object.values(F.src).forEach(s=>stopV(s)); F.v=null; };
 F.init=init; return F;
 })();
 
@@ -115,7 +117,7 @@ perfStep=function(now){ const F=FILM; if(!F.R) return; const d=(now-(F.pt||now))
   if(F.ft>.03&&F.pr>1){ F.pr=Math.max(1,F.pr-.25); F.bad=(F.bad||0)+1; } else if(F.ft<.0195&&F.pr<F.prMax&&(F.bad||0)<3) F.pr=Math.min(F.prMax,F.pr+.25); else return; F.prT=now; F.R.setPixelRatio(F.pr); resize(); };
 /* wait for the pictures before the car pulls up */
 const runArrival0=runArrival; runArrival=function(){ const v=S.v, go=()=>{ if(!S||S.v!==v) return; $("fade").innerHTML=""; runArrival0(); }; if(FILM.ready(v)){ go(); return; }
-  $("live").classList.add("arriving"); const f=$("fade"); f.style.opacity=1; f.innerHTML=`<div class="fl"><div class="tc-sub">${esc(v.city)}</div><div class="tc-title">${esc(v.name)}</div><div class="fl-b"><i></i></div></div>`; const t0=performance.now(), tm=setInterval(()=>{ const p=((FILM.prog[v.id]||0)*.6+(FILM.prog.shared||0)*.4), b=f.querySelector("i"); if(b) b.style.width=Math.round(p*100)+"%"; if(!S||S.v!==v){ clearInterval(tm); f.innerHTML=""; f.style.opacity=0; return; } if(FILM.ready(v)||performance.now()-t0>45000){ clearInterval(tm); go(); } },120); };
+  $("live").classList.add("arriving"); const f=$("fade"); f.style.opacity=1; f.innerHTML=`<div class="fl"><div class="tc-sub">${esc(v.city)}</div><div class="tc-title">${esc(v.name)}</div><div class="fl-b"><i></i></div></div>`; const t0=performance.now(), tm=setInterval(()=>{ const p=FILM.prog[v.id]||0, b=f.querySelector("i"); if(b) b.style.width=Math.round(p*100)+"%"; if(!S||S.v!==v){ clearInterval(tm); f.innerHTML=""; f.style.opacity=0; return; } if(FILM.ready(v)||performance.now()-t0>45000){ clearInterval(tm); go(); } },120); };
 const openDialogue0=openDialogue; openDialogue=function(cb){ FILM.talker=FILM.TALK(buildDialogueName()); openDialogue0(cb); FILM.talker=FILM.TALK(DLG.d.name); $("live").classList.add("talking"); };
 function buildDialogueName(){ return ""; }
 const dlgSay0=dlgSay; dlgSay=function(t){ dlgSay0(t); if(DLG.d) FILM.talker=FILM.TALK(DLG.d.name); FILM.talking=true; };
