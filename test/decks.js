@@ -307,7 +307,7 @@ function update(dt,o={}){
   const rot=v=>(.5-v)*4.7; D.M.ch.forEach((c,ci)=>{ const di=deckOfCh(ci), d=di<0?null:D.decks[di]; for(const n in KZ) c[n].rotation.y=rot(d? d.ch[n] : .5); let f=d? d.ch.fader : 0; if(D.live&&d) f=di===0||D.live.mixing?1:.0; c.sf=(c.sf==null?f:c.sf+(f-c.sf)*Math.min(1,dt*(D.live?3:40))); c.fader.position.z=1.95-c.sf*.8;
     const raw=d? (D.live? (di===0||D.live.mixing? (o.level||0)*.95 : 0) : peak(d.g&&d.g.an)) : 0; c.pk=Math.max(raw,(c.pk||0)-dt*1.6); const n=Math.round(clampN((20*Math.log10(c.pk+1e-4)+36)/39,0,1)*12); c.leds.forEach((m,k)=>m.color.setHex(k<n? LEDC(k) : 0x14161a)); c.cueM.emissiveIntensity=d&&(d.playing||D.live)?.6:.08; });
   D.M.masterK.rotation.y=rot(D.master); D.M.depthK.rotation.y=rot(D.fx.depth); D.M.beatK.rotation.y=rot(D.fx.beat/4); D.M.fxK.rotation.y=rot(D.fx.type/2); D.M.xf.position.x=-.18+(D.xf-.5)*.9; D.M.fxM.emissiveIntensity=D.fx.on?(bl0()?1.8:.9):.25; if(fN%6===0) drawFx();
-  const k=o.pulse||0, h=o.hype||0; D.rimL.intensity=D.rimR.intensity=(.35+k*.7+h*.45)*(.42+.58*u); D.key.intensity=(o.day?1.3:.62); D.hemi.intensity=o.day?.5:.14;
+  const k=o.pulse||0, h=o.hype||0; D.rimL.intensity=D.rimR.intensity=(.3+k*.55+h*.35)*(.3+.7*u); D.key.intensity=(o.day?1.3:.62); D.hemi.intensity=o.day?.5:.14;
 }
 const bl0=()=>performance.now()%900<450;
 function render(){ D.R.shadowMap.enabled=true; D.R.shadowMap.type=T.PCFSoftShadowMap; D.R.autoClear=false; D.R.clearDepth(); D.R.render(D.scene,D.cam); }
