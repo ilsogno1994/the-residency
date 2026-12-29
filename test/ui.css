@@ -87,3 +87,4 @@ body.playing #live.arriving #meters,body.playing #live.arriving .livegrid,body.p
 #hub h3,#pick h2,.vart+*+h2,#sheetCard h2,.panel h2,.sec-h h2,.res-head h2,.item h3,.hud h3,.offer h2,.offer h3{font-family:Anton,Impact,"Arial Narrow",sans-serif!important;font-weight:400!important;letter-spacing:.012em}
 .lobby{display:block!important}.lobby .menu{display:none!important}
 .specs div:nth-child(1),.specs div:nth-child(3),.specs div:nth-child(5),.specs div:nth-child(6),.specs div:nth-child(8){display:none}
+#live.crateopen #startOv,#live.crateopen .bz{display:none}

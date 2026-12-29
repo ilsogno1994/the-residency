@@ -77,7 +77,7 @@ F.draw=function(dt,shot){
   if(shot==="drive"){ to("x_"+v.id,.01); const u=(typeof ARR!=="undefined"?ARR.t:0)/7; F.kb.r=[1.02+u*.34,.5,.56-u*.02,.5,.52]; bars=.036; sweep=F.day?0:.6; ex=.98+.02*Math.sin(t*2.3); }
   else if(shot==="door"){ to(DOOR[v.id]||"d_club",.45); F.kb.r=[1,.5,.5,.5,.5]; bars=.036; playV(F.b,1); }
   else if(shot==="backstage"){ to(HALL[v.id]||"c_club",.45); const u=Math.max(0,((typeof ARR!=="undefined"?ARR.t:0)-12.6)/5.6); F.kb.r=[1.02+u*u*.75,.5,.5,.5,.5]; bars=.036; ex=1+u*u*.5; playV(F.b,1); }
-  else if(shot==="talk"){ const nm=F.src[F.talker]? F.talker : F.src.t_promoter? "t_promoter" : DOOR[v.id]||"d_club", q=asp<1, R=[q?1:1.06,.5,.4,q?.5:.4,q?.34:.42]; F.tq=F.tq||{}; if(F.tq.n!==nm){ F.tq={n:nm,k:0,w:0}; const s=to(nm,.35); if(s&&s.vid) s.el.currentTime=.25; } F.tq.w-=dt;
+  else if(shot==="talk"){ const nm=F.src[F.talker]? F.talker : F.src.t_promoter? "t_promoter" : DOOR[v.id]||"d_club", q=asp<1, R=q?[1,({t_promoter:.58})[nm]||.5,.4,.5,.34]:[1.34,({t_promoter:.6,t_teacher:.46})[nm]||.5,.4,.3,.42]; F.tq=F.tq||{}; if(F.tq.n!==nm){ F.tq={n:nm,k:0,w:0}; const s=to(nm,.35); if(s&&s.vid) s.el.currentTime=.25; } F.tq.w-=dt;
     const seg=F.talking? [.25,1.72] : [1.95,2.95], cur=F.b; if(cur&&cur.vid&&nm[0]==="t"&&cur.el.readyState>=2&&F.tq.w<=0&&(cur.el.currentTime>seg[1]-.2||cur.el.currentTime<seg[0]-.15)){ F.tq.k^=1; const o=clip(nm+(F.tq.k?"~2":"")); if(o){ o.el.currentTime=seg[0]; to(o.n,.2); F.tq.w=.35; } }
     F.kb.r=R; if(F.ka) F.ka.r=F.ka.r||R; playV(F.b,F.talking?1:.7); }
   else { // the room
