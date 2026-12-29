@@ -11,6 +11,7 @@ async def main():
             async def r(rt):
                 u=rt.request.url
                 if "three.min.js" in u: return await rt.fulfill(path="/home/claude/work/node_modules/three/build/three.min.js")
+                if "/config.js" in u: return await rt.fulfill(content_type="text/javascript",body="")   # the test supplies its own
                 if u.startswith("http://localhost/"):
                     f=os.path.join(T,u[17:].split("?")[0] or "index.html"); return await (rt.fulfill(path=f) if os.path.isfile(f) else rt.fulfill(status=404))
                 if u.startswith(("data:","blob:")): return await rt.continue_()
