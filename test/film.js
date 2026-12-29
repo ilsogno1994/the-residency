@@ -23,7 +23,7 @@ function clip(n){ let s=F.src[n]; if(!s&&/~2$/.test(n)){ const o=F.src[n.slice(0
   s.tex.minFilter=s.tex.magFilter=THREE.LinearFilter; s.tex.generateMipmaps=false; return s; }
 F.clip=clip;
 const playV=(s,rate)=>{ if(!s||!s.vid) return; const v=s.el; if(rate&&Math.abs(v.playbackRate-rate)>.004) v.playbackRate=Math.max(.25,Math.min(3,rate)); if(v.paused){ const p=v.play(); p&&p.catch(()=>{}); } if(v.readyState>=2&&v.currentTime!==s.ct){ s.ct=v.currentTime; s.tex.needsUpdate=true; s.ready=true; } };
-const stopV=s=>{ if(s&&s.vid&&!s.el.paused) s.el.pause(); };
+const stopV=s=>{ if(s&&s.vid&&s.el&&!s.el.paused) s.el.pause(); };
 
 /* ---------- the shader: two shots crossfading, plus light, smoke and lasers on top ---------- */
 const FS=`precision highp float; varying vec2 v; uniform sampler2D a,b; uniform vec4 ra,rb; uniform float m,beat,amp,lo,hi,pulse,hype,t,ex,sat,fog,ice,co2,las,red,fire,asp,warm,bars,sweep,grain; uniform vec3 c0,c1;

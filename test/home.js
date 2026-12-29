@@ -39,6 +39,9 @@ H.mount=mount; return H; })();
   const r0=renderHome; renderHome=function(){ r0(); document.querySelectorAll(".gig[data-venue]").forEach(g=>{ const u=FILM.url("v_"+g.dataset.venue), sw=g.querySelector(".sw"); if(u&&sw) sw.style.setProperty("background-image",`url(${u})`,"important"); }); if(HUB.on) HUB.paint(); };
   const p0=renderProHome; renderProHome=function(){ try{ p0(); }catch(e){} }; rotateBg=function(){}; }
 
+/* ---------- after the set ---------- */
+{ const q0=renderResults; renderResults=function(r){ q0(r); const h=$("results").querySelector(".res-head"), u=FILM.url("v_"+r.v.id); if(h){ h.classList.add("rs"); if(u) h.style.backgroundImage=`linear-gradient(90deg,rgba(7,8,11,.86),rgba(7,8,11,.25) 70%),linear-gradient(0deg,rgba(7,8,11,.8),transparent 60%),url(${u})`; const best=r.parts.slice().sort((a,b)=>b[1]-a[1])[0], low=r.parts.slice().sort((a,b)=>a[1]-b[1])[0], d=document.createElement("div"); d.className="rs-b"; d.innerHTML=`<p>${esc(r.score>=82?"That’s how you close a room.":r.score>=60?"Good night’s work.":"Everybody has nights like this. I’ve heard worse from bigger names.")} ${best?esc(`Strongest: ${best[0].toLowerCase()}.`):""} ${low&&low!==best?esc(`Next time: ${low[0].toLowerCase()}.`):""}</p>`; BILLY.face(d); h.append(d); r.score>=60?BILLY.party(4):BILLY.talk(4); } }; }
+
 /* ---------- loading: real places, a few seconds, never longer than it takes ---------- */
 { const M={warehouse:"blindtiger",detroit:"drugstore",garage:"stereo",ibiza87:"amnesia",dc10:"dc10",berghain:"berghain",space:"ushuaia",boiler:"fabric",tip:"academy"}; slideArt=function(sl){ const u=FILM.url("v_"+(M[sl.k]||"unvrs")); return `<div class="ls-pic" style="background-image:url(${u||""})"></div>`; }; }
 
