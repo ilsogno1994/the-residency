@@ -20,3 +20,7 @@ Metrics: select * from metrics.daily_active | retention | session_length | playe
 
 # Tests
 bash test/run_sql.sh; node --test test/billy.test.mjs; python3 test/e2e.py
+
+# Invites
+Accounts are invite only once schema.sql is in. The owner (an address in metrics.owners) calls make_invite(name, password, days) and gets a code back. Sign-up sends the code and password as `CLOUD.signUp(email,password,alias,{code,key})`. Each invite works once and the password is stored hashed.
+Until Supabase is connected, invites are sealed links made at test/invite/ and progress stays in the player's browser.

@@ -5,6 +5,7 @@ sh=lambda c:subprocess.run(["su","postgres","-c",c],check=True,capture_output=Tr
 sh(f"{PG}/initdb -D {W}/d"); sh(f"{PG}/pg_ctl -D {W}/d -o '-p 5498 -k {W} -c listen_addresses=' -l {W}/log -w start")
 db=psycopg2.connect(host=W,port=5498,user="postgres",dbname="postgres"); db.autocommit=True; cur=db.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
 for f in ["stubs.sql","../schema.sql"]: cur.execute(open(os.path.join(H,f)).read())
+cur.execute("alter table auth.users disable trigger invite_only")
 mails={}; pages=[]; topics={}; down=False; n=0
 def J(o): return json.dumps(o,default=str)
 def own(q,a=()): cur.execute("reset role"); cur.execute(q,a); return cur.fetchall() if cur.description else None

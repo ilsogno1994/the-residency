@@ -4,6 +4,8 @@
 \set X '''00000000-0000-0000-0000-00000000000c'''
 create function public.t(ok boolean, what text) returns void language plpgsql as $$ begin if ok is not true then raise exception 'FAIL %',what; end if; raise notice 'ok %',what; end $$;
 create function public.denied(q text, what text) returns void language plpgsql as $$ begin begin execute q; exception when others then raise notice 'ok % (%)',what,sqlerrm; return; end; raise exception 'FAIL allowed: %',what; end $$;
+select denied($$insert into auth.users(raw_user_meta_data) values('{"alias":"Nope"}')$$,'no account without an invite');
+alter table auth.users disable trigger invite_only;
 insert into auth.users values(:A,'{"alias":"Ana"}'),(:B,'{"alias":"Bo"}'),(:X,null);
 select t((select alias from profiles where id=:A)='Ana' and (select alias from profiles where id=:X)='DJ','profile created on signup');
 set role authenticated; set request.uid='00000000-0000-0000-0000-00000000000a';
@@ -60,4 +62,10 @@ reset role; insert into daily_activity(user_id,day,sessions,online_seconds) valu
 select t((select pct from metrics.retention where day_n=1)=50.0 and (select came_back from metrics.retention where day_n=7)=0 and not exists(select 1 from metrics.retention where day_n=30),'retention math');
 select t((select players from metrics.funnel where step=3)=1 and (select players from metrics.funnel where step=8)=2,'funnel math'); select t((select count(*) from metrics.daily_active)>=3 and (select count(*) from metrics.session_length)=1 and (select count(*) from metrics.player_time)=3 and (select questions from metrics.billy_daily)=3,'metric views run');
 set role authenticated; select set_config('request.uid',:B,false); select t(owner_dashboard() is null,'numbers page closed to players'); reset role; update auth.users set email='stef@test' where id=:A; insert into metrics.owners values('Stef@test'); set role authenticated; select set_config('request.uid',:A,false); select t((owner_dashboard()->>'players')::int=3 and jsonb_array_length(owner_dashboard()->'funnel')=8 and jsonb_array_length(owner_dashboard()->'people')=3,'numbers page opens for the owner'); reset role;
+alter table auth.users enable trigger invite_only; select set_config('request.uid',:B,false); set role authenticated; select denied($$select make_invite('x','secret1')$$,'players cannot make invites');
+select set_config('request.uid',:A,false); select make_invite('New one','secret1') as inv2 \gset
+select denied('select * from private.invites','invites are private'); reset role;
+select denied(format('insert into auth.users(raw_user_meta_data) values(jsonb_build_object(''invite'',%L,''invite_key'',''wrong'')) ',:'inv2'),'wrong invite password');
+insert into auth.users(id,raw_user_meta_data) values('00000000-0000-0000-0000-00000000000d',jsonb_build_object('alias','New','invite',:'inv2','invite_key','secret1')); select t((select raw_user_meta_data='{"alias":"New"}' from auth.users where id='00000000-0000-0000-0000-00000000000d'),'invited player gets in, password not kept');
+select denied(format('insert into auth.users(raw_user_meta_data) values(jsonb_build_object(''invite'',%L,''invite_key'',''secret1'')) ',:'inv2'),'invite works once'); delete from auth.users where id='00000000-0000-0000-0000-00000000000d';
 select set_config('request.uid',:A,false); set role authenticated; select delete_my_account(); reset role; select t(not exists(select 1 from careers) and (select count(*) from profiles)=2,'account deletion clears data');

@@ -136,6 +136,23 @@ begin
 end $$;
 create trigger on_player_created after insert on auth.users for each row execute function public.handle_new_player();
 
+-- Invite only. The owner makes an invite with a password; an account can only be created with both, once.
+create extension if not exists pgcrypto with schema extensions;
+create schema if not exists private; revoke all on schema private from public, anon, authenticated;
+create table private.invites(code uuid primary key default gen_random_uuid(), name text not null default '', pass text not null, made_at timestamptz not null default now(), expires_at timestamptz, used_by uuid, used_at timestamptz);
+create function public.check_invite() returns trigger language plpgsql security definer set search_path='' as $$
+declare i private.invites; c text:=new.raw_user_meta_data->>'invite'; k text:=new.raw_user_meta_data->>'invite_key';
+begin
+  if c is null or k is null or c !~* '^[0-9a-f-]{36}$' then raise exception 'invite needed'; end if;
+  select * into i from private.invites where code=c::uuid for update;
+  if not found or i.used_at is not null or i.expires_at<now() or i.pass<>extensions.crypt(k,i.pass) then raise exception 'invite not valid'; end if;
+  update private.invites set used_by=new.id, used_at=now() where code=i.code;
+  new.raw_user_meta_data:=new.raw_user_meta_data-'invite'-'invite_key';   -- the password is never kept
+  return new;
+end $$;
+revoke all on function public.check_invite() from public, anon, authenticated;
+create trigger invite_only before insert on auth.users for each row execute function public.check_invite();
+
 create function public.touch_profile() returns trigger language plpgsql set search_path='' as $$
 begin new.updated_at:=now(); return new; end $$;
 create trigger touch before update on public.profiles for each row execute function public.touch_profile();
@@ -353,6 +370,15 @@ commit;
 -- ============ the owner's numbers page inside the game ============
 create table metrics.owners(email text primary key);   -- add your own address: insert into metrics.owners values('you@example.com');
 revoke all on metrics.owners from public, anon, authenticated;
+create function public.make_invite(p_name text, p_password text, p_days int default null) returns uuid language plpgsql security definer set search_path='' as $$
+declare c uuid;
+begin
+  if auth.uid() is null or not exists(select 1 from auth.users u join metrics.owners o on lower(o.email)=lower(u.email) where u.id=auth.uid()) then raise exception 'owner only'; end if;
+  if length(coalesce(p_password,''))<6 then raise exception 'password too short'; end if;
+  insert into private.invites(name,pass,expires_at) values(left(coalesce(p_name,''),28),extensions.crypt(p_password,extensions.gen_salt('bf',10)),now()+make_interval(days=>p_days)) returning code into c;
+  return c;
+end $$;
+revoke all on function public.make_invite(text,text,int) from public, anon; grant execute on function public.make_invite(text,text,int) to authenticated;
 create function public.owner_dashboard() returns jsonb language plpgsql stable security definer set search_path='' as $$
 begin
   if auth.uid() is null or not exists(select 1 from auth.users u join metrics.owners o on lower(o.email)=lower(u.email) where u.id=auth.uid()) then return null; end if;

@@ -48,8 +48,8 @@ function stopAll(){ leaveRoom(); clearInterval(beatT); clearInterval(lobbyT); be
 
 /* ---------- accounts ---------- */
 const here=()=>location.origin+location.pathname;
-async function signUp(email,password,alias){ if(!enabled()) return off; try{ await ensure();
-  const {data,error}=await sb.auth.signUp({email,password,options:{data:{alias:String(alias||"DJ").slice(0,28)}, emailRedirectTo:here()}}); if(error) throw error;
+async function signUp(email,password,alias,inv){ if(!enabled()) return off; try{ await ensure();
+  const {data,error}=await sb.auth.signUp({email,password,options:{data:Object.assign({alias:String(alias||"DJ").slice(0,28)},inv?{invite:inv.code,invite_key:inv.key}:{}), emailRedirectTo:here()}}); if(error) throw error;
   if(data.session) await applyUser(data.user); return {ok:true, needsEmailConfirm:!data.session}; }catch(e){ return fail(e); } }
 async function signIn(email,password){ if(!enabled()) return off; try{ await ensure(); const {data,error}=await sb.auth.signInWithPassword({email,password}); if(error) throw error; await applyUser(data.user); return {ok:true}; }catch(e){ return fail(e); } }
 // Refuses if the last progress could not be saved, unless force is passed.
