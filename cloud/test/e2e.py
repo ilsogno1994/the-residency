@@ -24,7 +24,7 @@ def bind(page):
         if kind=="signin": return J({"data":{"id":mails[a["email"]],"email":a["email"]}} if a["email"] in mails else {"error":{"message":"Invalid login"}})
         if kind=="bc": await push(page,a["topic"],"broadcast",a["event"],a["payload"]); return "{}"
         if kind in("track","untrack"):
-            t=topics.setdefault(a["topic"],{}); t[uid]=[1] if kind=="track" else t.pop(uid,None)
+            t=topics.setdefault(a["topic"],{}); t[uid]=[a["p"]] if kind=="track" else t.pop(uid,None)
             if kind=="untrack": t.pop(uid,None)
             await push(None,a["topic"],"presence","sync",t); return "{}"
         if down: return J({"error":{"message":"offline"}})
@@ -43,7 +43,7 @@ def bind(page):
         except psycopg2.Error as e: return J({"error":{"message":str(e).split("\n")[0]}})
     return srv
 GAME="""window.C={xp:0,cash:300,rep:0,followers:120,gear:[],crew:[],b2bDone:[],invites:[],history:[],played:{}}; window.ev=[]; window.playing=false;
-CLOUD.beatNow=0; for(const k of ['auth','invite','match','turn','peer','audio','score','matchEnd','declined','error','message']) CLOUD.on(k,d=>ev.push([k,k==='audio'?{state:d.state}:d]));
+CLOUD.beatNow=0; for(const k of ['auth','invite','match','turn','peer','audio','score','matchEnd','declined','error','message']) CLOUD.on(k,d=>ev.push([k,k==='audio'?{state:d.state}:d])); for(const k of ['roomPeer','roomSay','room']) CLOUD.on(k,d=>ev.push([k,d]));
 CLOUD.on('audio',d=>{ if(d.stream){ const x=window.ax=window.ax||new AudioContext(); x.resume(); const a=window.an=x.createAnalyser(); a.fftSize=2048; x.createMediaStreamSource(d.stream).connect(a); } });
 window.level=()=>{ const b=new Float32Array(2048); an.getFloatTimeDomainData(b); return Math.sqrt(b.reduce((s,v)=>s+v*v,0)/2048); };
 window.deck=()=>{ const x=new AudioContext(), o=x.createOscillator(), g=x.createGain(), d=x.createMediaStreamDestination(); g.gain.value=.5; o.connect(g).connect(d); o.start(); x.resume(); return d.stream; };
@@ -87,6 +87,9 @@ async def main():
         await bo.evaluate("CLOUD.passTurn()"); await until(ana,"CLOUD.match.myTurn&&CLOUD.match.turnNo===3","turn comes back"); await ana.evaluate("CLOUD.sendMessage('fire')"); await until(bo,"ev.some(e=>e[0]==='message'&&e[1].text==='fire')","chat line")
         await ana.evaluate("CLOUD.submitScore(80)"); await bo.evaluate("CLOUD.submitScore(90)"); await until(ana,"ev.some(e=>e[0]==='score'&&e[1].b2b==85)","combined score reaches both")
         await bo.evaluate("CLOUD.leaveMatch()"); await until(ana,"!CLOUD.match&&ev.some(e=>e[0]==='matchEnd')","leaving ends it for both")
+        await ana.evaluate("CLOUD.joinRoom('pacha',{n:'Ana',k:{n:'Female_Adult_08'}})"); await bo.evaluate("CLOUD.joinRoom('pacha',{n:'Bo',k:{n:'Male_Adult_12'}})"); await until(ana,"ev.some(e=>e[0]==='room'&&e[1].count===2)","both in the same club"); await bo.evaluate("CLOUD.move([1,2,0,3.1,'wave'])"); await until(ana,"ev.some(e=>e[0]==='roomPeer'&&e[1].n==='Bo'&&e[1].s&&e[1].s[1]===2&&e[1].k.n==='Male_Adult_12')","Ana sees Bo walk")
+        await bo.evaluate("CLOUD.shout('tune')"); await until(ana,"ev.some(e=>e[0]==='roomSay'&&e[1].t==='tune'&&e[1].n==='Bo')","Ana hears Bo talk"); await bo.evaluate("CLOUD.move(['x',2,0,1,0])"); await asyncio.sleep(.3); check(await ana.evaluate("!ev.some(e=>e[0]==='roomPeer'&&e[1].s&&e[1].s[0]==='x')"),"bad positions ignored")
+        await bo.evaluate("CLOUD.joinRoom('fabric',{n:'Bo'})"); await until(ana,"ev.some(e=>e[0]==='roomPeer'&&e[1].n===undefined&&e[1].s===null)","Bo leaves the club and disappears"); await ana.evaluate("(ev.length=0,CLOUD.block('"+bid+"'))"); await ana.evaluate("CLOUD.leaveRoom()"); await ana.evaluate("CLOUD.joinRoom('fabric',{n:'Ana'})"); await asyncio.sleep(.4); await bo.evaluate("CLOUD.move([5,5,0,0,0])"); await asyncio.sleep(.4); check(await ana.evaluate("!ev.some(e=>e[0]==='roomPeer'&&e[1].s)"),"blocked players stay invisible")
         check(await ana.evaluate("CLOUD.askBilly('hi')") is None,"Billy unavailable: null"); await ana.evaluate("window.billyMock={data:{answer:'Woof'}}"); check(await ana.evaluate("CLOUD.askBilly('hi',{level:3})")=="Woof","Billy answers"); await ana.evaluate("CLOUD.config.billy=false"); check(await ana.evaluate("CLOUD.askBilly('hi')") is None,"Billy off: null")
         check((await bo.evaluate("CLOUD.deleteAccount()"))["ok"] and own("select count(*) c from profiles where alias='Bo'")[0]["c"]==0,"delete account")
         await b.close(); print(n,"checks passed")

@@ -313,6 +313,10 @@ create policy b2b_listen on realtime.messages for select to authenticated using 
 create policy b2b_send on realtime.messages for insert to authenticated with check (extension in ('broadcast','presence') and exists(
   select 1 from public.b2b_matches m where 'match:'||m.id::text=(select realtime.topic()) and m.status='active' and (select auth.uid()) in (m.a,m.b)));
 
+-- The walkable world: one channel per street or club, for signed-in players only. Positions and chat pass through and are never stored.
+create policy world_listen on realtime.messages for select to authenticated using (extension in ('broadcast','presence') and (select realtime.topic()) ~ '^room:[a-z0-9_]{1,40}$');
+create policy world_send on realtime.messages for insert to authenticated with check (extension in ('broadcast','presence') and (select realtime.topic()) ~ '^room:[a-z0-9_]{1,40}$');
+
 -- ============ metrics: read in the Supabase dashboard (SQL editor), e.g. select * from metrics.daily_active; ============
 create view metrics.daily_active as
   select day, count(*) as players, sum(sessions) as sessions, round(sum(online_seconds)/3600.0,1) as online_hours, round(sum(play_seconds)/3600.0,1) as play_hours

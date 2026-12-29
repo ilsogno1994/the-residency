@@ -2,3 +2,9 @@ app/Generated/
 app/*.xcodeproj/
 app/build/
 .DS_Store
+world-src/node_modules/
+test/world/gal.html
+test/world/lineup.*
+test/world/room.*
+test/world/thumb.*
+test/world/p/v_t.bin

@@ -46,7 +46,7 @@ void main(){ vec2 p=vec2(v.x,1.-v.y); vec3 c=m>=.999? s(b,rb,p,wb) : m<=.001? s(
  c*=ex; c+=(h(v*900.+t)-.5)*grain; vec2 d=v-.5; c*=1.-dot(d,d)*.55; if(bars>.001){ float y=abs(v.y-.5); c*=1.-smoothstep(.5-bars-.001,.5-bars,y); }
  gl_FragColor=vec4(c,1.); }`;
 function init(){
-  if(F.R) return true; const cv=$("cv3"); try{ F.R=R3.renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:"high-performance"}); }catch(e){ return false; }
+  if(F.R) return true; const cv=$("cv3"); try{ F.R=R3.renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:"high-performance"}); }catch(e){ return false; }
   const R=F.R; F.prMax=Math.min(2,window.devicePixelRatio||1); F.pr=Math.min(F.prMax,1.75); R.setPixelRatio(F.pr); R.toneMapping=THREE.ACESFilmicToneMapping; R.toneMappingExposure=1.12; R.outputEncoding=THREE.sRGBEncoding; R.autoClear=false;
   const blk=new THREE.DataTexture(new Uint8Array([0,0,0,255]),1,1,THREE.RGBAFormat); blk.needsUpdate=true; F.blk=blk; const V=(x=0,y=0,z=1,w=1)=>new THREE.Vector4(x,y,z,w), U={a:{value:blk},b:{value:blk},ra:{value:V(.5,.5)},rb:{value:V(.5,.5)},c0:{value:new THREE.Color(1,0,.4)},c1:{value:new THREE.Color(0,.8,1)}};
   "m,beat,amp,lo,hi,pulse,hype,t,ex,sat,fog,ice,co2,las,red,fire,asp,warm,bars,sweep,grain,wa,wb".split(",").forEach(k=>U[k]={value:0}); U.m.value=U.ex.value=U.sat.value=1; U.grain.value=.022; F.U=U;
@@ -60,7 +60,7 @@ F.to=to;
 /* place a picture on screen: scale, and which point of the picture sits at which point of the screen */
 function rect(u,s,asp,scale,px,py,sx,sy){ if(!s) return; const ia=s.w/s.h; let zx,zy; if(asp>ia){ zx=1; zy=ia/asp; } else { zy=1; zx=asp/ia; } zx/=scale; zy/=scale; let cx=px-(sx-.5)*zx, cy=py-(sy-.5)*zy; cx=Math.max(zx/2,Math.min(1-zx/2,cx)); cy=Math.max(zy/2,cy); u.value.set(cx,cy,zx,zy); }
 
-F.enter=async function(v){ F.v=v; F.fx={}; F.conf.length=0; F.a=F.b=null; F.m=1; F.shot=""; F.day=v.scene.outdoor&&(v.scene.time==="day"||v.scene.time==="sunset"||v.scene.time==="sunrise"); const p=v.scene.pal; F.U.c0.value.set(p[0]); F.U.c1.value.set(p[1]||p[0]); DK.setRoom(null,p); DK.view=DK.viewT=0; DK.live=null; DK.on=false;
+F.enter=async function(v){ if(!PACKS[v.id]&&typeof WALK!=='undefined'){ F.v=v; F.fx={}; F.conf.length=0; F.day=false; DK.setRoom(null,v.scene.pal); DK.view=DK.viewT=0; DK.live=null; DK.on=false; return; } F.v=v; F.fx={}; F.conf.length=0; F.a=F.b=null; F.m=1; F.shot=""; F.day=v.scene.outdoor&&(v.scene.time==="day"||v.scene.time==="sunset"||v.scene.time==="sunrise"); const p=v.scene.pal; F.U.c0.value.set(p[0]); F.U.c1.value.set(p[1]||p[0]); DK.setRoom(null,p); DK.view=DK.viewT=0; DK.live=null; DK.on=false;
   F.L=LEDGE[v.id]||.8; F.H=HEAD[v.id]||.44;
   F.pack("talk").catch(()=>{}); try{ await F.pack(v.id); }catch(e){ console.log("film",e.message); } if(F.v!==v) return; [v.id+"_g",v.id+"_p","x_"+v.id,DOOR[v.id]||"d_club",HALL[v.id]||"c_club"].forEach(clip);
   const g=clip(v.id+"_g"); if(g){ const go=()=>{ if(F.v!==v) return; const c=document.createElement("canvas"); c.width=640; c.height=360; c.getContext("2d").drawImage(g.el,0,0,640,360); DK.setRoom(c,p); }; if(g.el.readyState>=2) go(); else g.el.addEventListener("loadeddata",go,{once:true}); } };

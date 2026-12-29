@@ -43,7 +43,7 @@ async function switchUser(u){
   }
   emit("auth",{user:u?{id:u.id,email:u.email}:null});
 }
-function stopAll(){ clearInterval(beatT); clearInterval(lobbyT); beatT=lobbyT=0; avail=false; sid=null; players=[]; invites=[]; sentId=null; again=null;
+function stopAll(){ leaveRoom(); clearInterval(beatT); clearInterval(lobbyT); beatT=lobbyT=0; avail=false; sid=null; players=[]; invites=[]; sentId=null; again=null;
   if(match) closeMatch("signed out"); if(invCh){ sb.removeChannel(invCh); invCh=null; } }
 
 /* ---------- accounts ---------- */
@@ -126,6 +126,18 @@ async function askBilly(question,state){ const q=String(question||"").trim().sli
   try{ const {data,error}=await Promise.race([sb.functions.invoke("billy",{body:{question:q,state:state||{}}}), new Promise((_,no)=>setTimeout(()=>no(new Error("slow")),12000))]);
     return !error&&data&&typeof data.answer==="string"&&data.answer.trim() || null; }catch(e){ return null; } }
 
+/* ---------- the walkable world: who is in the same street or club as you ---------- */
+let rm=null; const near=new Set();
+async function joinRoom(id,me){ if(!user) return off; if(rm&&rm.id===id){ rm.me=me; return {ok:true}; } leaveRoom(); const r=rm={id,me,names:{},blocked:new Set()}; try{ await sb.realtime.setAuth(); const {data}=await sb.from("b2b_blocks").select("blocked_id"); (data||[]).forEach(b=>r.blocked.add(b.blocked_id)); }catch(e){} if(rm!==r||!user) return off;
+  const okp=k=>k&&k!==user.id&&!r.blocked.has(k); r.ch=sb.channel("room:"+id,{config:{private:true,broadcast:{self:false},presence:{key:user.id}}});
+  r.ch.on("presence",{event:"sync"},()=>{ if(rm!==r) return; const st=r.ch.presenceState(), ids=Object.keys(st).filter(okp).slice(0,30); r.names={}; ids.forEach(k=>r.names[k]=(st[k]&&st[k][0])||{}); near.forEach(k=>{ if(!r.names[k]){ near.delete(k); emit("roomPeer",{id:k,s:null}); } }); emit("room",{id,count:ids.length+1}); if(r.last) move(r.last); })
+    .on("broadcast",{event:"m"},({payload:p})=>{ if(rm!==r||!p||!okp(p.i)||!r.names[p.i]||!Array.isArray(p.s)||p.s.length!==5||!p.s.slice(0,4).every(Number.isFinite)) return; near.add(p.i); const n=r.names[p.i]; emit("roomPeer",{id:p.i,s:p.s,n:n.n,k:n.k}); })
+    .on("broadcast",{event:"c"},({payload:p})=>{ if(rm===r&&p&&okp(p.i)&&r.names[p.i]&&typeof p.t==="string") emit("roomSay",{id:p.i,n:r.names[p.i].n,t:p.t.slice(0,120)}); })
+    .subscribe(async s=>{ if(rm===r&&s==="SUBSCRIBED"){ await r.ch.track({n:String(me.n||"DJ").slice(0,28),k:me.k||null}); if(r.last) move(r.last); } }); return {ok:true}; }
+function move(s){ if(!rm||!user||!rm.ch) return; rm.last=s; rm.ch.send({type:"broadcast",event:"m",payload:{i:user.id,s}}); }
+let shoutT=0; function shout(t){ if(!rm||!user||!rm.ch||Date.now()-shoutT<900) return; shoutT=Date.now(); rm.ch.send({type:"broadcast",event:"c",payload:{i:user.id,t:String(t).slice(0,120)}}); }
+function leaveRoom(){ const r=rm; rm=null; near.forEach(k=>emit("roomPeer",{id:k,s:null})); near.clear(); if(r&&r.ch) try{ sb.removeChannel(r.ch); }catch(e){} }
+
 /* ---------- lobby and invites ---------- */
 async function setAvailable(v){ if(!user) return off; try{ await rpc("set_available",{p_on:!!v}); avail=!!v; clearInterval(lobbyT); lobbyT=0; if(avail){ lobbyT=setInterval(()=>tick(),CFG.lobbyMs); await tick(true); } emit("available",avail); return {ok:true}; }catch(e){ return fail(e); } }
 async function tick(first){ if(!user||!avail) return; try{ if(!first) await rpc("set_available",{p_on:true}); await listAvailable(); await pollInvites(); }catch(e){} }
@@ -204,5 +216,6 @@ function resumeAudio(){ return match&&match.el? match.el.play() : Promise.resolv
 
 window.CLOUD={ config:CFG, get enabled(){ return enabled(); }, get user(){ return user&&{id:user.id,email:user.email}; }, get players(){ return players.slice(); }, get invites(){ return invites.slice(); }, get available(){ return avail; }, get match(){ return pub()||null; },
   init, on, signUp, signIn, signOut, resetPassword, setPassword, deleteAccount, guest, load:tryLoad, save, mergeCareer, publishProfile, track, myStats, ownerStats, ranks, askBilly,
-  setAvailable, listAvailable, invite, cancelInvite, accept, decline, block, passTurn, sendMessage, submitScore, leaveMatch, setAudio, resumeAudio };
+  setAvailable, listAvailable, invite, cancelInvite, accept, decline, block, passTurn, sendMessage, submitScore, leaveMatch, setAudio, resumeAudio,
+  joinRoom, move, shout, leaveRoom, get room(){ return rm&&rm.id; } };
 })();

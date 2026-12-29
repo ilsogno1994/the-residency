@@ -1,0 +1,1 @@
+{"name":"residency-world","private":true,"type":"module","scripts":{"build":"esbuild main.js --bundle --minify --format=esm --outfile=../test/world/world.js --target=es2021"},"dependencies":{"three":"0.188.0","esbuild":"0.25.0"}}

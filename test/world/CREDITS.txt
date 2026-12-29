@@ -1,0 +1,22 @@
+The Residency: the walkable world
+
+People: Microsoft Rocketbox Avatar Library, Copyright (c) Microsoft Corporation, MIT License.
+https://github.com/microsoft/Microsoft-Rocketbox
+Meshes, textures and everyday animations converted, reduced and recoloured for this game.
+
+Dance moves: AIST++ Dance Motion Dataset annotations, Google LLC, CC BY 4.0.
+https://google.github.io/aistplusplus_dataset/
+https://creativecommons.org/licenses/by/4.0/
+Eight-beat loops cut from the motion annotations and retargeted to the people in this game.
+R. Li, S. Yang, D. A. Ross, A. Kanazawa, "AI Choreographer: Music Conditioned 3D Dance Generation with AIST++", ICCV 2021.
+S. Tsuchida, S. Fukayama, M. Hamasaki, M. Goto, "AIST Dance Video Database", ISMIR 2019.
+
+3D engine: three.js, Copyright (c) 2010-2026 three.js authors, MIT License. https://threejs.org
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
