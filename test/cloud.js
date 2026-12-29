@@ -118,6 +118,7 @@ async function beat(why){ if(!user) return; if(why==="tick"&&document.visibility
   const m=ls.get(META); if(user&&!saving&&(!ready||(m&&m.dirty))) save(); }
 async function track(name,props){ if(!user) return off; try{ const {error}=await sb.from("game_events").insert({name,props:props||{}}); if(error) throw error; return {ok:true}; }catch(e){ return fail(e); } }
 async function myStats(){ if(!user) return null; try{ return await rpc("my_stats"); }catch(e){ return null; } }
+async function ownerStats(){ if(!user) return null; try{ return await rpc("owner_dashboard"); }catch(e){ return null; } }   // null for everyone but the owner
 async function ranks(){ if(!user) return []; try{ const {data,error}=await sb.from("public_players").select("*").not("rating","is",null).order("rating",{ascending:false}).limit(100); if(error) throw error; return data; }catch(e){ return []; } }
 
 /* ---------- AI Billy: null means "use the scripted Billy" ---------- */
@@ -202,6 +203,6 @@ async function signal(m,p){ if(match!==m) return;
 function resumeAudio(){ return match&&match.el? match.el.play() : Promise.resolve(); }
 
 window.CLOUD={ config:CFG, get enabled(){ return enabled(); }, get user(){ return user&&{id:user.id,email:user.email}; }, get players(){ return players.slice(); }, get invites(){ return invites.slice(); }, get available(){ return avail; }, get match(){ return pub()||null; },
-  init, on, signUp, signIn, signOut, resetPassword, setPassword, deleteAccount, guest, load:tryLoad, save, mergeCareer, publishProfile, track, myStats, ranks, askBilly,
+  init, on, signUp, signIn, signOut, resetPassword, setPassword, deleteAccount, guest, load:tryLoad, save, mergeCareer, publishProfile, track, myStats, ownerStats, ranks, askBilly,
   setAvailable, listAvailable, invite, cancelInvite, accept, decline, block, passTurn, sendMessage, submitScore, leaveMatch, setAudio, resumeAudio };
 })();
