@@ -3730,7 +3730,7 @@ function renderSchool(){
     <div class="sec-h" style="margin-top:0"><h2>The Residency Academy</h2><button class="btn ghost small" data-go="home">Back to the lobby</button></div>
     <div class="panel schoolhero">
       <div style="flex:1;min-width:240px">
-        <div class="mute" style="font-size:14px">Four weeks. Twenty lessons. Learn it and play it at the same time, on your own decks.</div>
+        <div class="mute" style="font-size:14px">Four weeks. Twenty lessons. Learn it and play it at the same time, on the decks on screen or your own.</div>
         <div class="xp" style="margin-top:10px"><div style="width:${done/CURR.length*100}%"></div></div>
         <div style="margin-top:6px;font-size:14px"><b>${done}</b> of ${CURR.length} lessons complete</div>
         ${nx? `<button class="btn" style="margin-top:14px" data-lesson="${nx.id}">${done? "Continue" : "Start"}: ${lessonTag(nx)}, ${esc(nx.title)}</button>` : `<p class="newsline" style="margin-top:14px">Curriculum complete. You earned your residency.</p>`}
@@ -3738,7 +3738,7 @@ function renderSchool(){
       </div>
       <div class="panel" style="flex:1;min-width:240px;background:var(--surface2)">
         <b>How lessons work</b>
-        <ul class="tips" style="margin-top:6px"><li><b>Read</b> it on your laptop or phone.</li><li><b>Watch</b> video breakdowns.</li><li><b>On the decks:</b> plug in your mixer or controller and do the drill live while The Residency's crowd listens and grades it. Works with rekordbox, Traktor, Serato or any setup, because the crowd hears your actual audio.</li></ul>
+        <ul class="tips" style="margin-top:6px"><li><b>Read</b> it on your laptop or phone.</li><li><b>Watch</b> video breakdowns.</li><li><b>On the decks:</b> do the drill on the decks on screen, or plug in your own mixer or controller. The crowd listens to your actual audio and grades it, so rekordbox, Traktor and Serato all work.</li></ul>
       </div>
     </div>
     ${weeks.map((w,i)=>{ const ls=CURR.filter(l=>l.wk===i+1); const dn=ls.filter(l=>lessonDone(l.id)).length;
@@ -3758,7 +3758,7 @@ function openLesson(id, tab){
     : `<ol class="drill">${l.drill.map(d=>`<li>${esc(d)}</li>`).join("")}</ol>
        <div class="midibox" id="midiBox"><b>Your controller</b><div class="mute" style="font-size:14px" id="midiStat">Plug in your controller or mixer, then tap Detect.</div><div class="midiact"><i id="midiDot"></i><span id="midiLast" class="mute" style="font-size:13px"></span></div><button class="btn ghost small" id="midiGo" style="margin-top:8px">Detect controller</button></div>
        <div class="panel" style="margin-top:12px;background:var(--surface2)"><b>Pass the drill live</b><div class="mute" style="font-size:14px;margin:4px 0 10px">${esc(chk.label)}. The crowd listens to your decks and grades it.</div>
-       ${st.decks? '<p class="newsline" style="margin:0 0 10px">Passed on the decks ✓</p>' : ""}<button class="btn" data-lessonplay="${l.id}">Do this drill on my decks</button></div>`;
+       ${st.decks? '<p class="newsline" style="margin:0 0 10px">Passed on the decks ✓</p>' : ""}<button class="btn" data-lessonplay="${l.id}">Do this drill</button></div>`;
   $("sheetCard").innerHTML=`
     <div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="mute" style="font-size:14px">${lessonTag(l)}</div><h2>${esc(l.title)}</h2></div><button class="btn ghost small" id="closeSheet">Close</button></div>
     <div class="choice ltabs" role="group" style="margin:12px 0"><button data-ltab="read" aria-pressed="${LV.tab==="read"}">Read</button><button data-ltab="watch" aria-pressed="${LV.tab==="watch"}">Watch</button><button data-ltab="decks" aria-pressed="${LV.tab==="decks"}">On the decks</button></div>
