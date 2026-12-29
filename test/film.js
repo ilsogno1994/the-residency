@@ -74,9 +74,9 @@ F.draw=function(dt,shot){
   for(const k in fx) fx[k]=Math.max(0,fx[k]-dt);
   U.t.value=t; U.asp.value=asp; U.beat.value=bp; let bars=0, ex=1, amp=0, sweep=0, sat=1, dk=0;
   const g=v.id+"_g", pk=v.id+"_p";
-  if(shot==="drive"){ to("x_"+v.id,.01); const u=(typeof ARR!=="undefined"?ARR.t:0)/7; F.kb.r=[1.02+u*.34,.5,.56-u*.02,.5,.52]; bars=.055; sweep=F.day?0:.6; ex=.98+.02*Math.sin(t*2.3); }
-  else if(shot==="door"){ to(DOOR[v.id]||"d_club",.45); F.kb.r=[1.04,.5,.45,.5,.46]; bars=.055; playV(F.b,1); }
-  else if(shot==="backstage"){ to(HALL[v.id]||"c_club",.45); const u=Math.max(0,((typeof ARR!=="undefined"?ARR.t:0)-12.6)/5.6); F.kb.r=[1.02+u*u*.75,.5,.5,.5,.5]; bars=.055; ex=1+u*u*.5; playV(F.b,1); }
+  if(shot==="drive"){ to("x_"+v.id,.01); const u=(typeof ARR!=="undefined"?ARR.t:0)/7; F.kb.r=[1.02+u*.34,.5,.56-u*.02,.5,.52]; bars=.036; sweep=F.day?0:.6; ex=.98+.02*Math.sin(t*2.3); }
+  else if(shot==="door"){ to(DOOR[v.id]||"d_club",.45); F.kb.r=[1,.5,.5,.5,.5]; bars=.036; playV(F.b,1); }
+  else if(shot==="backstage"){ to(HALL[v.id]||"c_club",.45); const u=Math.max(0,((typeof ARR!=="undefined"?ARR.t:0)-12.6)/5.6); F.kb.r=[1.02+u*u*.75,.5,.5,.5,.5]; bars=.036; ex=1+u*u*.5; playV(F.b,1); }
   else if(shot==="talk"){ const nm=F.src[F.talker]? F.talker : F.src.t_promoter? "t_promoter" : DOOR[v.id]||"d_club", q=asp<1, R=[q?1:1.06,.5,.4,q?.5:.4,q?.34:.42]; F.tq=F.tq||{}; if(F.tq.n!==nm){ F.tq={n:nm,k:0,w:0}; const s=to(nm,.35); if(s&&s.vid) s.el.currentTime=.25; } F.tq.w-=dt;
     const seg=F.talking? [.25,1.72] : [1.95,2.95], cur=F.b; if(cur&&cur.vid&&nm[0]==="t"&&cur.el.readyState>=2&&F.tq.w<=0&&(cur.el.currentTime>seg[1]-.2||cur.el.currentTime<seg[0]-.15)){ F.tq.k^=1; const o=clip(nm+(F.tq.k?"~2":"")); if(o){ o.el.currentTime=seg[0]; to(o.n,.2); F.tq.w=.35; } }
     F.kb.r=R; if(F.ka) F.ka.r=F.ka.r||R; playV(F.b,F.talking?1:.7); }
@@ -84,7 +84,7 @@ F.draw=function(dt,shot){
     const peak=S.burst>.35||F.hands>0||(hype>.8&&dance>.7&&Math.floor(bp/16)%2===1); F.hands=Math.max(0,F.hands-dt); F.pkT=peak? 1.2 : Math.max(0,(F.pkT||0)-dt); to(F.pkT>0&&F.src[pk]? pk : g, peak?.28:.7);
     const lazy=J.isReal? Math.max(.42,Math.min(1,.4+dance*1.15)) : 1; [F.a,F.b].forEach(s=>{ if(s&&(s.n===g||s.n===pk)) lazy<.97? playV(s,beatRate(s,bpm)*lazy) : lock(s,bp,bpm); });
     amp=(.0035+.0125*dance)*(J.kick===false?.35:1)*(S.wreckT>0?.15:1); let r;
-    if(shot==="cine"||shot==="floor"){ const k=shot==="floor"? 4 : Math.floor(S.cineT/8)%4, u=(S.cineT%8)/8, e=[[1.02+u*.1,.5,.45,.5,.5],[1.75,.3+u*.12,.42,.5,.5],[1.75,.7-u*.12,.42,.5,.5],[1.45-u*.2,.5,.6,.5,.62],[1.5,.5+(S.yaw||0)*.22,F.L-.17+(S.pitch||0)*-.1,.5,.6]][k]; r=e; bars=shot==="cine"?.055:0; if(F.ck!==k){ F.ck=k; } }
+    if(shot==="cine"||shot==="floor"){ const k=shot==="floor"? 4 : Math.floor(S.cineT/8)%4, u=(S.cineT%8)/8, e=[[1.02+u*.1,.5,.45,.5,.5],[1.75,.3+u*.12,.42,.5,.5],[1.75,.7-u*.12,.42,.5,.5],[1.45-u*.2,.5,.6,.5,.62],[1.5,.5+(S.yaw||0)*.22,F.L-.17+(S.pitch||0)*-.1,.5,.6]][k]; r=e; bars=shot==="cine"?.05:0; if(F.ck!==k){ F.ck=k; } }
     else { const u=DK.view*DK.view*(3-2*DK.view), rv=shot==="reveal"&&typeof ARR!=="undefined"&&ARR.on? smooth(18.2,22.6,ARR.t) : 1; if(shot==="reveal"&&typeof ARR!=="undefined"&&ARR.on){ DK.viewT=ARR.t<20? 1 : 0; ex=.02+.98*smooth(18.3,21.2,ARR.t); } r=[1.12+u*.2,.5+(S.yaw||0)*.045,F.L,.5,(asp<1?.715:.742)-u*(asp<1?.36:.475)]; dk=1; }
     [F.ka,F.kb].forEach((k,i)=>{ const s=i?F.b:F.a; if(k&&s&&(s.n===g||s.n===pk)){ k.r=r; k.warp=true; } });
     if(J.isReal){ sat=.8+.2*Math.min(1,dance*2.2); ex*=.86+.18*Math.min(1,hype*1.3); }
