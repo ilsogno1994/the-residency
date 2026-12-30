@@ -52,3 +52,13 @@ The test build is invite only on a new device. Use your own invite link, with th
 ## Still open
 - Connect Supabase, then wire the sign-up screen to the invite-only accounts in `cloud/schema.sql`.
 - Test on real phones, and with real DJ gear through an audio input.
+
+## Version 1.0 files (test/)
+- `life.js` pockets, trades, nights out, homes, visitors, headliners, festival requirements
+- `dog.js` Billy on foot (engine part: `world-src/billy.js`)
+- `school.js` the training film, drills, and the clips that set feedback opens
+- `tunes.js` menu and club music, folder and rekordbox import, taste, MIDI controllers
+- `together.js` pay, festival characters, back to back on one computer, first steps
+- `news.js` what's new, newer-version prompt, log-off questions
+
+To announce an update: edit `cloud/news.json`, raise `version`, run `python3 cloud/build-test.py`, commit.
