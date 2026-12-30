@@ -1,7 +1,8 @@
 # build.py: base game + the new layers -> test/index.html
-import re,hashlib,glob
-V=hashlib.md5(b''.join(open(f,'rb').read() for f in sorted(glob.glob('/home/claude/the-residency/test/*.js')+glob.glob('/home/claude/the-residency/test/*.css')+glob.glob('/home/claude/the-residency/test/world/world.js')))).hexdigest()[:8]
-src=open('/home/claude/the-residency/index.html',encoding='utf8').read()
+import re,hashlib,glob,os
+ROOT=os.environ.get('RES_ROOT') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+V=hashlib.md5(b''.join(open(f,'rb').read() for f in sorted(glob.glob(ROOT+'/test/*.js')+glob.glob(ROOT+'/test/*.css')+glob.glob(ROOT+'/test/world/world.js')))).hexdigest()[:8]
+src=open(ROOT+'/index.html',encoding='utf8').read()
 a=src.index('<script>try{\n( function () {'); b=src.index('<script type="application/octet-stream" id="glbDancer">'); c=src.index('<script>\nconst PIP=')
 s=src[:a]+src[c:]     # the old 3D people and their loaders are gone, so the page is far lighter
 s=s.replace('const LS = "he-rise-career-v2";','const LS = "he-rise-career-v2-test";')
@@ -14,4 +15,4 @@ for a_,b_ in [('Learn it and play it at the same time, on your own decks.','Lear
  ('Do this drill on my decks','Do this drill')]:
     assert a_ in s, a_; s=s.replace(a_,b_)
 i=s.rindex('</body>'); s=s[:i]+''.join(f'<script src="{f}?v={V}"></script>\n' for f in ['packs.js','decks.js','crate.js','film.js','billy.js','config.js','cloud.js','ai.js','cast.js','kit.js','start.js','account.js','home.js','walk.js'])+s[i:]
-open('/home/claude/the-residency/test/index.html','w',encoding='utf8').write(s); print(len(s))
+open(ROOT+'/test/index.html','w',encoding='utf8').write(s); print(len(s))
