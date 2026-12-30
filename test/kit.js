@@ -7,7 +7,7 @@ const ITEMS=[
  {id:"t0",k:"top",n:"What you came in",d:"It’s fine. It’s honest.",c:0,st:1,o:{}},
  {id:"t1",k:"top",n:"Black, no logo",d:"The uniform. Nobody has ever been wrong in it.",c:0,st:1,o:{c:"#0d0d10"},p:{aura:1}},
  {id:"t2",k:"top",n:"Your own merch",d:"Your name across your own chest. Bold.",c:0,st:1,o:{c:"#101014",pr:{t:"$",s:"plain",c:"#f4f1ea"}},p:{fame:5}},
- {id:"t3",k:"top",n:"The Residency crew",d:"Billy on the back. He picked the font.",c:0,st:1,o:{c:"#e8e4da",pr:{logo:1,c:"#101014"}},p:{respect:5}},
+ {id:"t3",k:"top",n:"The Residency crew",d:"Billy on the back. She picked the font.",c:0,st:1,o:{c:"#e8e4da",pr:{logo:1,c:"#101014"}},p:{respect:5}},
  {id:"t4",k:"top",n:"Charity shop find",d:"Two dollars. Somebody’s dad loved this.",c:0,st:1,o:{c:"#7a4a2a",pr:{t:"BINGO ’94",s:"small",c:"#f4d9a0"}},p:{ear:1}},
  {id:"b0",k:"bottom",n:"What you came in",d:"Load-bearing.",c:0,st:1,o:{}},
  {id:"b1",k:"bottom",n:"Black jeans",d:"Hides everything. Everything.",c:0,st:1,o:{c:"#101014"}},

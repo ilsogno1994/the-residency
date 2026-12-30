@@ -8,3 +8,5 @@ test/world/lineup.*
 test/world/room.*
 test/world/thumb.*
 test/world/p/v_t.bin
+world-src/assets/out/
+world-src/assets/__pycache__/

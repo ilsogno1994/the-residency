@@ -1,15 +1,14 @@
 /* ===================== BILLY: the dog from the logo, alive in the game. Coach, guide and booth mate ===================== */
 const BILLY=(()=>{
 const B={els:[], mood:"idle", talkT:0, rec:null, wake:false, wait:0, ai:false, voice:true};
-/* a live portrait: three filmed loops that dissolve into each other */
-B.face=function(host){ const w=document.createElement("div"); w.className="bil"; const V={}; ["idle","talk","party"].forEach(k=>{ const v=document.createElement("video"); v.muted=true; v.loop=true; v.playsInline=true; v.setAttribute("playsinline",""); v.setAttribute("aria-hidden","true"); V[k]=v; w.append(v); }); host&&host.prepend(w); const o={w,V,cur:""}; B.els.push(o);
-  FILM.pack("billy").then(()=>{ for(const k in V) V[k].src=FILM.url("billy_"+k); V.talk.addEventListener("timeupdate",()=>{ if(o.cur==="talk"&&V.talk.currentTime>2.3) V.talk.currentTime=.72; }); paint(o,true); }).catch(()=>{}); return o; };
-function paint(o,force){ if(!force&&o.cur===B.mood) return; if(!o.V.idle.src) return; o.cur=B.mood; for(const k in o.V){ const on=k===B.mood, v=o.V[k]; v.classList.toggle("on",on); if(on){ if(k==="talk") v.currentTime=.72; const p=v.play(); p&&p.catch(()=>{}); } else setTimeout(()=>{ if(o.cur!==k) v.pause(); },220); } }
+/* a live portrait: two matched pictures and a bit of puppetry, so she breathes, talks and gets carried away */
+B.face=function(host){ const w=document.createElement("div"); w.className="bil"; w.innerHTML='<i class="b0"></i><i class="b1"></i><i class="b2"></i>'; host&&host.prepend(w); const o={w,cur:""}; B.els.push(o); paint(o,true); return o; };
+function paint(o,force){ if(!force&&o.cur===B.mood) return; o.cur=B.mood; o.w.dataset.m=B.mood; }
 B.set=m=>{ B.mood=m; B.els=B.els.filter(o=>o.w.isConnected||o.w.parentNode); B.els.forEach(o=>paint(o)); };
 let mt=0; B.talk=function(sec){ clearTimeout(mt); B.set("talk"); mt=setTimeout(()=>B.set("idle"),sec*1000); }; B.party=function(sec=3){ clearTimeout(mt); B.set("party"); mt=setTimeout(()=>B.set("idle"),sec*1000); };
-B.rest=()=>B.els.forEach(o=>Object.values(o.V).forEach(v=>v.pause()));
+B.rest=()=>{};
 
-/* ---------- what he knows: your own numbers, bookings and lessons ---------- */
+/* ---------- what she knows: your own numbers, bookings and lessons ---------- */
 const KEY=["1A","2A","3A","4A","5A","6A","7A","8A","9A","10A","11A","12A"];
 const hist=()=>(C.history||[]).filter(h=>h.mode!=="practice");
 B.nextGig=function(){ const c=(C.contracts||[]).find(c=>c.status==="active"); if(c){ const v=VENUES.find(x=>x.id===c.venue); if(v) return {v,t:`Your residency at ${v.name}, night ${c.played+1} of ${c.nights}.`}; }
@@ -30,7 +29,7 @@ B.answer=function(raw){ const q=raw.toLowerCase().replace(/^(hey|hi|yo|ok)?[\s,]
   if(/last set|stat|record|history|how many/.test(q)){ const h=hist(); if(!h.length) return "No sets on the record yet. The garage party is waiting."; const a=Math.round(h.reduce((x,y)=>x+y.score,0)/h.length), l=h[h.length-1]; return `${h.length} set${h.length>1?"s":""} so far, ${a} on average. Last one: ${l.venue}, grade ${l.grade} with ${l.score}.`; }
   if(/money|cash|broke|fee/.test(q)) return `You’ve got ${money(C.cash)} and ${Math.round(C.followers).toLocaleString()} followers.`;
   if(/level|xp/.test(q)){ const l=lvlOf(C.xp); return `Level ${l}, ${TITLES[l-1]}. ${l<10?Math.max(0,Math.round(xpFor(l+1)-C.xp))+" XP to the next one.":"That’s the top."}`; }
-  if(/who are you|your name|cone|collar/.test(q)) return "I’m Billy. I ate a record once, that’s why the cone. Now I listen to them instead."; if(/thank|cheers|love/.test(q)){ B.party(2.6); return "Any time. Now go play."; } if(/^(hi|hey|hello|yo|sup)\b/.test(q)) return `Hey ${C.alias||"you"}. ${B.nextGig().t}`; if(/joke/.test(q)) return "Why did the DJ bring a ladder? To reach the high hats.";
+  if(/who are you|your name|cone|collar/.test(q)) return "I’m Billy. Cane Corso, bit of Dogo, all heart. I ate a record once, so they made the cone out of one. I’m not big. Everyone else is small."; if(/thank|cheers|love/.test(q)){ B.party(2.6); return "Any time. Now go play."; } if(/^(hi|hey|hello|yo|sup)\b/.test(q)) return `Hey ${C.alias||"you"}. ${B.nextGig().t}`; if(/joke/.test(q)) return "Why did the DJ bring a ladder? To reach the high hats.";
   const n=NAV.find(x=>x[1].test(q)); if(n){ B.open(false); HUB.go(n[0]); return "Here you go."; }
   return "I can tell you your next gig, what to work on, how any part of the decks works, or about any club in the game. Try “how do I swap the bass?”"; };
 B.context=()=>{ const s=djScore()||{}, g=B.nextGig(), l=nextLesson(); return {alias:C.alias||"",level:lvlOf(C.xp),title:TITLES[lvlOf(C.xp)-1],djscore:s.overall||null,rating:djRating(),cash:Math.round(C.cash),followers:Math.round(C.followers),rep:Math.round(C.rep),sound:soundName(),mode:C.mode,nextGig:g.t,nextLesson:l?l.title:"",lastFix:B.coach(),recentSets:hist().slice(-4).map(h=>({venue:h.venue,score:h.score,grade:h.grade}))}; };
@@ -40,13 +39,13 @@ B.mount=function(){ if($("billy")) return; const d=document.createElement("div")
   $("bilX").onclick=()=>B.open(false); $("bilF").onsubmit=e=>{ e.preventDefault(); const q=$("bilQ").value.trim(); if(q){ $("bilQ").value=""; B.ask(q); } }; $("bilSg").onclick=e=>{ if(e.target.tagName==="BUTTON") B.ask(e.target.textContent); }; $("bilMic").onclick=()=>B.listen(!B.wake); };
 B.open=function(on){ B.mount(); $("billy").classList.toggle("hidden",!on); if(on){ B.els.forEach(o=>paint(o,true)); if(!$("bilLog").children.length) say("him",`Hey ${C.alias||"you"}. ${B.nextGig().t}`); setTimeout(()=>{ if(matchMedia("(pointer:fine)").matches) $("bilQ").focus(); },60); } else { try{ speechSynthesis.cancel(); }catch(e){} } };
 function say(who,t){ const l=$("bilLog"), p=document.createElement("p"); p.className=who; p.textContent=t; l.append(p); while(l.children.length>30) l.firstChild.remove(); l.scrollTop=l.scrollHeight; return p; }
-B.speak=function(t){ B.talk(Math.min(9,1+t.length/15)); if(!B.voice||!B.spoken||!window.speechSynthesis) return; try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.rate=1.04; u.pitch=.82; u.onend=()=>{ B.busy=false; B.set("idle"); }; B.busy=true; speechSynthesis.speak(u); }catch(e){} };
+B.speak=function(t){ B.talk(Math.min(9,1+t.length/15)); if(!B.voice||!B.spoken||!window.speechSynthesis) return; try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.rate=1.04; u.pitch=1.18; u.onend=()=>{ B.busy=false; B.set("idle"); }; B.busy=true; speechSynthesis.speak(u); }catch(e){} };
 B.ask=async function(q,spoken){ B.open(true); B.spoken=!!spoken||B.wake; say("me",q); let a=null; if(typeof CLOUD!=="undefined"&&CLOUD.askBilly&&!/\b(open|go to|take me|show me|play|book)\b/i.test(q)){ const p=say("him","…"); B.set("talk"); try{ a=await CLOUD.askBilly(q,B.context()); }catch(e){} p.remove(); } if(a==null) a=B.answer(q); say("him",a); B.speak(a); try{ CLOUD.track("billy_asked",{}); }catch(e){} };
 B.listen=function(on){ const SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR){ say("him","This browser can’t hear me out loud. Type it instead, or use Chrome or Safari."); return; } B.wake=on; $("bilMic").setAttribute("aria-pressed",on); if(!on){ B.rec&&B.rec.stop(); return; }
   if(!B.rec){ const r=B.rec=new SR(); r.continuous=true; r.lang="en-US"; r.onresult=e=>{ if(B.busy) return; const t=e.results[e.results.length-1][0].transcript.trim(), m=t.match(/\b(?:hey|hay|hi|yo)[\s,]+bill(?:y|ie)?\b[\s,.!?]*(.*)$/i), open=!$("billy").classList.contains("hidden"); if(m||open){ const s=m?m[1]:t; if(s) B.ask(s,true); } }; r.onerror=e=>{ if(/not-allowed/.test(e.error)){ B.wake=false; $("bilMic").setAttribute("aria-pressed",false); say("him","The mic is blocked. Allow it in your browser, then tap the mic again."); } }; r.onend=()=>{ if(B.wake) setTimeout(()=>{ if(B.wake&&!(S&&!S.done)) try{ r.start(); }catch(e){} },400); }; }
   try{ B.rec.start(); say("him","Go ahead, I’m listening. From anywhere in the menus you can also say “Hey Billy”."); }catch(e){} };
 
-/* ---------- in the booth: he watches the decks and the room, and speaks up only when it helps ---------- */
+/* ---------- in the booth: she watches the decks and the room, and speaks up only when it helps ---------- */
 B.booth=function(){ if($("bz")) return; const d=document.createElement("div"); d.id="bz"; d.className="bz"; d.setAttribute("aria-live","polite"); d.innerHTML="<p></p>"; $("stage").append(d); B.face(d); };
 let hide=0; B.note=function(t,mood,sec){ B.booth(); const d=$("bz"); if(!d) return; if(typeof CRATE!=="undefined"&&CRATE.open) return; d.querySelector("p").textContent=t; d.classList.add("on"); mood==="party"? B.party(sec||4) : B.talk(sec||Math.min(7,1.6+t.length/17)); clearTimeout(hide); hide=setTimeout(()=>d.classList.remove("on"),(sec||Math.min(8,2.8+t.length/16))*1000); };
 B.hide=()=>{ const d=$("bz"); if(d) d.classList.remove("on"); };
@@ -59,6 +58,6 @@ B.watch=function(){ if(!S||S.done||!S.J.isReal||S.turn!=="you") return; const J=
   if(S.hype>.88&&S.dance>.75&&ok("peak",180)) return B.note("Look at them. Don’t touch a thing for eight bars.","party",4.5);
   if(S.dance<.22&&S.t>70&&ok("low",80)) return B.note(S.E<S.tgt?"The floor’s cooling. Bring something with more drive in the next blend.":"It’s a lot for this hour. Take it down a step and let them come to you."); };
 return B; })();
-/* he reacts to what the judge hears */
+/* she reacts to what the judge hears */
 { const m0=moment; moment=function(kind,text,pts,t){ const r=m0(kind,text,pts,t); if(S&&!S.done){ if(pts>=8&&(kind==="peak"||kind==="drop"||kind==="b2b"||kind==="blend")) BILLY.note(pick(["That’s the one!","Oh, they felt that.","Yes! Play that back in your head tonight."]),"party",3.2); else if(kind==="wreck") BILLY.note("Shake it off. Take one deck out, breathe, start the next blend clean."); } return r; }; }
 setInterval(()=>{ try{ BILLY.watch(); }catch(e){} },2500);

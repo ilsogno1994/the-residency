@@ -136,7 +136,7 @@ function build(renderer){
   const root=new T.Group(); D.scene.add(root); D.root=root; table();
   // booth top the gear sits on
   const lg=mesh(D.scene,new T.BoxGeometry(40,.3,6.6),mats.ledge,0,-.17,.3); lg.castShadow=false;
-  D.key=new T.SpotLight(0xfff4e6,.8,40,.75,.8,1); D.key.position.set(-4.5,11,3.5); D.key.target.position.set(0,0,0); D.key.castShadow=true; D.key.shadow.mapSize.set(2048,2048); D.key.shadow.bias=-.0006; D.key.shadow.camera.near=4; D.key.shadow.camera.far=22; D.scene.add(D.key,D.key.target);
+  D.keyL=new T.SpotLight(0xfff4e6,.8,40,.75,.8,1); D.keyL.position.set(-4.5,11,3.5); D.keyL.target.position.set(0,0,0); D.keyL.castShadow=true; D.keyL.shadow.mapSize.set(2048,2048); D.keyL.shadow.bias=-.0006; D.keyL.shadow.camera.near=4; D.keyL.shadow.camera.far=22; D.scene.add(D.keyL,D.keyL.target);
   D.hemi=new T.HemisphereLight(0xcfd8ff,0x08080a,.28); D.scene.add(D.hemi);
   D.rimL=new T.PointLight(0xff2e63,.9,16,1.6); D.rimL.position.set(-6,3,-5); D.rimR=new T.PointLight(0x2ad1ff,.9,16,1.6); D.rimR.position.set(6,3,-5); D.scene.add(D.rimL,D.rimR);
   D.ray=new T.Raycaster(); D.ready=true;
@@ -315,7 +315,7 @@ function update(dt,o={}){
   const rot=v=>(.5-v)*4.7; D.M.ch.forEach((c,ci)=>{ const di=deckOfCh(ci), d=di<0?null:D.decks[di]; for(const n in KZ) c[n].rotation.y=rot(d? d.ch[n] : .5); let f=d? d.ch.fader : 0; if(D.live&&d) f=di===0||di===1&&D.live.mixing?1:.0; c.sf=(c.sf==null?f:c.sf+(f-c.sf)*Math.min(1,dt*(D.live?3:40))); c.fader.position.z=1.95-c.sf*.8;
     const raw=d? (D.live? (di===0||di===1&&D.live.mixing? (o.level||0)*.95 : 0) : peak(d.g&&d.g.an)) : 0; c.pk=Math.max(raw,(c.pk||0)-dt*1.6); const n=Math.round(clampN((20*Math.log10(c.pk+1e-4)+36)/39,0,1)*12); c.leds.forEach((m,k)=>m.color.setHex(k<n? LEDC(k) : 0x14161a)); c.cueM.emissiveIntensity=d&&(d.playing||D.live)?.6:.08; });
   D.M.masterK.rotation.y=rot(D.master); D.M.depthK.rotation.y=rot(D.fx.depth); D.M.beatK.rotation.y=rot(D.fx.beat/4); D.M.fxK.rotation.y=rot(D.fx.type/2); D.M.xf.position.x=D.M.mid+(D.xf-.5)*.9; D.M.fxM.emissiveIntensity=D.fx.on?(bl0()?1.8:.9):.25; if(fN%6===0) drawFx();
-  const k=o.pulse||0, h=o.hype||0; D.rimL.intensity=D.rimR.intensity=(.3+k*.55+h*.35)*(.3+.7*u); D.key.intensity=(o.day?1.3:.62); D.hemi.intensity=o.day?.5:.14;
+  const k=o.pulse||0, h=o.hype||0; D.rimL.intensity=D.rimR.intensity=(.3+k*.55+h*.35)*(.3+.7*u); D.keyL.intensity=(o.day?1.3:.62); D.hemi.intensity=o.day?.5:.14;
 }
 const bl0=()=>performance.now()%900<450;
 /* the decks sit over the 3D room, so every part of them has to be solid */
@@ -323,5 +323,5 @@ function solid(){ D.scene.traverse(o=>{ for(const m of [].concat(o.material||[])
 function render(){ if(!D.sol){ D.sol=1; solid(); } D.R.shadowMap.enabled=true; D.R.shadowMap.type=T.PCFSoftShadowMap; D.R.autoClear=false; D.R.clearDepth(); D.R.render(D.scene,D.cam); }
 function stop(){ D.decks.forEach(d=>{ d.playing=false; d.loop=null; if(d.node) d.node.port.postMessage({t:0,k:.02,lp:null}); }); D.fx.on=false; applyAll(); }
 function key(e,dn){ if(!D.on||D.live||e.repeat&&dn||e.metaKey||e.ctrlKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||"")) return false; const k=e.key.toLowerCase(), M={q:["cue",0],w:["play",0],e:["sync",0],r:["loop",0],u:["cue",1],i:["play",1],o:["sync",1],p:["loop",1]}[k]; if(M){ press({k:M[0],d:M[1]},dn); return true; } return false; }
-Object.assign(D,{setRig,deckX,other,build,setRoom,update,render,audio,load,press,down,move,up,wheel,reset,analyse,fromFile,feedLive,stop,key,applyAll,now_:now,bpmOf,beatOf,audible,lead,masterBpm,play,seek,setV,getV,posAt,tm}); return D;
+D.nud=d=>setRate(d); Object.assign(D,{setRig,deckX,other,build,setRoom,update,render,audio,load,press,down,move,up,wheel,reset,analyse,fromFile,feedLive,stop,key,applyAll,now_:now,bpmOf,beatOf,audible,lead,masterBpm,play,seek,setV,getV,posAt,tm}); return D;
 })();

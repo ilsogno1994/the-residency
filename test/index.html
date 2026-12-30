@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Residency</title>
 <meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="icon/180.png"><link rel="icon" type="image/png" href="icon/192.png"><link rel="manifest" href="icon/app.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="The Residency"><meta name="theme-color" content="#07080c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -404,7 +405,7 @@ h1,h2,h3,.sec-h h2,.panel h2,.modebar b,.res-head h2,.tc-title,.menu button b{ f
 #bgRot::after{ content:""; position:absolute; inset:0; background:radial-gradient(120% 80% at 80% -10%, color-mix(in srgb, var(--acc) 32%, transparent), transparent 60%), radial-gradient(90% 70% at -10% 110%, rgba(232,163,61,.18), transparent 60%), linear-gradient(180deg, rgba(11,11,13,.55), rgba(11,11,13,.88) 70%); }
 #bgCap{ position:fixed; right:18px; bottom:14px; z-index:0; font-size:12px; color:rgba(255,255,255,.55); pointer-events:none }
 </style>
-<script>window.WORLD_V="68b9bcd6"</script><link rel="stylesheet" href="ui.css?v=68b9bcd6">
+<script>window.WORLD_V="f0b2e642";window.NEWS_DATA={"version": "1.0", "name": "The friends version", "date": "2026-12-30", "new": [["Festivals", "Coachella, CRSSD, Day Trip and Escape are real places now. You earn every booking. The Yuma tent is inside Coachella."], ["School", "Coach Gil Fader’s film, three drills you can lose at, and your set feedback now opens a clip that explains it."], ["Billy", "She follows you, digs up records and jumps on you. She doesn’t know she’s big."], ["Nights out", "Pockets, things to find and trade, bad decisions, and balloons. Please don’t take the balloons."], ["Your place", "Move to a loft or a villa, decorate it, and answer the door."], ["Your music", "Add a folder or your rekordbox collection. The clubs start playing your taste."], ["Back to back", "Pass the decks to a friend on the same computer. One score, together."], ["Smoother", "Calmer lights, a crowd that dances like people, and it fits your screen."]]}</script><link rel="stylesheet" href="ui.css?v=f0b2e642">
 </head>
 <body>
 <div class="wrap">
@@ -3032,7 +3033,7 @@ function simStep(dt){
     if(S.handoff){ S.handoff.sum+=S.E*dt; S.handoff.n+=dt; if(S.handoff.n>=10){ const d=Math.abs(S.handoff.sum/S.handoff.n-S.legendE); const pts=d<.12?10:d<.25?4:-5;
       S.handoffs.push(pts); later(()=>moment("b2b", d<.12?`Seamless handoff from ${S.legend.name}. Energy matched.`:d<.25?"Decent handoff, a small step in energy.":"The energy dipped on the handoff. Come in at the level they left.", pts)); S.handoff=null; } }
   }
-  const E = S.turn==="legend" ? S.legendE + Math.sin(S.t*.7)*.04 : S.E;
+  if(S.legend&&S.legend.local&&S.turn==="legend") S.legendE+=(S.E-S.legendE)*Math.min(1,dt*.3); const E = S.turn==="legend"&&!S.legend.local ? S.legendE + Math.sin(S.t*.7)*.04 : S.E;
   const tgt = target(p), fit = clamp(1-Math.abs(E-tgt)*1.7);
   const G = groove().r, gmax=Math.max(...Object.values(v.crowd.g));
   const gfit = Object.keys(G).reduce((a,k)=>a+G[k]*(v.crowd.g[k]||0),0)/gmax;
@@ -4718,19 +4719,26 @@ window.BOOT=()=>{ loadCareer(); updReelSnd(); renderReel(); };
 initRoom();
 initSocial();
 </script>
-<script src="packs.js?v=68b9bcd6"></script>
-<script src="decks.js?v=68b9bcd6"></script>
-<script src="crate.js?v=68b9bcd6"></script>
-<script src="film.js?v=68b9bcd6"></script>
-<script src="billy.js?v=68b9bcd6"></script>
-<script src="config.js?v=68b9bcd6"></script>
-<script src="cloud.js?v=68b9bcd6"></script>
-<script src="ai.js?v=68b9bcd6"></script>
-<script src="cast.js?v=68b9bcd6"></script>
-<script src="kit.js?v=68b9bcd6"></script>
-<script src="start.js?v=68b9bcd6"></script>
-<script src="account.js?v=68b9bcd6"></script>
-<script src="home.js?v=68b9bcd6"></script>
-<script src="walk.js?v=68b9bcd6"></script>
+<script src="ui.js?v=f0b2e642"></script>
+<script src="packs.js?v=f0b2e642"></script>
+<script src="decks.js?v=f0b2e642"></script>
+<script src="crate.js?v=f0b2e642"></script>
+<script src="film.js?v=f0b2e642"></script>
+<script src="billy.js?v=f0b2e642"></script>
+<script src="config.js?v=f0b2e642"></script>
+<script src="cloud.js?v=f0b2e642"></script>
+<script src="ai.js?v=f0b2e642"></script>
+<script src="cast.js?v=f0b2e642"></script>
+<script src="kit.js?v=f0b2e642"></script>
+<script src="start.js?v=f0b2e642"></script>
+<script src="account.js?v=f0b2e642"></script>
+<script src="home.js?v=f0b2e642"></script>
+<script src="walk.js?v=f0b2e642"></script>
+<script src="life.js?v=f0b2e642"></script>
+<script src="dog.js?v=f0b2e642"></script>
+<script src="school.js?v=f0b2e642"></script>
+<script src="tunes.js?v=f0b2e642"></script>
+<script src="together.js?v=f0b2e642"></script>
+<script src="news.js?v=f0b2e642"></script>
 </body>
 </html>

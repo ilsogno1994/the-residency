@@ -1,0 +1,3 @@
+/* ===================== SIZE: the same game on a laptop, a 4K monitor or a phone ===================== */
+const UIS=(()=>{ const U={k:1}; U.set=()=>{ const w=innerWidth, h=innerHeight, touch=matchMedia("(pointer:coarse)").matches; let k=Math.min(w/1440,h/810); k=touch||w<821||h>w? 1 : Math.max(.86,Math.min(2.6,k)); let u=1; try{ u=Math.max(.8,Math.min(1.5,+localStorage.getItem("res-uisize")||1)); }catch(e){} k=Math.round(k*u*100)/100; if(k===U.k) return; U.k=k; document.documentElement.style.setProperty("--uz",k); };
+let t=0; window.addEventListener("resize",()=>{ cancelAnimationFrame(t); t=requestAnimationFrame(U.set); }); U.set(); return U; })();

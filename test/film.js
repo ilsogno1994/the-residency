@@ -47,7 +47,7 @@ void main(){ vec2 p=vec2(v.x,1.-v.y); vec3 c=m>=.999? s(b,rb,p,wb) : m<=.001? s(
  gl_FragColor=vec4(c,1.); }`;
 function init(){
   if(F.R) return true; const cv=$("cv3"); try{ F.R=R3.renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:"high-performance"}); }catch(e){ return false; }
-  const R=F.R; F.prMax=Math.min(2,window.devicePixelRatio||1); F.pr=Math.min(F.prMax,1.75); R.setPixelRatio(F.pr); R.toneMapping=THREE.ACESFilmicToneMapping; R.toneMappingExposure=1.12; R.outputEncoding=THREE.sRGBEncoding; R.autoClear=false;
+  const R=F.R; F.res=()=>{ const w=Math.max(320,innerWidth), h=Math.max(240,innerHeight); let l=0; try{ l=Math.min(3,+localStorage.getItem("res-gfx")||0); }catch(e){} return Math.max(.8,Math.min(2,window.devicePixelRatio||1,Math.sqrt(3.2e6*[1,.75,.55,.42][l]/(w*h)))); }; F.prMax=F.pr=F.res(); R.setPixelRatio(F.pr); R.toneMapping=THREE.ACESFilmicToneMapping; R.toneMappingExposure=1.12; R.outputEncoding=THREE.sRGBEncoding; R.autoClear=false;
   const blk=new THREE.DataTexture(new Uint8Array([0,0,0,255]),1,1,THREE.RGBAFormat); blk.needsUpdate=true; F.blk=blk; const V=(x=0,y=0,z=1,w=1)=>new THREE.Vector4(x,y,z,w), U={a:{value:blk},b:{value:blk},ra:{value:V(.5,.5)},rb:{value:V(.5,.5)},c0:{value:new THREE.Color(1,0,.4)},c1:{value:new THREE.Color(0,.8,1)}};
   "m,beat,amp,lo,hi,pulse,hype,t,ex,sat,fog,ice,co2,las,red,fire,asp,warm,bars,sweep,grain,wa,wb".split(",").forEach(k=>U[k]={value:0}); U.m.value=U.ex.value=U.sat.value=1; U.grain.value=.022; F.U=U;
   F.scene=new THREE.Scene(); F.cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1); const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:U,vertexShader:"varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }",fragmentShader:FS,depthTest:false,depthWrite:false})); q.frustumCulled=false; F.scene.add(q);
@@ -113,8 +113,7 @@ draw3D=function(dt,o){ FILM.draw(dt,o? o.shot : S.cam); };
 npc=function(){ return {grp:{visible:false}}; }; poseNPC=function(){};
 arrivalCam=function(t){ return {x:0,y:0,z:0,shot:t<7?"drive":t<12.6?"door":t<18.2?"backstage":"reveal"}; };
 venueSpecial=(old=>v=>old(v))(venueSpecial);
-perfStep=function(now){ const F=FILM; if(!F.R) return; const d=(now-(F.pt||now))/1000; F.pt=now; if(d>.25) return; F.ft=(F.ft||.016)*.96+d*.04; if(now-(F.prT||0)<2600) return;   // sharpness follows the machine, down and back up
-  if(F.ft>.03&&F.pr>1){ F.pr=Math.max(1,F.pr-.25); F.bad=(F.bad||0)+1; } else if(F.ft<.0195&&F.pr<F.prMax&&(F.bad||0)<3) F.pr=Math.min(F.prMax,F.pr+.25); else return; F.prT=now; F.R.setPixelRatio(F.pr); resize(); };
+perfStep=function(now){ const F=FILM; if(!F.R) return; const d=(now-(F.pt||now))/1000; F.pt=now; if(document.body.classList.contains("w3set")&&window.W3&&W3.pace) W3.pace(d); const p=F.res(); if(Math.abs(p-F.pr)>.02){ F.pr=p; F.R.setPixelRatio(p); resize(); } };   // one sharpness for the whole picture. It steps down once if the machine needs it and stays there
 /* wait for the pictures before the car pulls up */
 const runArrival0=runArrival; runArrival=function(){ const v=S.v, go=()=>{ if(!S||S.v!==v) return; $("fade").innerHTML=""; runArrival0(); }; if(FILM.ready(v)){ go(); return; }
   $("live").classList.add("arriving"); const f=$("fade"); f.style.opacity=1; f.innerHTML=`<div class="fl"><div class="tc-sub">${esc(v.city)}</div><div class="tc-title">${esc(v.name)}</div><div class="fl-b"><i></i></div></div>`; const t0=performance.now(), tm=setInterval(()=>{ const p=FILM.prog[v.id]||0, b=f.querySelector("i"); if(b) b.style.width=Math.round(p*100)+"%"; if(!S||S.v!==v){ clearInterval(tm); f.innerHTML=""; f.style.opacity=0; return; } if(FILM.ready(v)||performance.now()-t0>45000){ clearInterval(tm); go(); } },120); };

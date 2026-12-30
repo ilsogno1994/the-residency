@@ -43,7 +43,7 @@ create index on public.daily_activity(day);
 create table public.game_events(
   id bigint generated always as identity primary key,
   user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
-  name text not null check (name in ('set_started','set_finished','lesson_done','level_up','venue_unlocked','chapter_reached','badge_earned','b2b_started','b2b_finished')),
+  name text not null check (name in ('set_started','set_finished','lesson_done','level_up','venue_unlocked','chapter_reached','badge_earned','b2b_started','b2b_finished','feedback')),
   props jsonb not null default '{}' check (pg_column_size(props) < 4000),
   at timestamptz not null default now());
 create index on public.game_events(name, at);
