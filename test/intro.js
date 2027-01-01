@@ -21,7 +21,7 @@ B.add=n=>{ B.vibe=cl(B.vibe+n,4,100); };
 B.loop=(d,a,b)=>{ d.loop=a==null?null:[DK.posAt(d,a),DK.posAt(d,b)]; d.node.port.postMessage({lp:d.loop}); };
 B.ramp=(sec,f)=>new Promise(r=>{ const my=S, t0=performance.now(), id=setInterval(()=>{ const u=Math.min(1,(performance.now()-t0)/1000/sec); if(S!==my||!S){ clearInterval(id); return; } f(u); DK.applyAll(); if(u>=1){ clearInterval(id); r(); } },50); });
 /* two running records, lined up to the sample. Jumping to a position always lands a little late; sliding by the difference doesn't */
-B.lock=async function(a,b){ const my=S; for(let k=0;k<3;k++){ await new Promise(r=>setTimeout(r,140)); const E=[]; for(let i=0;i<9;i++){ if(S!==my||!a.playing||!b.playing) return; let e=((DK.beatOf(a)-DK.beatOf(b))%1+1.5)%1-.5; E.push(e); await new Promise(r=>setTimeout(r,16)); } const e=E.sort((x,y)=>x-y)[4]; if(Math.abs(e)<.002) break; DK.shift(b,DK.posAt(b,1+e)-DK.posAt(b,1)); } };
+B.lock=async function(a,b){ const my=S; for(let k=0;k<3;k++){ await new Promise(r=>setTimeout(r,140)); const E=[]; for(let i=0;i<9;i++){ if(S!==my||!a.playing||!b.playing) return; let e=(((DK.beatOf(a)-DK.beatOf(b))%4)+6)%4-2; /* on the bar, not just the beat */ E.push(e); await new Promise(r=>setTimeout(r,16)); } const e=E.sort((x,y)=>x-y)[4]; if(Math.abs(e)<.002) break; DK.shift(b,DK.posAt(b,100+e)-DK.posAt(b,100)); } };
 /* records that are here already: made on this computer, or loaded earlier */ B.safe=()=>CRATE.list.filter(t=>t.built&&(t.id!=="b0"||t.buf));
 B.track=id=>CRATE.list.find(t=>t.id===id);
 /* your friend really plays: loads something, locks it to yours, brings it in and takes the bass */
