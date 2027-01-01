@@ -7,6 +7,7 @@ const WCITY={
  ibiza:{n:"Ibiza",base:["Ibiza"],rep:900,fare:760,wet:0,air:"IBZ"} };
 /* rooms the game didn't have yet. They play by the same rules as the rest */
 { const c=(energy,patience,dropLove,monoTol,ears,g)=>({energy,patience,dropLove,monoTol,ears,g}), sc=(pal,o)=>Object.assign({outdoor:false,pal,smoke:.4,strobe:true,truss:true,depth:20},o||{}); const add=(o)=>{ if(!VENUES.some(v=>v.id===o.id)) VENUES.push(Object.assign({kind:"club",phones:true,drink:18,agent:o.rep>550,rig:"Moving heads, haze",fx:"CO2"},o)); };
+ add({id:"dc10garden",name:"DC-10 Garden",city:"Ibiza",kind:"festival",cap:1500,fee:13000,rep:1600,phones:false,drink:15,vibe:"The big trees, the whitewash, the red neon. You start with the sun in your eyes and finish in the dark, and every ten minutes a jet comes over low enough to read.",crowd:c(.78,.7,.4,.78,.72,{tech:.35,mini:.35,deep:.2,afro:.1,techno:0,melo:0}),scene:sc(["#ff3a2a","#ffb45e","#ffffff"],{outdoor:true,time:"sunset",trees:true,bulbs:true,strobe:false,smoke:.1})});
  add({id:"factorytown",name:"Factory Town",city:"Miami",cap:3500,fee:3200,rep:520,vibe:"Old industrial yards in Hialeah, open air under the trusses. It starts at midnight and nobody checks the time again.",crowd:c(.8,.65,.6,.6,.55,{tech:.4,mini:.2,techno:.2,afro:.1,deep:.05,melo:.05}),scene:sc(["#ffb45e","#ff3d9a","#ffffff"],{outdoor:true,time:"night",co2:true})});
  add({id:"basementny",name:"Basement",city:"New York",cap:600,fee:2800,rep:420,phones:false,vibe:"A low brick tunnel under an old glass factory in Queens. Phones stickered, lights red, techno patient.",crowd:c(.78,.75,.35,.8,.75,{techno:.45,mini:.25,tech:.2,deep:.1,melo:0,afro:0}),scene:sc(["#ff2a2a","#ff5a3a","#ffffff"],{smoke:.8,bulbs:true,depth:22})});
  add({id:"fold",name:"FOLD",city:"London",cap:600,fee:3600,rep:560,phones:false,vibe:"Canning Town warehouse with a day-long Sunday. No door policy drama, no photos, a crowd that brought snacks and earplugs.",crowd:c(.76,.85,.3,.85,.8,{techno:.35,mini:.3,deep:.15,tech:.2,melo:0,afro:0}),scene:sc(["#ffffff","#6a8aff","#ff5a3d"],{smoke:.7})});
@@ -26,6 +27,7 @@ const V2C={}; VENUES.forEach(v=>{ for(const k in WCITY) if(WCITY[k].base.include
 /* ---------- the week. d: 0 Sunday … 6 Saturday. h: who the night belongs to in real life (billing only) ---------- */
 const PARTY=[
  {v:"dc10",d:1,n:"Circoloco",h:"Circoloco residents",s:"runway",x:"Mondays. A jet comes over the wall every ten minutes and gets a cheer."},
+ {v:"dc10garden",d:1,n:"Circoloco in the Garden",h:"Circoloco residents",s:"runway",x:"Mondays from late afternoon. It starts out here, under the trees, before anybody goes inside."},
  {v:"hi",d:2,n:"The Martinez Brothers",h:"The Martinez Brothers",s:"cherry",x:"Tuesdays in the Theatre. Bronx house, long blends, two brothers who never look at each other and never miss."},
  {v:"unvrs",d:3,n:"Paradise",h:"Jamie Jones",s:"paradise",x:"Wednesdays. The dome opens, somebody next to you says “oh my god” in four languages."},
  {v:"pacha",d:3,n:"Flow",h:"Franky Rizardo",s:"salines",x:"Wednesdays. Straight-up house, the kind that makes strangers hug."},

@@ -64,3 +64,14 @@ The test build is invite only on a new device. Use your own invite link, with th
 - `intro.js` the opening: new or already DJ, the afters at Il Sogno, the flat, the tour (`INTRO`), sets without the judge (`BOOTH`) and house parties (`PARTYS`). Add `#intro` to the address to play it on its own
 
 To announce an update: edit `cloud/news.json`, raise `version`, run `python3 cloud/build-test.py`, commit.
+
+## Version 1.1 (real rooms)
+- `world-src/assets/real.py` the 20 clubs rebuilt around their real interiors. `pip install bpy`, then `cd world-src/assets && python3 mk.py space` bakes one into `out/`; copy it to `test/world/p/`. About a minute each.
+- `world-src/dress.js` what each party brings. `LOOK` is keyed by venue and party name: two colours and a list of decorations. A new line in `PARTY` needs a line here too.
+- `dawn:1` on a room's sky in `real.py` means night turns to morning during a set.
+- `test/readout.js` the two waveforms on screen. `front()` in `decks.js` is the booth ledge, name and cables.
+
+## Version 1.2 (the garden)
+- `test/rmx.js` the effects pads; the audio part is `he-rmx` in `decks.js` and sits on the whole mix.
+- `dusk:1` on a room's sky is the opposite of `dawn`. `dc10garden` has no street door: you reach it through DC-10, or straight away if it's your booking.
+- The far half of the crowd is a second, cheaper `Crowd` that only shows from the booth, on desktops that keep up.
