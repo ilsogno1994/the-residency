@@ -1,0 +1,5 @@
+/* ===================== ARTISTS: real records, in the crate with the artist's permission. Add one with cloud/add-track.py ===================== */
+const ARTISTS=(()=>{ const X={list:[]}; if(typeof CRATE==="undefined") return X;
+X.add=function(r){ if(CRATE.list.some(t=>t.id===r.id)) return; const t={id:r.id,title:r.title,artist:[r.artist,r.ep].filter(Boolean).join(" · "),bpm:r.bpm,key:r.key,off:r.off,dur:r.dur,hot:null,real:r}; let p=null;
+ t.make=()=>t.buf?Promise.resolve():p||(p=(async()=>{ const q=await fetch(r.src); if(!q.ok) throw new Error(r.title+" "+q.status); const c=A.ctx||MUSIC.ctx||(A.ctx=new (window.AudioContext||window.webkitAudioContext)()), b=await c.decodeAudioData(await q.arrayBuffer()), an=await DK.analyse(b,{bpm:r.bpm,off:r.off,key:r.key}); Object.assign(t,an,{buf:b}); const n=Math.floor(t.dur*r.bpm/60/32); t.hot=Array.from({length:8},(_,i)=>{ const k=Math.round(i*n/8)*32; return i&&k===0?null:Math.round((r.off+k*60/r.bpm)*t.sr); }); })().finally(()=>{ p=null; })); CRATE.list.unshift(t); X.list.push(t); CRATE.draw&&CRATE.draw(); };
+(window.ARTIST_TRACKS||[]).forEach(X.add); return X; })();
