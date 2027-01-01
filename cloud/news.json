@@ -1,9 +1,31 @@
-{"version":"1.0","name":"The friends version","date":"2026-12-30","new":[
-["Festivals","Coachella, CRSSD, Day Trip and Escape are real places now. You earn every booking. The Yuma tent is inside Coachella."],
-["School","Coach Gil Fader’s film, three drills you can lose at, and your set feedback now opens a clip that explains it."],
-["Billy","She follows you, digs up records and jumps on you. She doesn’t know she’s big."],
-["Nights out","Pockets, things to find and trade, bad decisions, and balloons. Please don’t take the balloons."],
-["Your place","Move to a loft or a villa, decorate it, and answer the door."],
-["Your music","Add a folder or your rekordbox collection. The clubs start playing your taste."],
-["Back to back","Pass the decks to a friend on the same computer. One score, together."],
-["Smoother","Calmer lights, a crowd that dances like people, and it fits your screen."]]}
+{
+ "version": "1.1",
+ "name": "Real rooms",
+ "date": "2027-01-01",
+ "new": [
+  [
+   "Real rooms",
+   "Twenty clubs rebuilt around what’s really inside them. Space has its clear roof, hanging plants and ring rigs. Tresor has the bars and the deposit boxes. Pacha’s booth stands in the middle of the floor."
+  ],
+  [
+   "Every party, its own night",
+   "Each weekly party brings its own colours and decorations. Look up at Circoloco. Look up at ANTS. Maybe don’t look up at elrow."
+  ],
+  [
+   "Night into morning",
+   "Play long enough at Space, Amnesia or EXIT and the sun comes up over the crowd."
+  ],
+  [
+   "The booth",
+   "You stand at eye level now, behind a lit booth with the room’s name on it, an effects box and too many cables."
+  ],
+  [
+   "Both tracks on screen",
+   "Full waveforms for the two decks that matter, over the crowd while you play."
+  ],
+  [
+   "Festivals",
+   "Coachella, CRSSD, Day Trip and Escape have totems and decorations in the crowd."
+  ]
+ ]
+}

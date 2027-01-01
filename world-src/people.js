@@ -4,7 +4,7 @@ import { Wear, print } from './wear.js';
 export const gunzip=async u=>{ const r=await fetch(u); if(!r.ok) throw new Error(u+' '+r.status); return new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); };
 const hdr=b=>{ const n=new DataView(b.buffer,b.byteOffset).getUint32(0,true); return [JSON.parse(new TextDecoder().decode(b.subarray(4,4+n))),4+n]; };
 export const L={ /* shared light uniforms: a baked light map of the floor plan, so people sit in the light of the room they stand in */
-  uLG:{value:null}, uLGb:{value:new T.Vector4(0,0,1,1)}, uLGk:{value:1}, uBeat:{value:0}, uTime:{value:0}, uKey:{value:new T.Color(1,1,1)}, uFill:{value:new T.Color(.1,.1,.12)}, uWa:{value:new T.Color(0,0,0)}, uMb:{value:new T.Vector4(0,0,0,0)} };
+  uLG:{value:null}, uLGb:{value:new T.Vector4(0,0,1,1)}, uLGk:{value:1}, uBeat:{value:0}, uTime:{value:0}, uKey:{value:new T.Color(1,1,1)}, uFill:{value:new T.Color(.1,.1,.12)}, uWa:{value:new T.Color(0,0,0)}, uMb:{value:new T.Vector4(0,0,0,0)}, uSil:{value:0}, uBp:{value:new T.Vector3(0,0,0)}, uBc:{value:new T.Color(0,0,0)} };
 const REST={}, CLIPS={}; let A=null, bones=null, parent=null, NB=24; const tex={}, PPR=4; export const DYN=64; const dyn=new Float32Array(NB*3*4*DYN); export let dynTex=null; const free=[...Array(DYN).keys()].reverse();
 let BASE='';
 export async function initPeople(base){ BASE=base; const b=await gunzip(base+'anims.bin'); const [h,o]=hdr(b); A={h,o,buf:b.slice().buffer}; bones=h.bones; parent=h.parent; h.clips.forEach(c=>{ c.q=new Int16Array(A.buf,o+c.o,c.f*NB*4); c.p=new Int16Array(A.buf,o+c.o+c.f*NB*8,c.f*3); (CLIPS[c.g]=CLIPS[c.g]||{})[c.n]=c; });
@@ -68,7 +68,7 @@ vRp=position; vRn=normal.z;
  vWp=(modelMatrix*wq).xyz; }`);
     if(m.isMeshDepthMaterial) return;
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-uniform sampler2D uNm; uniform sampler2D uLG; uniform vec4 uLGb; uniform float uLGk; uniform vec3 uFill; uniform vec3 uWa; uniform vec4 uMb; varying float vP; varying vec3 vWp; float gMask;
+uniform sampler2D uNm; uniform sampler2D uLG; uniform vec4 uLGb; uniform float uLGk; uniform vec3 uFill; uniform vec3 uWa; uniform vec4 uMb; uniform float uSil; uniform vec3 uBp,uBc; varying float vP; varying vec3 vWp; float gMask;
 #ifdef CROWD
 varying vec4 vT1; varying vec4 vT2;
 #define TT1 vT1
@@ -85,7 +85,7 @@ uniform vec4 uT1; uniform vec4 uT2; uniform sampler2D uPr; uniform vec4 uPb; var
     .replace('#include <normal_fragment_maps>',`{ vec3 q0=dFdx(-vViewPosition), q1=dFdy(-vViewPosition); vec2 st0=dFdx(vMapUv), st1=dFdy(vMapUv); vec3 Nn=normal; vec3 q1p=cross(q1,Nn), q0p=cross(Nn,q0); vec3 TN=q1p*st0.x+q0p*st1.x, BN_=q1p*st0.y+q0p*st1.y; float dt=max(dot(TN,TN),dot(BN_,BN_)); float sc=dt==0.?0.:inversesqrt(dt); vec2 nn=vMapUv.x<.8? nt.xy*2.-1. : vec2(0.); normal=normalize(TN*sc*nn.x-BN_*sc*nn.y+Nn*sqrt(max(.05,1.-dot(nn,nn)))); }`)
     .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(vMapUv.x>.8?.6:.52,.82,gMask);')
     .replace('#include <lights_fragment_begin>',`#include <lights_fragment_begin>
- { vec3 lg=texture2D(uLG,(vWp.xz-uLGb.xy)*uLGb.zw).rgb*uLGk; vec3 wn=inverseTransformDirection(normal,viewMatrix); float up=wn.y*.5+.5; vec2 mb=smoothstep(vec2(-1.),vec2(.6),vWp.xz-uMb.xy)*smoothstep(vec2(-1.),vec2(.6),uMb.zw-vWp.xz); vec3 wa=uWa*mb.x*mb.y; irradiance+=(lg*(.45+.75*up)+uFill+wa*(.35+.5*abs(wn.x)+.5*max(wn.z*-1.,0.)))*PI; float rim=pow(1.-max(dot(normal,normalize(vViewPosition)),0.),3.); irradiance+=(lg*2.2+wa*5.)*rim; }`); };
+ { vec3 lg=texture2D(uLG,(vWp.xz-uLGb.xy)*uLGb.zw).rgb*uLGk; vec3 wn=inverseTransformDirection(normal,viewMatrix); float up=wn.y*.5+.5; vec2 mb=smoothstep(vec2(-1.),vec2(.6),vWp.xz-uMb.xy)*smoothstep(vec2(-1.),vec2(.6),uMb.zw-vWp.xz); vec3 wa=uWa*mb.x*mb.y; float fr=max(dot(normal,normalize(vViewPosition)),0.); irradiance+=(lg*(.45+.75*up)+uFill+wa*(.35+.5*abs(wn.x)+.5*max(wn.z*-1.,0.)))*PI*(1.-uSil); float rim=pow(1.-fr,3.); irradiance+=(lg*2.2+wa*(5.+9.*uSil))*rim*(.35+.65*up); vec3 tb=uBp-vWp; float d2=dot(tb,tb); irradiance+=uBc*max(dot(wn,normalize(tb)),0.)*(7./(1.5+d2)); }`); };
   m.customProgramCacheKey=()=>(crowd?'c'+crowd:'d')+(m.isMeshDepthMaterial?'z':''); return m; }
 async function mat(b,crowd,hi){ const [map,nm]=await maps(b,hi); const u={uBones:{value:crowd?bake(b.g,b.rest):dynTex},uNm:{value:nm}}; if(!crowd){ u.uRow={value:0}; u.uT1={value:new T.Vector4(1,1,1,0)}; u.uT2={value:new T.Vector4(1,1,1,0)}; u.uPr={value:null}; u.uPb={value:new T.Vector4(0,0,1,0)}; } const m=patch(new T.MeshStandardMaterial({map,roughness:.8,metalness:0,alphaTest:.45,side:T.FrontSide}),u,crowd); m.userData.u=u; m.alphaToCoverage=true; const d=patch(new T.MeshDepthMaterial({map}),u,crowd); d.alphaTest=0; m.userData.depth=d; return m; }
 

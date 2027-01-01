@@ -62,3 +62,9 @@ The test build is invite only on a new device. Use your own invite link, with th
 - `news.js` what's new, newer-version prompt, log-off questions
 
 To announce an update: edit `cloud/news.json`, raise `version`, run `python3 cloud/build-test.py`, commit.
+
+## Version 1.1 (real rooms)
+- `world-src/assets/real.py` the 20 clubs rebuilt around their real interiors. `pip install bpy`, then `cd world-src/assets && python3 mk.py space` bakes one into `out/`; copy it to `test/world/p/`. About a minute each.
+- `world-src/dress.js` what each party brings. `LOOK` is keyed by venue and party name: two colours and a list of decorations. A new line in `PARTY` needs a line here too.
+- `dawn:1` on a room's sky in `real.py` means night turns to morning during a set.
+- `test/readout.js` the two waveforms on screen. `front()` in `decks.js` is the booth ledge, name and cables.
