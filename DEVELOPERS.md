@@ -61,4 +61,6 @@ The test build is invite only on a new device. Use your own invite link, with th
 - `together.js` pay, festival characters, back to back on one computer, first steps
 - `news.js` what's new, newer-version prompt, log-off questions
 
+- `intro.js` the opening: new or already DJ, the afters at Il Sogno, the flat, the tour (`INTRO`), sets without the judge (`BOOTH`) and house parties (`PARTYS`). Add `#intro` to the address to play it on its own
+
 To announce an update: edit `cloud/news.json`, raise `version`, run `python3 cloud/build-test.py`, commit.

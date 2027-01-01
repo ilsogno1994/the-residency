@@ -1,9 +1,31 @@
-{"version":"1.0","name":"The friends version","date":"2026-12-30","new":[
-["Festivals","Coachella, CRSSD, Day Trip and Escape are real places now. You earn every booking. The Yuma tent is inside Coachella."],
-["School","Coach Gil Fader’s film, three drills you can lose at, and your set feedback now opens a clip that explains it."],
-["Billy","She follows you, digs up records and jumps on you. She doesn’t know she’s big."],
-["Nights out","Pockets, things to find and trade, bad decisions, and balloons. Please don’t take the balloons."],
-["Your place","Move to a loft or a villa, decorate it, and answer the door."],
-["Your music","Add a folder or your rekordbox collection. The clubs start playing your taste."],
-["Back to back","Pass the decks to a friend on the same computer. One score, together."],
-["Smoother","Calmer lights, a crowd that dances like people, and it fits your screen."]]}
+{
+ "version": "1.1",
+ "name": "The opening night",
+ "date": "2027-01-01",
+ "new": [
+  [
+   "A new opening",
+   "An afters, a missing headliner and your friend Teo. He needs you on the decks. Play it again any time from My story."
+  ],
+  [
+   "New to DJing?",
+   "Teo teaches you your first mix in six short rounds, on the real decks."
+  ],
+  [
+   "Already play?",
+   "You spawn behind the decks. Nobody tells you anything. Keep them dancing."
+  ],
+  [
+   "House parties",
+   "Have people over, play for them, or go back to back with Teo or a friend on the same computer."
+  ],
+  [
+   "How it all works",
+   "A one-minute tour, with learning and your career first."
+  ],
+  [
+   "Darker, sharper picture",
+   "More contrast, heavier light, bigger type."
+  ]
+ ]
+}

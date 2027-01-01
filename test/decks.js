@@ -223,7 +223,7 @@ const getV=p=>{ if(p.k==="tempo") return D.decks[p.d].tempo*.5+.5; if(p.k==="xf"
   if(p.n==="master") return D.master; if(p.n==="depth") return D.fx.depth; if(p.n==="beat") return D.fx.beat/4; if(p.n==="fxsel") return D.fx.type/2; const d=deckOfCh(p.c); return d<0?.5:D.decks[d].ch[p.n]; };
 const setV=(p,v)=>{ v=clampN(v,0,1); if(p.k==="tempo"){ const d=D.decks[p.d]; d.tempo=(v-.5)*2; if(Math.abs(d.tempo)<.012) d.tempo=0; d.sync=false; setRate(d); return; } if(p.k==="xf") D.xf=Math.abs(v-.5)<.03?.5:v; else if(p.k==="fader"){ const d=deckOfCh(p.c); if(d>=0) D.decks[d].ch.fader=v; }
   else if(p.n==="master") D.master=v; else if(p.n==="depth") D.fx.depth=v; else if(p.n==="beat") D.fx.beat=Math.round(v*4); else if(p.n==="fxsel") D.fx.type=Math.round(v*2); else { const d=deckOfCh(p.c); if(d>=0) D.decks[d].ch[p.n]=Math.abs(v-.5)<.025?.5:v; } applyAll(); };
-function down(e,r){ const h=pick3(e.clientX,e.clientY,r); if(!h||h.part.k==="none") return !!h; const p=h.part, o={p,x:e.clientX,y:e.clientY,v0:null,r};
+function down(e,r){ const h=pick3(e.clientX,e.clientY,r); if(!h||h.part.k==="none") return !!h; if(D.guard&&!D.guard(h.part)) return true; const p=h.part, o={p,x:e.clientX,y:e.clientY,v0:null,r};
   if(["knob","fader","tempo","xf"].includes(p.k)){ o.v0=getV(p); o.pp=planePt(e.clientX,e.clientY,r,HT+.1); }
   else if(p.k==="jog"){ const d=D.decks[p.d]; if(!d.tr){ press(p); return true; } const P=D.P[p.d], q=planePt(e.clientX,e.clientY,r,HT+.15), cx=P.x-.02, cz=.78; o.cx=cx; o.cz=cz; o.a=Math.atan2(q.z-cz,q.x-cx); o.t=performance.now(); o.top=Math.hypot(q.x-cx,q.z-cz)<.8; if(o.top) d.node.port.postMessage({s:1,sv:0}); }
   else press(p,true);
@@ -236,8 +236,8 @@ function move(e){ const o=ptr.get(e.pointerId); if(!o) return false; const p=o.p
     if(o.top) d.node.port.postMessage({s:1,sv:clampN(o.w,-6,6)}); else if(d.playing){ d.nudge=clampN(o.w*.05,-.12,.12); setRate(d); } else seek(d,now(d)+da/6.2832*1.8*d.tr.sr*.25); clearTimeout(o.idle); o.idle=setTimeout(()=>{ if(!ptr.has(e.pointerId)) return; o.w=0; if(o.top) d.node.port.postMessage({s:1,sv:0}); else { d.nudge=0; setRate(d); } },40); }
   return true; }
 function up(e){ const o=ptr.get(e.pointerId); if(!o) return false; ptr.delete(e.pointerId); clearTimeout(o.idle); if(o.p.k==="jog"){ const d=D.decks[o.p.d]; if(d.node&&d.tr){ d.node.port.postMessage({s:0}); d.nudge=0; setRate(d,.004); } } else if(o.v0==null) press(o.p,false); return true; }
-function wheel(e,r){ const h=pick3(e.clientX,e.clientY,r); if(!h||!["knob","fader","tempo","xf"].includes(h.part.k)) return false; setV(h.part,getV(h.part)-e.deltaY*.0012); return true; }
-function reset(e,r){ const h=pick3(e.clientX,e.clientY,r); if(h&&(h.part.k==="knob"&&h.part.c!=null||h.part.k==="tempo"||h.part.k==="xf")){ setV(h.part,.5); return true; } return false; }
+function wheel(e,r){ const h=pick3(e.clientX,e.clientY,r); if(!h||!["knob","fader","tempo","xf"].includes(h.part.k)) return false; if(D.guard&&!D.guard(h.part)) return true; setV(h.part,getV(h.part)-e.deltaY*.0012); return true; }
+function reset(e,r){ const h=pick3(e.clientX,e.clientY,r); if(h&&D.guard&&!D.guard(h.part)) return true; if(h&&(h.part.k==="knob"&&h.part.c!=null||h.part.k==="tempo"||h.part.k==="xf")){ setV(h.part,.5); return true; } return false; }
 
 /* ===================== TRACK ANALYSIS: grid, waveform, key ===================== */
 const tick=()=>new Promise(r=>setTimeout(r,0));
@@ -322,6 +322,8 @@ const bl0=()=>performance.now()%900<450;
 function solid(){ D.scene.traverse(o=>{ for(const m of [].concat(o.material||[])) if(!m.transparent&&!m.userData.sol){ m.userData.sol=1; const b=m.onBeforeCompile; m.onBeforeCompile=(s,r)=>{ b&&b.call(m,s,r); s.fragmentShader=s.fragmentShader.replace('vec4( outgoingLight, diffuseColor.a )','vec4( outgoingLight, 1.0 )'); }; m.needsUpdate=true; } }); }
 function render(){ if(!D.sol){ D.sol=1; solid(); } D.R.shadowMap.enabled=true; D.R.shadowMap.type=T.PCFSoftShadowMap; D.R.autoClear=false; D.R.clearDepth(); D.R.render(D.scene,D.cam); }
 function stop(){ D.decks.forEach(d=>{ d.playing=false; d.loop=null; if(d.node) d.node.port.postMessage({t:0,k:.02,lp:null}); }); D.fx.on=false; applyAll(); }
-function key(e,dn){ if(!D.on||D.live||e.repeat&&dn||e.metaKey||e.ctrlKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||"")) return false; const k=e.key.toLowerCase(), M={q:["cue",0],w:["play",0],e:["sync",0],r:["loop",0],u:["cue",1],i:["play",1],o:["sync",1],p:["loop",1]}[k]; if(M){ press({k:M[0],d:M[1]},dn); return true; } return false; }
+function key(e,dn){ if(!D.on||D.live||e.repeat&&dn||e.metaKey||e.ctrlKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||"")) return false; const k=e.key.toLowerCase(), M={q:["cue",0],w:["play",0],e:["sync",0],r:["loop",0],u:["cue",1],i:["play",1],o:["sync",1],p:["loop",1]}[k]; if(M){ if(D.guard&&!D.guard({k:M[0],d:M[1]})) return true; press({k:M[0],d:M[1]},dn); return true; } return false; }
+/* where a control is on the screen (0 to 1), so somebody can point at it. chOf: the channel a player runs into */
+const wv=new T.Vector3(); D.held=()=>ptr.size>0; D.chOf=i=>RIGS[D.rig.mixer].ch.findIndex((_,c)=>deckOfCh(c)===i); D.where=q=>{ const o=D.ready&&D.hits.find(o=>Object.keys(q).every(k=>o.userData.part[k]===q[k])); if(!o) return null; (q.k==="fader"?D.M.ch[q.c].fader:q.k==="tempo"?D.P[q.d].tempo:o).getWorldPosition(wv).project(D.cam); return {x:(wv.x+1)/2,y:(1-wv.y)/2}; };
 D.nud=d=>setRate(d); Object.assign(D,{setRig,deckX,other,build,setRoom,update,render,audio,load,press,down,move,up,wheel,reset,analyse,fromFile,feedLive,stop,key,applyAll,now_:now,bpmOf,beatOf,audible,lead,masterBpm,play,seek,setV,getV,posAt,tm}); return D;
 })();

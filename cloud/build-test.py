@@ -16,5 +16,5 @@ for a_,b_ in [('Learn it and play it at the same time, on your own decks.','Lear
  ('Do this drill on my decks','Do this drill')]:
     assert a_ in s, a_; s=s.replace(a_,b_)
 a_='const E = S.turn==="legend" ? S.legendE'; assert a_ in s; s=s.replace(a_,'if(S.legend&&S.legend.local&&S.turn==="legend") S.legendE+=(S.E-S.legendE)*Math.min(1,dt*.3); const E = S.turn==="legend"&&!S.legend.local ? S.legendE')
-i=s.rindex('</body>'); s=s[:i]+''.join(f'<script src="{f}?v={V}"></script>\n' for f in ['ui.js','packs.js','decks.js','crate.js','film.js','billy.js','config.js','cloud.js','ai.js','cast.js','kit.js','start.js','account.js','home.js','walk.js','life.js','dog.js','school.js','tunes.js','together.js','news.js'])+s[i:]
+i=s.rindex('</body>'); s=s[:i]+''.join(f'<script src="{f}?v={V}"></script>\n' for f in ['ui.js','packs.js','decks.js','crate.js','film.js','billy.js','config.js','cloud.js','ai.js','cast.js','kit.js','start.js','account.js','home.js','walk.js','life.js','dog.js','school.js','tunes.js','together.js','news.js','intro.js'])+s[i:]
 open(ROOT+'/test/index.html','w',encoding='utf8').write(s); print(len(s))
