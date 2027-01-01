@@ -178,7 +178,7 @@ function setRoom(img,pal){
 
 /* ===================== AUDIO ENGINE ===================== */
 const WK=`class P extends AudioWorkletProcessor{constructor(){super();this.L=null;this.R=null;this.n=0;this.p=0;this.r=0;this.t=0;this.k=.02;this.s=0;this.sv=0;this.lp=null;this.q=1;this.c=0;
-this.port.onmessage=e=>{const m=e.data;if(m.load){this.L=m.L;this.R=m.R;this.n=m.L.length;this.q=m.sr/sampleRate;this.p=m.p||0;this.t=0;this.r=0;this.lp=null;}if(m.t!==undefined){this.t=m.t;this.k=m.k||.02;}if(m.p!==undefined&&!m.load)this.p=m.p;if(m.lp!==undefined)this.lp=m.lp;if(m.s!==undefined){this.s=m.s;this.sv=m.sv||0;}};}
+this.port.onmessage=e=>{const m=e.data;if(m.load){this.L=m.L;this.R=m.R;this.n=m.L.length;this.q=m.sr/sampleRate;this.p=m.p||0;this.t=0;this.r=0;this.lp=null;}if(m.t!==undefined){this.t=m.t;this.k=m.k||.02;}if(m.p!==undefined&&!m.load)this.p=m.p;if(m.o)this.p+=m.o;if(m.lp!==undefined)this.lp=m.lp;if(m.s!==undefined){this.s=m.s;this.sv=m.sv||0;}};}
 process(_,o){const a=o[0][0],b=o[0][1]||a;if(this.L){const L=this.L,R=this.R,N=this.n-3;for(let i=0;i<a.length;i++){const w=this.s?this.sv:this.t;this.r+=(w-this.r)*(this.s?.012:this.k);const p=this.p,j=p|0;
 if(j>=1&&j<N&&Math.abs(this.r)>1e-4){const f=p-j,h=(X)=>{const y0=X[j-1],y1=X[j],y2=X[j+1],y3=X[j+2],c1=.5*(y2-y0),c2=y0-2.5*y1+2*y2-.5*y3,c3=.5*(y3-y0)+1.5*(y1-y2);return((c3*f+c2)*f+c1)*f+y1;};const g=Math.min(1,Math.abs(this.r)*4);a[i]=h(L)*g;b[i]=h(R)*g;}else{a[i]=0;b[i]=0;}
 let q=p+this.r*this.q;if(this.lp&&!this.s&&q>=this.lp[1])q-=this.lp[1]-this.lp[0];if(q<0)q=0;if(q>N){q=N;this.t=0;}this.p=q;}}
@@ -244,7 +244,10 @@ function press(p,down=true){
 }
 /* ---------- pointer ---------- */
 const ptr=new Map();
-function pick3(x,y,r){ if(!D.ready||!D.on) return null; D.ray.setFromCamera({x:(x-r.left)/r.width*2-1,y:-((y-r.top)/r.height*2-1)},D.cam); const h=D.ray.intersectObjects(D.hits,false)[0]; return h? {part:h.object.userData.part,point:h.point,obj:h.object} : null; }
+function pick3(x,y,r){ if(!D.ready||!D.on) return null; D.ray.setFromCamera({x:(x-r.left)/r.width*2-1,y:-((y-r.top)/r.height*2-1)},D.cam); const all=D.ray.intersectObjects(D.hits,false); let h=all[0];
+  /* the crossfader sits right under the channel faders. Where their grab areas overlap, you get the cap nearest your finger */
+  if(h&&(h.object.userData.part.k==="xf"||h.object.userData.part.k==="fader")){ const v=new T.Vector3(), far=o=>{ const q=o.object.userData.part; (q.k==="xf"?D.M.xf:D.M.ch[q.c].fader).getWorldPosition(v).project(D.cam); return Math.hypot((v.x+1)/2*r.width-(x-r.left),(1-v.y)/2*r.height-(y-r.top)); }; all.filter(o=>["xf","fader"].includes(o.object.userData.part.k)).forEach(o=>{ if(far(o)<far(h)-.5) h=o; }); }
+  return h? {part:h.object.userData.part,point:h.point,obj:h.object} : null; }
 function planePt(x,y,r,h){ D.ray.setFromCamera({x:(x-r.left)/r.width*2-1,y:-((y-r.top)/r.height*2-1)},D.cam); const o=D.ray.ray.origin, v=D.ray.ray.direction, t=(h-o.y)/v.y; return {x:o.x+v.x*t,z:o.z+v.z*t}; }
 const getV=p=>{ if(p.k==="tempo") return D.decks[p.d].tempo*.5+.5; if(p.k==="xf") return D.xf; if(p.k==="fader"){ const d=deckOfCh(p.c); return d<0?0:D.decks[d].ch.fader; }
   if(p.n==="master") return D.master; if(p.n==="depth") return D.fx.depth; if(p.n==="beat") return D.fx.beat/4; if(p.n==="fxsel") return D.fx.type/2; const d=deckOfCh(p.c); return d<0?.5:D.decks[d].ch[p.n]; };
@@ -352,5 +355,6 @@ function stop(){ D.decks.forEach(d=>{ d.playing=false; d.loop=null; if(d.node) d
 function key(e,dn){ if(!D.on||D.live||e.repeat&&dn||e.metaKey||e.ctrlKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||"")) return false; const k=e.key.toLowerCase(), M={q:["cue",0],w:["play",0],e:["sync",0],r:["loop",0],u:["cue",1],i:["play",1],o:["sync",1],p:["loop",1]}[k]; if(M){ if(D.guard&&!D.guard({k:M[0],d:M[1]})) return true; press({k:M[0],d:M[1]},dn); return true; } return false; }
 /* where a control is on the screen (0 to 1), so somebody can point at it. chOf: the channel a player runs into */
 const wv=new T.Vector3(); D.held=()=>ptr.size>0; D.chOf=i=>RIGS[D.rig.mixer].ch.findIndex((_,c)=>deckOfCh(c)===i); D.where=q=>{ const o=D.ready&&D.hits.find(o=>Object.keys(q).every(k=>o.userData.part[k]===q[k])); if(!o) return null; (q.k==="fader"?D.M.ch[q.c].fader:q.k==="tempo"?D.P[q.d].tempo:o).getWorldPosition(wv).project(D.cam); return {x:(wv.x+1)/2,y:(1-wv.y)/2}; };
+/* slide a running record by an exact amount, wherever it has got to when the message lands */ D.shift=(d,n)=>{ d.pos+=n; d.node.port.postMessage({o:n}); };
 D.nud=d=>setRate(d); Object.assign(D,{setRig,front,deckX,other,build,setRoom,update,render,audio,load,press,down,move,up,wheel,reset,analyse,fromFile,feedLive,stop,key,applyAll,now_:now,bpmOf,beatOf,audible,lead,masterBpm,play,seek,setV,getV,posAt,tm}); return D;
 })();
