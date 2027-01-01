@@ -68,3 +68,8 @@ To announce an update: edit `cloud/news.json`, raise `version`, run `python3 clo
 - `world-src/dress.js` what each party brings. `LOOK` is keyed by venue and party name: two colours and a list of decorations. A new line in `PARTY` needs a line here too.
 - `dawn:1` on a room's sky in `real.py` means night turns to morning during a set.
 - `test/readout.js` the two waveforms on screen. `front()` in `decks.js` is the booth ledge, name and cables.
+
+## Version 1.2 (the garden)
+- `test/rmx.js` the effects pads; the audio part is `he-rmx` in `decks.js` and sits on the whole mix.
+- `dusk:1` on a room's sky is the opposite of `dawn`. `dc10garden` has no street door: you reach it through DC-10, or straight away if it's your booking.
+- The far half of the crowd is a second, cheaper `Crowd` that only shows from the booth, on desktops that keep up.

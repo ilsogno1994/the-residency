@@ -3,7 +3,7 @@ import * as T from 'three'; import {mt} from './wear.js'; import {mergeGeometrie
 const PI=Math.PI, TAU=PI*2, rnd=s=>{ let a=s*7919+13; return ()=>{ a=(a*16807)%2147483647; return a/2147483647; }; };
 /* c: the night's two colours. k: what goes up. Keyed by venue and party name as written on the flyer */
 export const LOOK={
- 'dc10|Circoloco':{c:['#ff1e1e','#ff8a3a'],k:['bigtop','bulbs','jet'],wild:.34}, 'solidgrooves|Solid Grooves':{c:['#ffd400','#ffffff'],k:['scaffold','jet']},
+ 'dc10|Circoloco':{c:['#ff1e1e','#ff8a3a'],k:['bigtop','bulbs','jet'],wild:.34}, 'dc10garden|Circoloco in the Garden':{c:['#ff3a2a','#ffb45e'],k:['jet','totems'],wild:.3}, 'solidgrooves|Solid Grooves':{c:['#ffd400','#ffffff'],k:['scaffold','jet']},
  'hi|The Martinez Brothers':{c:['#ffb03a','#ff3a6a'],k:['mirrors','columns']}, 'hi|Eastenderz':{c:['#ffd9a0','#ff6a3a'],k:['lamps']},
  'unvrs|Paradise':{c:['#ff3aa0','#2affb0'],k:['palms','sun']}, 'unvrs|elrow':{c:['#ffd400','#ff3a9a'],k:['inflate','flowers','bunting','streamers'],wild:.5,conf:40}, 'unvrs|Carl Cox':{c:['#ff7a1e','#3a8aff'],k:['sun','columns']},
  'pacha|Flow':{c:['#ffb43a','#ff5a3a'],k:['discs']}, 'pacha|Music On':{c:['#ffffff','#ff2a2a'],k:['columns']}, 'pacha|Solomun +1':{c:['#ff1f3d','#ff8a5a'],k:['mirrors','lamps']},

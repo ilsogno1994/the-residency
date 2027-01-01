@@ -1,8 +1,20 @@
 {
- "version": "1.1",
- "name": "Real rooms",
+ "version": "1.2",
+ "name": "The Garden",
  "date": "2027-01-01",
  "new": [
+  [
+   "The Garden",
+   "DC-10’s garden is its own room now. Big trees, red neon, a jet every so often. You start at sunset and finish in the dark."
+  ],
+  [
+   "Rolls, snares and risers",
+   "The effects box on the ledge works. Hold A, S, D or F to roll, G for a snare build, H for a riser. Let go and it drops."
+  ],
+  [
+   "Twice the crowd",
+   "Play a set and the floor is full to the back wall."
+  ],
   [
    "Real rooms",
    "Twenty clubs rebuilt around what’s really inside them. Space has its clear roof, hanging plants and ring rigs. Tresor has the bars and the deposit boxes. Pacha’s booth stands in the middle of the floor."

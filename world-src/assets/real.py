@@ -286,8 +286,58 @@ def stereo():
     for q in(-1,1): k.speaker(q*6.6,-2.6,pi,6,1.1,1.) # four corners, all sound
     for q in(-1,1): k.rbox(q*6.6-.7,0,-D+1.9,q*6.6+.7,1.1,-D+3.,'planks','#6b4630',.04); k.blk(q*6.6-.7,-D+1.9,q*6.6+.7,-D+3.)
     return k
+def leaves(k,c,r,col,n):
+    P=[];N=[];I=[]
+    for i in range(n):
+        a,b=k.rng.uniform(0,6.283),math.acos(k.rng.uniform(-.7,1)); d=np.array([math.sin(b)*math.cos(a),math.cos(b),math.sin(b)*math.sin(a)]); p=np.array(c)+d*r*k.rng.uniform(.7,1.06); t=np.array([k.rng.uniform(-1,1),k.rng.uniform(-.6,.3),k.rng.uniform(-1,1)]); u=np.cross(d,t); u/=np.linalg.norm(u)+1e-6; v=np.cross(d,u)+d*.35; q=k.rng.uniform(.13,.23); m=len(P)
+        P+=[p-v*q,p+u*q*.5,p+v*q*1.1,p-u*q*.5]; N+=[d*.8+np.array([0,.35,0])]*4; I+=[(m,m+1,m+2),(m,m+2,m+3),(m,m+2,m+1),(m,m+3,m+2)]
+    N=np.array(N); N/=np.linalg.norm(N,axis=1,keepdims=True); k.add(P,N,I,'leaf',col)
+def bigtree(k,x,z,h=7.5,stems=5,dens=1.,lit=True):
+    """an old garden tree: several trunks out of one root, one heavy round crown, bulbs wound through it"""
+    R=h*.42; k.blk(x-.6,z-.6,x+.6,z+.6,pad=.1); tips=[]
+    for i in range(stems):
+        a=2*pi*i/stems+k.rng.uniform(-.3,.3); p=(x+math.cos(a)*.22,0,z+math.sin(a)*.22); lean=k.rng.uniform(.22,.34)
+        for j in range(4):
+            q=(j+1)/4; e=(x+math.cos(a)*(.22+lean*h*q*q*.8),h*.56*q,z+math.sin(a)*(.22+lean*h*q*q*.8)); k.tube(p,e,.15-.07*q,'panel','#6a5a4a',7); p=e
+        tips.append(p)
+    cs=['#3a5a26','#476b2c','#2f4c22','#5a7a34','#6a7c32']
+    for i in range(int(26*dens)):
+        a,b=k.rng.uniform(0,2*pi),math.acos(k.rng.uniform(-.25,1)); rr=R*k.rng.uniform(.62,.98); c=(x+math.sin(b)*math.cos(a)*rr*1.15,h*.68+math.cos(b)*rr*.72,z+math.sin(b)*math.sin(a)*rr*1.15); leaves(k,c,R*k.rng.uniform(.34,.46),k.rng.choice(cs),int(120*dens))
+    k.sphere(x,h*.7,z,R*.7,'leaf','#22361a',12,sq=.66)
+    if lit:
+        for i in range(18): a=k.rng.uniform(0,2*pi); r=R*k.rng.uniform(.5,1.05); k.sphere(x+math.cos(a)*r,h*k.rng.uniform(.5,.74),z+math.sin(a)*r,.05,'glow','#ffd9a0',6,e=3.2)
+        k.light(x,h*.42,z,'#ffcf9a',150,1.5)
+def dc10garden():
+    W,D=30,36
+    k=club(dict(id='dc10garden',name='DC-10 Garden',W=W,D=D,H=3.1,shape='open',floor=('concrete','#a89c8c'),wall=('plaster','#efe9de'),acc='#ff3a2a',acc2='#ffb45e',f='',ph=.9,bz=4.2,bw=5.2,bfront=('panel','#1a1412'),stack=7,sx=6.6,n=330,vip=0,norig=1,rear=0,room='The Garden',barc='#7a2a24',bart='#e8dcc8',hallsign='THE GARDEN',ewall=('plaster','#f4ece0'),efloor=('tile','#b8684a'),sofa='#8a2f22',barsign='BAR',hlight='#ffd9a0'))
+    for x,z,h in((-8.6,-13.5,8.4),(-9.4,-22,7.6),(-3.6,-5.2,7.2)): bigtree(k,x,z,h)
+    for x,z,h in((-19.5,-6,8),(-20,-17,9),(-19,-28,8),(18,6,7),(-8,6,0)): h and bigtree(k,x,z,h,4,.7,False)
+    # the farmhouse down the right: low white boxes, red light in the windows
+    k.box(W/2-.3,0,-9.4,W/2+7,4.2,-.2,'plaster','#efe8dc',1.6,'b'); k.box(W/2+.05,0,-31,W/2+6,3.5,-20,'plaster','#e6ded0',1.6,'b'); k.box(W/2-.3,0,-19.6,W/2+8,7.8,-9.6,'plaster','#d8cfc2',1.,'b')
+    for i in range(5): z=-9.+i*1.75; k.box(W/2-.34,2.1,z,W/2-.29,3.5,z+1.3,'glow','#ff2a1c',2,e=1.); [k.box(W/2-.38,2.1,z+a,W/2-.3,3.5,z+a+.06,'panel','#e8e0d2',3) for a in(0,.62,1.24)]; i%2==0 and k.light(W/2-.6,2.8,z+.7,'#ff3a2a',60,.2,1.2,'w')
+    k.box(W/2-1.1,0,-16.2,W/2,2.5,-13.8,'plaster','#f4eee2',1); k.blk(W/2-1.1,-16.2,W/2,-13.8); k.box(W/2-1.14,.7,-15.6,W/2-1.08,1.9,-14.4,'plain','#14100e',2)
+    for i in range(46): # the wall by the booth is rough with half-buried tiles
+        z,y=-k.rng.uniform(9.9,19.3),k.rng.uniform(4.2,7.5); k.sphere(W/2-.32,y,z,.3,'stone',k.rng.choice(['#c9bfb0','#b8ad9e','#ddd4c6']),8,sq=k.rng.uniform(.3,.6))
+    cy,cz=5.6,-14.6 # red neon on it: a flower that could also be a hand
+    for i in range(9):
+        a=pi*.12+pi*.76*i/8; P=[(W/2-.62,cy-.9+math.sin(a)*r+.25*math.sin(r*2+i),cz+math.cos(a)*r*(.5+.35*r)) for r in(0,.5,1.,1.5,1.95)]
+        for p,q in zip(P,P[1:]): k.tube(p,q,.045,'glow','#ff3a22',6,2.4)
+    for r in(.4,.8):
+        for i in range(12): a,b=2*pi*i/12,2*pi*(i+1)/12; k.tube((W/2-.62,cy-.9+math.sin(a)*r,cz+math.cos(a)*r),(W/2-.62,cy-.9+math.sin(b)*r,cz+math.cos(b)*r),.04,'glow','#ff3a22',6,2.4)
+    k.light(W/2-1.5,cy-.4,cz,'#ff3a22',170,.4,2,'w')
+    for i in range(9): z=-9+i*1.; k.tube((W/2+1,4.2,z),(W/2+1+k.rng.uniform(-.4,.4),5+k.rng.uniform(0,.9),z+.3),.03,'metal','#2a2624',4); k.sphere(W/2+1,5.1+k.rng.uniform(0,.6),z,.09,'glow','#ffdca8',7,e=3) # scrap and bulbs on the roof
+    for i in range(7): z=-4-i*3.6; k.bulbs((-W/2+.3,4.6,z),(W/2-.3,4.4,z-1.2),22,.8,'#ffd08a',42)
+    for z in(-4,-14,-25): [k.tube((q*(W/2-.25),0,z),(q*(W/2-.25),4.8,z),.07,'panel','#6b4a34',6) for q in(-1,1)]
+    for i in range(11): z=-1.5-i*3; k.box(-W/2+.02,3.1,z-1.4,-W/2+.1,3.9,z+1.4,'panel','#b8935a',.6) # cane along the top of the wall
+    for i in range(12): x=-10+i*2; k.box(x,2.1,-.05,x+.9,2.2,-.02,'glow','#ff3a22',3,e=1.3)
+    for x,z in((-13.6,-31),(13.4,-4),(-13.4,-3)): k.plant(x,z,3.2,'palm','#e8dcc8')
+    for q in(-1,1): k.speaker(q*9.4,-4,pi,5,1.,.9)
+    for i in range(6): k.mover(-5+i*2,5.6,-D+5.4,i%3); # a plain bar over the booth
+    k.truss(-7.4,-D+5.4,7.4,-D+5.4,5.6); [k.tube((q*7.4,0,-D+5.4),(q*7.4,5.7,-D+5.4),.09,'metal','#3a3d44',8) for q in(-1,1)]
+    k.grid((-60,-.14,-37),(160,0,0),(0,0,-120),'asphalt','#5a5450',8,maxn=30); [k.sphere(-50+i*9,.4,-70,.2,'glow','#5aa0ff' if i%2 else '#ffd08a',6,e=3) for i in range(14)] # the runway is right there
+    k.sky=1; return k
 specs_V=dict(V)
-V.update(space=space,factorytown=factorytown,dc10=dc10,amnesia=amnesia,pacha=pacha,unvrs=unvrs,hi=hi,chinois=chinois,f528=f528,sound=sound,academy=academy,berghain=berghain,tresor=tresor,fabric=fabric,cocorico=cocorico,drugstore=drugstore,basementny=basementny,gashouder=gashouder,yuma=yuma,stereo=stereo)
+V.update(dc10garden=dc10garden,space=space,factorytown=factorytown,dc10=dc10,amnesia=amnesia,pacha=pacha,unvrs=unvrs,hi=hi,chinois=chinois,f528=f528,sound=sound,academy=academy,berghain=berghain,tresor=tresor,fabric=fabric,cocorico=cocorico,drugstore=drugstore,basementny=basementny,gashouder=gashouder,yuma=yuma,stereo=stereo)
 # rooms you can see the sky from. dawn=1: the night turns into morning while you play
-SKY.update(space=dict(RISE,dawn=1),amnesia=dict(RISE,dawn=1),cocorico=dict(NIGHT,x=1.6)); SKY['exit']=dict(SKY['exit'],dawn=1)
-REAL=['space','factorytown','dc10','amnesia','pacha','unvrs','hi','chinois','f528','sound','academy','berghain','tresor','fabric','cocorico','drugstore','basementny','gashouder','yuma','stereo']
+SKY.update(dc10garden=dict(SET,dusk=1,paint=dict(top='#4a4a86',mid='#b878a8',low='#ff9a78',sun=[-.25,.07,1],sunc='#ff9a68',cloud=.95),sun=((.25,-.3,-1),(1,.56,.34),2.6,.05),sky=((.62,.46,.56),.7),x=1.2),space=dict(RISE,dawn=1),amnesia=dict(RISE,dawn=1),cocorico=dict(NIGHT,x=1.6)); SKY['exit']=dict(SKY['exit'],dawn=1)
+REAL=['dc10garden','space','factorytown','dc10','amnesia','pacha','unvrs','hi','chinois','f528','sound','academy','berghain','tresor','fabric','cocorico','drugstore','basementny','gashouder','yuma','stereo']
