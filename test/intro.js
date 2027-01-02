@@ -129,6 +129,7 @@ X.run=async function(o={}){ if(X.on) return; X.on=true; skipped=false; pend.clea
 X.replay=()=>X.run({replay:1});
 /* test/#intro plays it for anybody, then the door is still the door */
 if(location.hash==="#intro"){ history.replaceState(null,"",location.pathname); setTimeout(()=>KIT.char().catch(()=>{}).then(()=>X.run()),80); }
+/* the owner link can ask for it too: #me=key&intro */ if(/&intro\b/.test(location.hash)||/&intro\b/.test((performance.getEntriesByType("navigation")[0]||{}).name||"")){ let n=0; const id=setInterval(()=>{ let own=false; try{ own=localStorage.getItem("res-owner")==="1"; }catch(e){} if(X.on||++n>80) return clearInterval(id); if(own&&C.alias&&!X.on){ clearInterval(id); KIT.char().catch(()=>{}).then(()=>X.run()); } },150); }
 window.addEventListener("hashchange",()=>{ if(location.hash==="#intro"){ history.replaceState(null,"",location.pathname); X.run(); } });
 return X; })();
 
