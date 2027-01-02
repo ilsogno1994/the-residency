@@ -4,7 +4,7 @@ import { Wear, print } from './wear.js';
 export const gunzip=async u=>{ const r=await fetch(u); if(!r.ok) throw new Error(u+' '+r.status); return new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); };
 const hdr=b=>{ const n=new DataView(b.buffer,b.byteOffset).getUint32(0,true); return [JSON.parse(new TextDecoder().decode(b.subarray(4,4+n))),4+n]; };
 export const L={ /* shared light uniforms: a baked light map of the floor plan, so people sit in the light of the room they stand in */
-  uLG:{value:null}, uLGb:{value:new T.Vector4(0,0,1,1)}, uLGk:{value:1}, uBeat:{value:0}, uTime:{value:0}, uKey:{value:new T.Color(1,1,1)}, uFill:{value:new T.Color(.1,.1,.12)}, uWa:{value:new T.Color(0,0,0)}, uMb:{value:new T.Vector4(0,0,0,0)}, uSil:{value:0}, uBp:{value:new T.Vector3(0,0,0)}, uBc:{value:new T.Color(0,0,0)} };
+  uLG:{value:null}, uLGb:{value:new T.Vector4(0,0,1,1)}, uLGk:{value:1}, uBeat:{value:0}, uTime:{value:0}, uKey:{value:new T.Color(1,1,1)}, uFill:{value:new T.Color(.1,.1,.12)}, uWa:{value:new T.Color(0,0,0)}, uMb:{value:new T.Vector4(0,0,0,0)}, uSil:{value:0}, uKa:{value:new T.Color(0,0,0)}, uKb:{value:new T.Color(0,0,0)}, uBp:{value:new T.Vector3(0,0,0)}, uBc:{value:new T.Color(0,0,0)} };
 const REST={}, CLIPS={}; let A=null, bones=null, parent=null, NB=24; const tex={}, PPR=4; export const DYN=64; const dyn=new Float32Array(NB*3*4*DYN); export let dynTex=null; const free=[...Array(DYN).keys()].reverse();
 let BASE='';
 export async function initPeople(base){ BASE=base; const b=await gunzip(base+'anims.bin'); const [h,o]=hdr(b); A={h,o,buf:b.slice().buffer}; bones=h.bones; parent=h.parent; h.clips.forEach(c=>{ c.q=new Int16Array(A.buf,o+c.o,c.f*NB*4); c.p=new Int16Array(A.buf,o+c.o+c.f*NB*8,c.f*3); (CLIPS[c.g]=CLIPS[c.g]||{})[c.n]=c; });
@@ -30,7 +30,7 @@ export function body(n){ return bodies[n]||(bodies[n]=(async()=>{ const b=await 
     return {n,g:h.g,geo,rest:h.rest,mats:{}}; })()); }
 async function maps(b,hi){ const k=hi?'hi':'lo'; return b[k]||(b[k]=Promise.all([tx(src(b.n,hi?'c':'s'),true),tx(src(b.n,'n'),false)])); }
 const SKIN=`
-uniform highp sampler2D uBones; attribute vec4 aS; attribute vec4 aW; attribute float aP; varying float vP; varying vec3 vWp;
+uniform highp sampler2D uBones; attribute vec4 aS; attribute vec4 aW; attribute float aP; varying float vP; varying vec3 vWp; varying float vLy;
 #ifdef CROWD
 attribute vec4 aA; attribute vec4 aC; attribute vec4 aT1; attribute vec4 aT2; varying vec4 vT1; varying vec4 vT2; uniform float uBeat; uniform float uTime;
 #else
@@ -55,7 +55,7 @@ mat4 skinM(){ mat4 M=mat4(0.);
 function patch(m,u,crowd){ m.defines=Object.assign({},m.defines,crowd?{CROWD:1,BN:crowd}:{}); m.onBeforeCompile=s=>{ Object.assign(s.uniforms,u,L); s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+SKIN).replace('#include <beginnormal_vertex>',`mat4 SM=skinM(); vec3 objectNormal=normalize(mat3(SM)*normal);
 #ifdef USE_TANGENT
 vec3 objectTangent=vec3(tangent.xyz);
-#endif`).replace('#include <begin_vertex>',`${m.isMeshDepthMaterial?'mat4 SM=skinM();':''} vec3 transformed=(SM*vec4(position,1.)).xyz; vP=aP;
+#endif`).replace('#include <begin_vertex>',`${m.isMeshDepthMaterial?'mat4 SM=skinM();':''} vec3 transformed=(SM*vec4(position,1.)).xyz; vP=aP; vLy=transformed.y;
 #ifdef CROWD
 vT1=aT1; vT2=aT2;
 #else
@@ -68,7 +68,7 @@ vRp=position; vRn=normal.z;
  vWp=(modelMatrix*wq).xyz; }`);
     if(m.isMeshDepthMaterial) return;
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-uniform sampler2D uNm; uniform sampler2D uLG; uniform vec4 uLGb; uniform float uLGk; uniform vec3 uFill; uniform vec3 uWa; uniform vec4 uMb; uniform float uSil; uniform vec3 uBp,uBc; varying float vP; varying vec3 vWp; float gMask;
+uniform sampler2D uNm; uniform sampler2D uLG; uniform vec4 uLGb; uniform float uLGk; uniform vec3 uFill; uniform vec3 uWa; uniform vec4 uMb; uniform float uSil; uniform vec3 uBp,uBc,uKa,uKb; varying float vP; varying vec3 vWp; varying float vLy; float gMask;
 #ifdef CROWD
 varying vec4 vT1; varying vec4 vT2;
 #define TT1 vT1
@@ -85,7 +85,10 @@ uniform vec4 uT1; uniform vec4 uT2; uniform sampler2D uPr; uniform vec4 uPb; var
     .replace('#include <normal_fragment_maps>',`{ vec3 q0=dFdx(-vViewPosition), q1=dFdy(-vViewPosition); vec2 st0=dFdx(vMapUv), st1=dFdy(vMapUv); vec3 Nn=normal; vec3 q1p=cross(q1,Nn), q0p=cross(Nn,q0); vec3 TN=q1p*st0.x+q0p*st1.x, BN_=q1p*st0.y+q0p*st1.y; float dt=max(dot(TN,TN),dot(BN_,BN_)); float sc=dt==0.?0.:inversesqrt(dt); vec2 nn=vMapUv.x<.8? nt.xy*2.-1. : vec2(0.); normal=normalize(TN*sc*nn.x-BN_*sc*nn.y+Nn*sqrt(max(.05,1.-dot(nn,nn)))); }`)
     .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(vMapUv.x>.8?.6:.52,.82,gMask);')
     .replace('#include <lights_fragment_begin>',`#include <lights_fragment_begin>
- { vec3 lg=texture2D(uLG,(vWp.xz-uLGb.xy)*uLGb.zw).rgb*uLGk; vec3 wn=inverseTransformDirection(normal,viewMatrix); float up=wn.y*.5+.5; vec2 mb=smoothstep(vec2(-1.),vec2(.6),vWp.xz-uMb.xy)*smoothstep(vec2(-1.),vec2(.6),uMb.zw-vWp.xz); vec3 wa=uWa*mb.x*mb.y; float fr=max(dot(normal,normalize(vViewPosition)),0.); irradiance+=(lg*(.45+.75*up)+uFill+wa*(.35+.5*abs(wn.x)+.5*max(wn.z*-1.,0.)))*PI*(1.-uSil); float rim=pow(1.-fr,3.); irradiance+=(lg*2.2+wa*(5.+9.*uSil))*rim*(.35+.65*up); vec3 tb=uBp-vWp; float d2=dot(tb,tb); irradiance+=uBc*max(dot(wn,normalize(tb)),0.)*(7./(1.5+d2)); }`); };
+ { vec3 lg=texture2D(uLG,(vWp.xz-uLGb.xy)*uLGb.zw).rgb*uLGk; vec3 wn=inverseTransformDirection(normal,viewMatrix); float up=wn.y*.5+.5; vec2 mb=smoothstep(vec2(-1.),vec2(.6),vWp.xz-uMb.xy)*smoothstep(vec2(-1.),vec2(.6),uMb.zw-vWp.xz); vec3 wa=uWa*mb.x*mb.y; float fr=max(dot(normal,normalize(vViewPosition)),0.); vec3 flat_=lg*(.45+.75*up)+uFill+wa*(.35+.5*abs(wn.x)+.5*max(wn.z*-1.,0.));
+ /* lit like a body: one key from the booth, a colour from each side, and dark where people stand in each other's shade */
+ float lm=dot(lg,vec3(.3,.55,.15)), ao=mix(.3,1.,smoothstep(.35,1.5,vLy)); vec3 kc=mix(lg,vec3(1.,.9,.82)*lm,.6)*mix(.95,.4,smoothstep(5.,24.,length(vWp-uBp))); float kd=max(dot(wn,vec3(.28,.52,-.81)),0.); vec3 sh=(lg*(.035+.09*up)+uFill*.45+kc*kd*kd*1.15+uKa*pow(max(dot(wn,vec3(-.9,.3,-.3)),0.),1.3)+uKb*pow(max(dot(wn,vec3(.88,.34,.33)),0.),1.3))*ao;
+ irradiance+=mix(flat_,sh,uSil)*PI; float rim=pow(1.-fr,3.); irradiance+=(lg*2.2+wa*5.)*rim*(.35+.65*up)*mix(1.,.55,uSil); vec3 tb=uBp-vWp; float d2=dot(tb,tb); irradiance+=uBc*max(dot(wn,normalize(tb)),0.)*(7./(1.5+d2))*mix(1.,.5,uSil); }`); };
   m.customProgramCacheKey=()=>(crowd?'c'+crowd:'d')+(m.isMeshDepthMaterial?'z':''); return m; }
 async function mat(b,crowd,hi){ const [map,nm]=await maps(b,hi); const u={uBones:{value:crowd?bake(b.g,b.rest):dynTex},uNm:{value:nm}}; if(!crowd){ u.uRow={value:0}; u.uT1={value:new T.Vector4(1,1,1,0)}; u.uT2={value:new T.Vector4(1,1,1,0)}; u.uPr={value:null}; u.uPb={value:new T.Vector4(0,0,1,0)}; } const m=patch(new T.MeshStandardMaterial({map,roughness:.8,metalness:0,alphaTest:.45,side:T.FrontSide}),u,crowd); m.userData.u=u; m.alphaToCoverage=true; const d=patch(new T.MeshDepthMaterial({map}),u,crowd); d.alphaTest=0; m.userData.depth=d; return m; }
 
@@ -110,7 +113,7 @@ export class Person{ constructor(){ this.obj=new T.Group(); this.cur=null; this.
 function coarse(g,c=.062){ const p=g.attributes.position, id=new Map(), to=new Uint32Array(p.count); for(let i=0;i<p.count;i++){ const y=p.getY(i), q=y>1.45?c*.72:c, k=Math.round(p.getX(i)/q)+','+Math.round(y/q)+','+Math.round(p.getZ(i)/q)+','+(y>1.45); if(!id.has(k)) id.set(k,i); to[i]=id.get(k); } const I=g.index.array, o=[]; for(let i=0;i<I.length;i+=3){ const a=to[I[i]],b=to[I[i+1]],d=to[I[i+2]]; if(a!==b&&b!==d&&a!==d) o.push(a,b,d); } const r=g.clone(); r.setIndex(o); return r; }
 export class Crowd{ constructor(){ this.group=new T.Group(); this.m=[]; this.list=[]; }
   /* people: [{n,x,y,z,r,s,clip,t1,t2,ph}] */
-  async build(people,o={}){ this.list=people; const by={}; people.forEach(p=>(by[p.n]=by[p.n]||[]).push(p)); for(const n in by){ const b=await body(n), P=by[n], m=await mat(b,o.bn||3,false), g=new T.InstancedBufferGeometry().copy(o.far?(b.far||(b.far=coarse(b.geo[1]))):b.geo[o.lod??1]); g.instanceCount=P.length; const at=(k,a)=>{ const x=new T.InstancedBufferAttribute(a,4); x.setUsage(T.DynamicDrawUsage); g.setAttribute(k,x); return x; }; const N=P.length, aA=new Float32Array(N*4), aC=new Float32Array(N*4), t1=new Float32Array(N*4), t2=new Float32Array(N*4); const im=new T.InstancedMesh(g,m,N); im.frustumCulled=false; im.customDepthMaterial=m.userData.depth; const M=new T.Matrix4(), E=new T.Euler(), V=new T.Vector3(), S=new T.Vector3(), QQ=new T.Quaternion();
+  async build(people,o={}){ this.list=people; const by={}; people.forEach(p=>{ const k=(p.hi?'1':'0')+p.n; (by[k]=by[k]||[]).push(p); }); for(const kn in by){ const n=kn.slice(1), hi=kn[0]==='1', b=await body(n), P=by[kn], m=await mat(b,hi?4:o.bn||3,hi), g=new T.InstancedBufferGeometry().copy(o.far?(b.far||(b.far=coarse(b.geo[1]))):b.geo[hi?0:o.lod??1]); g.instanceCount=P.length; const at=(k,a)=>{ const x=new T.InstancedBufferAttribute(a,4); x.setUsage(T.DynamicDrawUsage); g.setAttribute(k,x); return x; }; const N=P.length, aA=new Float32Array(N*4), aC=new Float32Array(N*4), t1=new Float32Array(N*4), t2=new Float32Array(N*4); const im=new T.InstancedMesh(g,m,N); im.frustumCulled=false; im.customDepthMaterial=m.userData.depth; const M=new T.Matrix4(), E=new T.Euler(), V=new T.Vector3(), S=new T.Vector3(), QQ=new T.Quaternion();
       P.forEach((p,i)=>{ const s=p.s||1; M.compose(V.set(p.x,p.y||0,p.z),QQ.setFromEuler(E.set(0,p.r||0,0)),S.set(s,s,s)); im.setMatrixAt(i,M); this.enc(aA,i,b.g,p.clip,p.ph??Math.random()); this.enc(aC,i,b.g,p.alt||'cheer',p.ph??Math.random(),0); const c=(a,h)=>{ if(h){ const k=new T.Color(h); a[i*4]=k.r;a[i*4+1]=k.g;a[i*4+2]=k.b;a[i*4+3]=1; } }; c(t1,p.t1); c(t2,p.t2); p.i=i; p.im=im; p.g=b.g; });
       im.userData={aA:at('aA',aA),aC:at('aC',aC),P}; at('aT1',t1); at('aT2',t2); this.group.add(im); this.m.push(im); } return this; }
   enc(a,i,g,n,ph,mix){ const c=clip(g,n)||clip(g,'idle'); a[i*4]=c['s'+g]; a[i*4+1]=c.beats?-c.f:c.f; a[i*4+2]=c.fps||12; a[i*4+3]=mix==null? ph%1 : Math.floor(mix*100)+Math.min(.999,ph%1); }
