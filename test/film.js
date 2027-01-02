@@ -19,7 +19,7 @@ F.pack=function(id){ if(F.packs[id]) return F.packs[id]; const u=(window.PACKS||
 F.url=n=>F.src[n]&&F.src[n].url;
 function clip(n){ let s=F.src[n]; if(!s&&/~2$/.test(n)){ const o=F.src[n.slice(0,-2)]; if(o) s=F.src[n]={url:o.url,vid:o.vid}; } if(!s) return null; if(s.tex) return s; s.n=n;
   if(s.vid){ const v=document.createElement("video"); v.src=s.url; v.muted=true; v.loop=true; v.playsInline=true; v.setAttribute("playsinline",""); v.preload="auto"; s.el=v; s.tex=new THREE.Texture(v); s.w=1280; s.h=720; v.addEventListener("loadeddata",()=>{ s.ready=true; s.w=v.videoWidth; s.h=v.videoHeight; s.tex.needsUpdate=true; }); }
-  else { const i=new Image(); i.onload=()=>{ s.ready=true; s.w=i.naturalWidth; s.h=i.naturalHeight; s.tex.needsUpdate=true; }; i.src=s.url; s.el=i; s.tex=new THREE.Texture(i); }
+  else { const i=new Image(); i.crossOrigin="anonymous"; i.onload=()=>{ s.ready=true; s.w=i.naturalWidth; s.h=i.naturalHeight; s.tex.needsUpdate=true; }; i.src=s.url; s.el=i; s.tex=new THREE.Texture(i); }
   s.tex.minFilter=s.tex.magFilter=THREE.LinearFilter; s.tex.generateMipmaps=false; return s; }
 F.clip=clip;
 const playV=(s,rate)=>{ if(!s||!s.vid) return; const v=s.el; if(rate&&Math.abs(v.playbackRate-rate)>.004) v.playbackRate=Math.max(.25,Math.min(3,rate)); if(v.paused){ const p=v.play(); p&&p.catch(()=>{}); } if(v.readyState>=2&&v.currentTime!==s.ct){ s.ct=v.currentTime; s.tex.needsUpdate=true; s.ready=true; } };
